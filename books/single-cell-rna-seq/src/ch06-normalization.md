@@ -94,7 +94,7 @@ variance over squared mean — and residuals are centred by construction, so eve
 gene's mean sits near zero and the denominator is noise rather than a scale. The
 call now warns, but the warning is easy to scroll past: use the `n` argument
 above instead, which selects on residual variance. The
-[HBC companion](https://lang.bio/books/hbc-scrnaseq/) has the full account of
+[HBC companion](https://biolang.dev/books/hbc-scrnaseq/) has the full account of
 what this cost.
 
 Do not mix normalization strategies without a reason. Record which matrix each

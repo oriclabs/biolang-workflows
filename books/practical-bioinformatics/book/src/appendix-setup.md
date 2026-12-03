@@ -9,7 +9,7 @@ This appendix walks you through installing everything you need for this book: Bi
 Open a terminal and run the installer:
 
 ```bash
-curl -fsSL https://lang.bio/install.sh | sh
+curl -fsSL https://biolang.dev/install.sh | sh
 ```
 
 This downloads the latest release binary and installs it to `/usr/local/bin`. The installer adds this directory to your `PATH` automatically. You may need to restart your terminal or run `source ~/.bashrc` (or `source ~/.zshrc` on macOS) for the change to take effect.
@@ -31,7 +31,7 @@ biolang 0.1.0
 Open PowerShell and run:
 
 ```powershell
-iwr -useb https://lang.bio/install.ps1 | iex
+iwr -useb https://biolang.dev/install.ps1 | iex
 ```
 
 This installs `bl.exe` to `%LOCALAPPDATA%\Programs\BioLang\bin` and adds it to your user `PATH`. You may need to restart your terminal.
@@ -458,6 +458,6 @@ export HTTPS_PROXY="http://proxy.example.com:8080"
 
 If you are stuck:
 
-1. Check the [BioLang documentation](https://lang.bio/docs/)
+1. Check the [BioLang documentation](https://biolang.dev/docs/)
 2. Search the [GitHub Issues](https://github.com/oriclabs/biolang/issues)
 3. Ask in the BioLang community forum

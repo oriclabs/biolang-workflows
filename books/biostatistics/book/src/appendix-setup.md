@@ -9,7 +9,7 @@ This appendix walks you through installing BioLang and the optional Python and R
 Open a terminal and run:
 
 ```bash
-curl -fsSL https://lang.bio/install.sh | sh
+curl -fsSL https://biolang.dev/install.sh | sh
 ```
 
 This installs the `bl` binary to `/usr/local/bin` and adds it to your PATH. Restart your terminal or run:
@@ -32,7 +32,7 @@ the current 1.x CLI and runtime.
 Open PowerShell and run:
 
 ```powershell
-iwr -useb https://lang.bio/install.ps1 | iex
+iwr -useb https://biolang.dev/install.ps1 | iex
 ```
 
 This installs `bl.exe` to `%LOCALAPPDATA%\Programs\BioLang\bin` and updates your PATH. Close and reopen PowerShell, then verify:

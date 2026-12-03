@@ -96,13 +96,13 @@ Everything in this book runs on the HBC course's own dataset. Three steps, once.
 **Linux / macOS**
 
 ```sh
-curl -fsSL https://lang.bio/install.sh | sh
+curl -fsSL https://biolang.dev/install.sh | sh
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
-iwr -useb https://lang.bio/install.ps1 | iex
+iwr -useb https://biolang.dev/install.ps1 | iex
 ```
 
 Check it:

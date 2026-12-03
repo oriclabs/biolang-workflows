@@ -3,20 +3,20 @@
 Everything needed to run the book, except the data, which the included script
 fetches.
 
-The book is at <https://lang.bio/books/hbc-scrnaseq/html/index.html>.
+The book is at <https://biolang.dev/books/hbc-scrnaseq/html/index.html>.
 
 ## 1. Install BioLang
 
 **Linux / macOS**
 
 ```sh
-curl -fsSL https://lang.bio/install.sh | sh
+curl -fsSL https://biolang.dev/install.sh | sh
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
-iwr -useb https://lang.bio/install.ps1 | iex
+iwr -useb https://biolang.dev/install.ps1 | iex
 ```
 
 ```sh

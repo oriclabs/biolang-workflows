@@ -133,7 +133,7 @@ Full installation instructions are in [Appendix A](appendix-setup.md), but here 
 
 ```bash
 # Install BioLang
-curl -fsSL https://lang.bio/install.sh | sh
+curl -fsSL https://biolang.dev/install.sh | sh
 
 # Verify it works
 bl --version
@@ -145,7 +145,7 @@ bl repl
 On Windows, use the PowerShell installer:
 
 ```powershell
-iwr -useb https://lang.bio/install.ps1 | iex
+iwr -useb https://biolang.dev/install.ps1 | iex
 ```
 
 If you want to run the Python and R comparison scripts (optional but recommended), you will also need Python 3.8+ and R 4.0+. See Appendix A for details.
