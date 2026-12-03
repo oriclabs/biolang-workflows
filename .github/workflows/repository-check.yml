@@ -17,6 +17,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/check_repository.py
+      - run: node scripts/check-mermaid-init.mjs
 
   executable-learning-material:
     runs-on: ubuntu-latest

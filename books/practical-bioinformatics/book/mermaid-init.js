@@ -21,19 +21,24 @@
 
     // Simplest way to make mermaid re-render the diagrams in the new theme is via refreshing the page
 
-    for (const darkTheme of darkThemes) {
-        document.getElementById(darkTheme).addEventListener('click', () => {
-            if (lastThemeWasLight) {
-                window.location.reload();
-            }
-        });
-    }
+    // mdBook 0.5 names the theme buttons `mdbook-theme-ayu`; earlier versions
+    // used `ayu`. A page with no such button (the print view) is left alone
+    // rather than stopping this script with an error.
+    const themeButton = (theme) =>
+        document.getElementById('mdbook-theme-' + theme) || document.getElementById(theme);
 
-    for (const lightTheme of lightThemes) {
-        document.getElementById(lightTheme).addEventListener('click', () => {
-            if (!lastThemeWasLight) {
-                window.location.reload();
-            }
-        });
-    }
+    const reloadWhen = (themes, shouldReload) => {
+        for (const theme of themes) {
+            const button = themeButton(theme);
+            if (!button) continue;
+            button.addEventListener('click', () => {
+                if (shouldReload()) {
+                    window.location.reload();
+                }
+            });
+        }
+    };
+
+    reloadWhen(darkThemes, () => lastThemeWasLight);
+    reloadWhen(lightThemes, () => !lastThemeWasLight);
 })();
