@@ -11,4 +11,5 @@ build-dir = "../../../website/books/msmb"
 [output.html]
 default-theme = "light"
 preferred-dark-theme = "ayu"
+additional-css = ["theme/biolang/book.css"]
 git-repository-url = "https://github.com/oriclabs/biolang-workflows"
