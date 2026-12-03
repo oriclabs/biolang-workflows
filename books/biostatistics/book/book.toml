@@ -12,7 +12,7 @@ build-dir = "../../../website/books/biostatistics"
 default-theme = "light"
 preferred-dark-theme = "ayu"
 git-repository-url = "https://github.com/oriclabs/biolang-workflows"
-additional-css = ["theme/print.css"]
+additional-css = ["theme/print.css", "theme/contrast.css"]
 additional-js = ["theme/toolbar-buttons.js"]
 
 [output.html.search]

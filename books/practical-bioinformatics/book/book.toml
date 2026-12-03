@@ -13,6 +13,7 @@ default-theme = "light"
 preferred-dark-theme = "ayu"
 git-repository-url = "https://github.com/oriclabs/biolang-workflows"
 additional-js = ["mermaid.min.js", "mermaid-init.js", "book-runner.js"]
+additional-css = ["contrast.css"]
 
 [output.html.search]
 enable = true
