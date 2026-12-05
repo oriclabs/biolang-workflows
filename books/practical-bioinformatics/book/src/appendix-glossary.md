@@ -92,7 +92,7 @@ This glossary covers the biology, programming, and bioinformatics terms used thr
 
 **Indel** — An insertion or deletion of one or more bases in a DNA sequence relative to a reference. Indels can cause frameshifts if they are not multiples of three bases. *Days 12, 28*
 
-**Index** — A pre-computed data structure that enables fast random access to records within a large file. BAM files use .bai indexes; tabix creates .tbi indexes for VCF and BED files. Without an index, accessing a specific region requires reading the entire file. *Days 7, 8*
+**Index** — A pre-computed data structure that enables fast random access to records within a large file. BAM files use .bai indexes; tabix creates .tbi indexes for VCF and BED files. In BioLang, `index_file(path)` writes whichever the file needs, and a reader given a region, as in `read_bam(path, "chr17:7661779-7687538")`, uses it. Without an index, accessing a specific region requires reading the entire file. *Days 7, 8*
 
 **Interval** — A genomic region defined by a chromosome, start position, and end position. In BioLang, intervals are a native type created with `interval("chr1", 100, 200)`. Interval arithmetic (intersection, union, subtraction) is fundamental to genomic analysis. *Day 18*
 

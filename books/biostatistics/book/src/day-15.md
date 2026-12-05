@@ -266,6 +266,21 @@ Useful for dose-response curves, growth curves, and non-linear biomarker relatio
 
 > **Clinical relevance:** The relationship between BMI and mortality is U-shaped — both low and high BMI increase risk. A linear model misses this entirely; a quadratic model captures it.
 
+### When the curve has a known shape
+
+A polynomial bends to fit the data, but its coefficients mean nothing biologically. When theory gives the shape of the curve, fit that shape. Enzyme velocity follows Michaelis-Menten, and its two parameters are the quantities you want: the maximum rate and the substrate concentration at half of it. `nls` fits a model written as a function, by nonlinear least squares:
+
+```bio
+let substrate = [0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0]
+let rate      = [1.7, 3.0, 4.9, 6.9, 8.8, 10.5, 11.3]
+
+let fit = nls(substrate, rate, |s, p| p.vmax * s / (p.km + s), {vmax: 10, km: 1})
+println("Vmax", fit.params.vmax, "+/-", fit.std_errors.vmax)
+println("Km  ", fit.params.km, "+/-", fit.std_errors.km)
+```
+
+The record of starting values names the parameters and tells the search where to begin. Unlike a linear fit, a nonlinear one can settle in the wrong place if it starts far from the answer, so start from values of the right order of magnitude, read off a plot. When the search fails, `nls` reports an error and returns no estimates.
+
 ## Multiple Regression in BioLang
 
 ### Building a Multiple Regression Model

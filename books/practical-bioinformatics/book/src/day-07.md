@@ -479,6 +479,21 @@ Mapped reads (streaming): 17
 
 Rule: **always store BAM, never SAM.** Convert to SAM only when you need to visually inspect a few records.
 
+### Reading one region
+
+The index is what makes a 100 GB BAM usable. Give a reader a region as its second argument and it goes straight to the reads that overlap it, without reading the rest of the file:
+
+```bio
+# Only the reads over TP53
+let reads = read_bam("sample.bam", "chr17:7661779-7687538")
+println(nrow(reads), "reads")
+
+# Build the index first if the file has none: writes sample.bam.bai
+index_file("sample.bam")
+```
+
+The same second argument works for `read_vcf`, `read_bed` and `read_gff` on files compressed with `bgzip` and indexed, and for `read_fasta` with a `.fai`. The region is always written the samtools way, 1-based with both ends included, whatever coordinate system the file itself uses. If the file calls the chromosome `17` and you ask for `chr17`, the reader tells you so instead of returning nothing.
+
 ---
 
 ## The Coordinate System Trap
@@ -708,6 +723,7 @@ Keep this table handy. You will refer to it constantly.
 | BED | .bed | Regions | 0-based, half-open | `read_bed()` | `bed()` |
 | GFF/GTF | .gff, .gtf | Annotations | 1-based, inclusive | `read_gff()` | `gff()` |
 | SAM/BAM | .sam, .bam | Alignments | 1-based | `read_bam()` | `bam()` |
+| bigWig | .bw, .bigWig | Signal along the genome | 0-based, half-open | `read_bigwig()` | `bigwig()` |
 | CSV/TSV | .csv, .tsv | Tables | --- | `csv()`, `tsv()` | same (streaming) |
 
 When to use eager vs stream:
