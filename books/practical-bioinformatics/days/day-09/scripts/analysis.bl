@@ -20,7 +20,7 @@ print(f"Description: {gene.description}")
 print(f"Chromosome: {gene.chromosome}")
 print(f"Location: {gene.location}")
 
-sleep(0.5)
+sleep(500)
 
 # ----------------------------------------------------------
 # 2. NCBI — PubMed Search
@@ -34,7 +34,7 @@ for id in pubmed_ids {
     print(f"  PMID: {id}")
 }
 
-sleep(0.5)
+sleep(500)
 
 # ----------------------------------------------------------
 # 3. Ensembl — Gene Model
@@ -48,7 +48,7 @@ print(f"Biotype: {ens.biotype}")
 print(f"Position: chr{ens.chromosome}:{ens.start}-{ens.end}")
 print(f"Strand: {ens.strand}")
 
-sleep(0.5)
+sleep(500)
 
 # ----------------------------------------------------------
 # 4. Ensembl — Protein Sequence
@@ -64,7 +64,7 @@ print(f"First 60 aa: {protein.seq |> take(60)}")
 let est_mw = len(protein.seq) * 110
 print(f"Estimated MW: ~{est_mw} Da ({est_mw / 1000} kDa)")
 
-sleep(0.5)
+sleep(500)
 
 # ----------------------------------------------------------
 # 5. UniProt — Protein Function
@@ -79,7 +79,7 @@ print(f"Length: {entry.sequence_length} aa")
 print(f"Gene names: {entry.gene_names}")
 print(f"Function: {entry.function |> take(120)}...")
 
-sleep(0.5)
+sleep(500)
 
 # ----------------------------------------------------------
 # 6. UniProt — Features and Domains
@@ -96,7 +96,7 @@ for d in domains {
     print(f"  {d.description} ({d.location})")
 }
 
-sleep(0.5)
+sleep(500)
 
 # ----------------------------------------------------------
 # 7. KEGG — Pathway Links
@@ -113,7 +113,7 @@ for link in links |> take(5) {
     print(f"  {link.target}")
 }
 
-sleep(0.5)
+sleep(500)
 
 # ----------------------------------------------------------
 # 8. PDB — 3D Structures
@@ -129,7 +129,7 @@ print(f"Resolution: {structure.resolution}")
 let pdb_ids = pdb_search("BRCA1")
 print(f"Total BRCA1 structures in PDB: {len(pdb_ids)}")
 
-sleep(0.5)
+sleep(500)
 
 # ----------------------------------------------------------
 # 9. STRING — Protein Interactions
@@ -150,7 +150,7 @@ for partner in top {
     print(f"  {partner.protein_a} <-> {partner.protein_b}: score={partner.score}")
 }
 
-sleep(0.5)
+sleep(500)
 
 # ----------------------------------------------------------
 # 10. Gene Ontology
@@ -168,7 +168,7 @@ for a in annotations |> take(5) {
     print(f"  {a.go_id}: {a.go_name} ({a.aspect})")
 }
 
-sleep(0.5)
+sleep(500)
 
 # ----------------------------------------------------------
 # 11. Reactome Pathways
@@ -182,7 +182,7 @@ for p in pathways |> take(5) {
     print(f"  {p.id}: {p.name}")
 }
 
-sleep(0.5)
+sleep(500)
 
 # ----------------------------------------------------------
 # 12. Combined Gene Profile
@@ -226,7 +226,7 @@ let rows = []
 for symbol in genes {
     let info = ncbi_gene(symbol)
     rows = push(rows, {gene: symbol, chrom: info.chromosome, desc: info.description})
-    sleep(0.5)
+    sleep(500)
 }
 
 let table = rows |> to_table()

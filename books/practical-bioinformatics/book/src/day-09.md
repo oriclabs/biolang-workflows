@@ -643,7 +643,7 @@ fn gene_profile(symbol) {
         println(f"    {p.name}")
     }
 
-    sleep(1)  # respect rate limits between genes
+    sleep(1000)  # milliseconds: respect rate limits between genes
 }
 ```
 
@@ -688,7 +688,7 @@ for symbol in genes {
         pathways: len(pathways)
     })
 
-    sleep(0.5)  # be respectful
+    sleep(500)  # milliseconds: be respectful
 }
 
 let results = rows |> to_table()
@@ -757,7 +757,7 @@ let results = []
 for gene in genes {
     let info = ncbi_gene(gene)
     results = push(results, {gene: gene, chrom: info.chromosome, desc: info.description})
-    sleep(0.5)  # be respectful
+    sleep(500)  # milliseconds: be respectful
 }
 
 let results_table = results |> to_table()
@@ -768,7 +768,7 @@ println(results_table)
 
 1. **Cache results** --- if you are going to query the same gene repeatedly during development, save the result to a variable or file instead of calling the API each time.
 
-2. **Use `sleep()` in loops** --- add at least 0.3--0.5 seconds between requests when iterating over a list of genes.
+2. **Use `sleep()` in loops** --- add at least 0.3--0.5 seconds between requests (`sleep` counts milliseconds, so `sleep(500)` is half a second) when iterating over a list of genes.
 
 3. **Handle errors gracefully** --- API calls can fail due to network issues, maintenance windows, or invalid identifiers. Use `try/catch` for production scripts.
 
@@ -794,7 +794,7 @@ for gene in genes {
     } catch e {
         push(errors, {gene: gene, error: e})
     }
-    sleep(0.5)
+    sleep(500)
 }
 
 println(f"Successful: {len(results)}")
