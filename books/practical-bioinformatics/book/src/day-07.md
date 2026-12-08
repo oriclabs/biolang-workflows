@@ -53,16 +53,18 @@ for s in seqs {
 
 ```
 Sequences: 5
-  chr1_fragment: 200 bp, GC=49.0%
-  chr17_brca1: 150 bp, GC=52.0%
-  chrX_region: 180 bp, GC=41.1%
-  ecoli_16s: 120 bp, GC=54.2%
-  insulin_mrna: 100 bp, GC=47.0%
+  NM_000207.3: 465 bp, GC=63.9%
+  NM_007294.4_exon11: 307 bp, GC=38.4%
+  NM_000546.6: 248 bp, GC=62.1%
+  U00096.3_16S: 246 bp, GC=51.6%
+  NM_005228.5: 186 bp, GC=83.3%
 ```
 
-Each sequence is a record with two fields:
+Each sequence is a record. The fields you will use most:
 - `id` --- the identifier from the header line (text after `>` up to the first space)
-- `seq` --- the full sequence as a string
+- `description` --- the rest of the header line
+- `seq` --- the full sequence
+- `length` --- its length in bases
 
 ### Streaming for Large Genomes
 
@@ -78,7 +80,7 @@ println(f"Total bases: {total_bases}")
 ```
 
 ```
-Total bases: 750
+Total bases: 1452
 ```
 
 ### FASTA Statistics
@@ -88,15 +90,17 @@ Total bases: 750
 ```bio
 let stats = fasta_stats("data/sequences.fasta")
 println(f"Sequences: {stats.count}")
-println(f"Total bases: {stats.total_bases}")
+println(f"Total bases: {stats.total_bp}")
 println(f"Mean length: {round(stats.mean_length, 1)}")
 ```
 
 ```
 Sequences: 5
-Total bases: 750
-Mean length: 150.0
+Total bases: 1452
+Mean length: 290.4
 ```
+
+The record `fasta_stats` returns also carries `median_length`, `min_length`, `max_length`, `n50` and `mean_gc`.
 
 ---
 
@@ -146,8 +150,9 @@ println(f"Chrom: {v.chrom}, Pos: {v.pos}, Ref: {v.ref}, Alt: {v.alt}")
 let passed = variants |> filter(|v| v.filter == "PASS")
 println(f"PASS variants: {len(passed)}")
 
-# Count by chromosome
+# Count by chromosome: turn the variants into records, then into a table
 let by_chrom = passed
+    |> map(|v| {chrom: v.chrom, pos: v.pos})
     |> to_table()
     |> group_by("chrom")
     |> summarize(|chrom, rows| {chrom: chrom, count: len(rows)})
@@ -156,14 +161,16 @@ println(by_chrom)
 
 ```
 Total variants: 10
-Chrom: chr1, Pos: 100, Ref: A, Alt: G
-PASS variants: 8
-
+Chrom: chr17, Pos: 7675088, Ref: C, Alt: T
+PASS variants: 9
+Table: 1 rows x 2 cols
  chrom | count
- chr1  | 3
- chr17 | 3
- chrX  | 2
+ <str> | <int>
+ ------+------
+ chr17 | 9
 ```
+
+All ten are ClinVar variants in TP53, so every one is on chr17; on a whole-genome VCF the same pipeline gives one row per chromosome. One variant fails its filter: `LowQual`, at depth 5.
 
 ### Variant Types
 
@@ -185,8 +192,8 @@ println(f"Indels: {len(indels)}")
 ```
 
 ```
-SNPs: 7
-Indels: 3
+SNPs: 9
+Indels: 1
 ```
 
 ### Streaming Large VCF Files
@@ -203,7 +210,7 @@ println(f"SNPs (streaming): {snp_count}")
 ```
 
 ```
-SNPs (streaming): 7
+SNPs (streaming): 9
 ```
 
 ---
@@ -270,8 +277,8 @@ println(f"Chr17 regions: {len(chr17)}")
 
 ```
 Regions: 10
-Total bases covered: 92500
-Chr17 regions: 3
+Total bases covered: 2450
+Chr17 regions: 10
 ```
 
 ### Region Statistics
@@ -286,9 +293,9 @@ println(f"  Mean: {round(mean(sizes), 1)}")
 
 ```
 Region sizes:
-  Min: 500
-  Max: 81189
-  Mean: 9250.0
+  Min: 22
+  Max: 1288
+  Mean: 245.0
 ```
 
 ---
@@ -350,23 +357,25 @@ println(f"CDS:   {len(cds)}")
 
 ```
 Features: 15
-Genes: 3
-Exons: 8
-CDS:   4
+Genes: 2
+Exons: 7
+CDS:   5
 ```
 
 ### Extracting Gene Information
+
+The `attributes` column is the ninth column's raw text. `parse_attr` reads it, in either the GFF3 (`key=value`) or the GTF (`key "value"`) style, and with a key returns just that value:
 
 ```bio
 # List all gene names
 let gene_names = features
     |> filter(|f| f.type == "gene")
-    |> map(|f| f.attributes.gene_name)
+    |> map(|f| parse_attr(f.attributes, "gene_name"))
 println(f"Genes: {gene_names}")
 ```
 
 ```
-Genes: [DDX11L1, BRCA1, TP53]
+Genes: [BRCA1, TP53]
 ```
 
 ### Streaming
@@ -381,7 +390,7 @@ println(f"Exons (streaming): {exon_count}")
 ```
 
 ```
-Exons (streaming): 8
+Exons (streaming): 7
 ```
 
 ---
@@ -430,9 +439,9 @@ The FLAG field is a bitwise integer. Common values:
 let alignments = read_sam("data/alignments.sam")
 println(f"Total alignments: {len(alignments)}")
 
-# Basic alignment statistics
-let mapped = alignments |> filter(|r| r.is_mapped)
-let unmapped = alignments |> filter(|r| not r.is_mapped)
+# Basic alignment statistics: FLAG bit 4 marks an unmapped read
+let mapped = alignments |> filter(|r| (r.flag & 4) == 0)
+let unmapped = alignments |> filter(|r| (r.flag & 4) != 0)
 println(f"Mapped: {len(mapped)}")
 println(f"Unmapped: {len(unmapped)}")
 
@@ -458,7 +467,7 @@ BAM files from a whole-genome sequencing run can be 50-100 GB. Always stream:
 
 ```bio
 let mapped_count = sam("data/alignments.sam")
-    |> filter(|r| r.is_mapped)
+    |> filter(|r| (r.flag & 4) == 0)
     |> count()
 println(f"Mapped reads (streaming): {mapped_count}")
 ```
@@ -557,7 +566,7 @@ println(f"First: {first(beds).chrom}:{first(beds).start}-{first(beds).end}")
 
 ```
 Converted 10 variants to BED intervals
-First: chr1:99-100
+First: chr17:7675087-7675088
 ```
 
 ### GFF Genes to BED
@@ -572,13 +581,13 @@ let gene_beds = features
         chrom: f.seqid,
         start: f.start - 1,
         end: f.end,
-        name: f.attributes.gene_name
+        name: parse_attr(f.attributes, "gene_name")
     })
 println(f"Gene BED regions: {len(gene_beds)}")
 ```
 
 ```
-Gene BED regions: 3
+Gene BED regions: 2
 ```
 
 ---
@@ -651,14 +660,13 @@ Here is a realistic mini-pipeline that reads multiple formats and produces a sum
 
 > **Requires CLI:** This example uses file I/O not available in the browser. Run with `bl run`.
 
-```text
-# Conceptual or diagnostic example; not directly executable.
+```bio
 # Multi-format analysis pipeline
 println("=== Multi-Format Analysis ===")
 
 # 1. Read reference sequences
 let ref_seqs = read_fasta("data/sequences.fasta")
-println(f"Reference: {len(ref_seqs)} sequences, {fasta_stats('data/sequences.fasta').total_bases} bp")
+println(f"Reference: {len(ref_seqs)} sequences, {fasta_stats("data/sequences.fasta").total_bp} bp")
 
 # 2. Read variants
 let variants = read_vcf("data/variants.vcf")
@@ -693,20 +701,22 @@ println(summary)
 
 ```
 === Multi-Format Analysis ===
-Reference: 5 sequences, 750 bp
-Variants: 10 total, 8 PASS
-Target regions: 10, covering 92500 bp
-Annotations: 15 features, 3 genes
-
+Reference: 5 sequences, 1452 bp
+Variants: 10 total, 9 PASS
+Target regions: 10, covering 2450 bp
+Annotations: 15 features, 2 genes
+Table: 8 rows x 2 cols
  metric              | value
+ <str>               | <int>
+ --------------------+------
  Reference sequences | 5
  Total variants      | 10
- PASS variants       | 8
- SNPs                | 6
- Indels              | 2
+ PASS variants       | 9
+ SNPs                | 8
+ Indels              | 1
  Target regions      | 10
- Target bases        | 92500
- Genes               | 3
+ Target bases        | 2450
+ Genes               | 2
 ```
 
 ---
@@ -761,6 +771,7 @@ println(f"Highest GC: {best.id} at {round(gc_content(best.seq) * 100, 1)}%")
 let snps = read_vcf("data/variants.vcf")
     |> filter(|v| len(v.ref) == 1 and len(v.alt) == 1)
 let by_chrom = snps
+    |> map(|v| {chrom: v.chrom, pos: v.pos})
     |> to_table()
     |> group_by("chrom")
     |> summarize(|chrom, rows| {chrom: chrom, count: len(rows)})

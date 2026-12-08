@@ -20,7 +20,7 @@ for s in seqs {
 }
 
 let stats = fasta_stats("data/sequences.fasta")
-println(f"Total bases: {stats.total_bases}")
+println(f"Total bases: {stats.total_bp}")
 println(f"Mean length: {round(stats.mean_length, 1)}")
 
 # Streaming total
@@ -53,6 +53,7 @@ println(f"Indels: {len(indels)}")
 
 # Count by chromosome
 let by_chrom = passed
+    |> map(|v| {chrom: v.chrom, pos: v.pos})
     |> to_table()
     |> group_by("chrom")
     |> summarize(|chrom, rows| {chrom: chrom, count: len(rows)})
@@ -104,12 +105,11 @@ println(f"Exons: {len(exons)}")
 println(f"CDS:   {len(cds)}")
 
 # Gene names
-let gene_names = genes |> map(|f| f.attributes.gene_name)
+let gene_names = genes |> map(|f| parse_attr(f.attributes, "gene_name"))
 println(f"Gene names: {gene_names}")
 
 # Feature type counts
 let type_counts = features
-    |> to_table()
     |> group_by("type")
     |> summarize(|feat_type, rows| {type: feat_type, count: len(rows)})
 println(type_counts)
@@ -129,8 +129,9 @@ println("--- 5. BAM: Alignments ---")
 let alignments = read_sam("data/alignments.sam")
 println(f"Total alignments: {len(alignments)}")
 
-let mapped = alignments |> filter(|r| r.is_mapped)
-let unmapped = alignments |> filter(|r| not r.is_mapped)
+# FLAG bit 4 marks an unmapped read
+let mapped = alignments |> filter(|r| (r.flag & 4) == 0)
+let unmapped = alignments |> filter(|r| (r.flag & 4) != 0)
 println(f"Mapped: {len(mapped)}")
 println(f"Unmapped: {len(unmapped)}")
 
@@ -140,7 +141,7 @@ println(f"High quality (MAPQ >= 30): {len(mapqs |> filter(|q| q >= 30))}")
 
 # Streaming mapped count
 let mapped_stream = sam("data/alignments.sam")
-    |> filter(|r| r.is_mapped)
+    |> filter(|r| (r.flag & 4) == 0)
     |> count()
 println(f"Mapped reads (streaming): {mapped_stream}")
 
@@ -164,7 +165,7 @@ let gene_beds = genes |> map(|f| {
     chrom: f.seqid,
     start: f.start - 1,
     end: f.end,
-    name: f.attributes.gene_name
+    name: parse_attr(f.attributes, "gene_name")
 })
 println(f"GFF -> BED: {len(gene_beds)} gene regions")
 
@@ -207,7 +208,7 @@ println("--- 8. Summary ---")
 
 let summary = [
     {metric: "Reference sequences", value: len(seqs)},
-    {metric: "Total ref bases", value: stats.total_bases},
+    {metric: "Total ref bases", value: stats.total_bp},
     {metric: "Total variants", value: len(variants)},
     {metric: "PASS variants", value: len(passed)},
     {metric: "SNPs", value: len(snps)},

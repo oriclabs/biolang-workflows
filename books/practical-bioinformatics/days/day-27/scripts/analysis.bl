@@ -9,8 +9,8 @@ let summary = seq.sequence_summary(sequences)
 let classified = seq.batch_gc(sequences)
 let gc_table = classified |> to_table()
 
-let tata_hits = sequences |> map(|s| seq.find_all_motifs(s.sequence, "TATAAA"))
-let ecori_hits = sequences |> map(|s| seq.find_all_motifs(s.sequence, "GAATTC"))
+let tata_hits = sequences |> map(|s| seq.find_all_motifs(s.seq, "TATAAA"))
+let ecori_hits = sequences |> map(|s| seq.find_all_motifs(s.seq, "GAATTC"))
 
 let qc_result = qc.qc_summary(qc_reads)
 let qc_report = qc.format_qc_report(qc_result)
@@ -32,14 +32,14 @@ let report_lines = [
     f"High GC: {summary.high_gc}",
     f"Low GC: {summary.low_gc}",
     f"Moderate GC: {summary.moderate_gc}",
-    f"Mean GC: {summary.mean_gc}",
-    f"GC stdev: {summary.stdev_gc}",
+    f"Mean GC: {summary.mean_gc:.4f}",
+    f"GC stdev: {summary.stdev_gc:.4f}",
     "",
     "## GC Classification"
 ]
 
 classified |> each(|c| {
-    report_lines = report_lines + [f"  {c.id}: {c.class} (GC={c.gc})"]
+    report_lines = report_lines + [f"  {c.id}: {c.class} (GC={c.gc:.4f})"]
 })
 
 report_lines = report_lines + [
@@ -70,8 +70,12 @@ report_lines = report_lines + [
 ]
 
 passing_classified |> each(|c| {
-    report_lines = report_lines + [f"  {c.id}: {c.class} (GC={c.gc})"]
+    report_lines = report_lines + [f"  {c.id}: {c.class} (GC={c.gc:.4f})"]
 })
 
 write_lines("data/output/report.txt", report_lines)
 write_csv(gc_table, "data/output/gc_classification.csv")
+
+report_lines |> each(|line| println(line))
+println("")
+println("Wrote data/output/report.txt and data/output/gc_classification.csv")

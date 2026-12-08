@@ -1,9 +1,31 @@
 # Day 13: Gene Expression and RNA-seq — Complete Analysis Pipeline
 # Requires: data/counts.csv, data/gene_lengths.csv (run init.bl first)
 #
-# Demonstrates: csv, to_table, nrow, ncol, colnames, head, select, mutate,
-# filter, arrange, col, sum, mean, round, abs, log2, cpm, tpm, diff_expr,
-# p_adjust, volcano, ma_plot, write_csv, print, map, len, range
+# Demonstrates: csv, to_table, nrow, colnames, head, select, mutate,
+# filter, arrange, col, sum, round, abs, log2, cpm, tpm_matrix, inner_join,
+# bind_cols, diff_expr, p_adjust, volcano, ma_plot, save_svg, write_csv,
+# println, map, len, range
+
+let samples = ["normal_1", "normal_2", "normal_3", "tumor_1", "tumor_2", "tumor_3"]
+
+# Round every sample column to one decimal place, for display
+fn round_samples(table) {
+    let out = table
+    for s in samples {
+        out = out |> mutate(s, |r| round(r[s], 1))
+    }
+    out
+}
+
+# Round the columns of a diff_expr() table, for display
+fn show_de(table) {
+    table
+        |> mutate("log2fc", |r| round(r.log2fc, 2))
+        |> mutate("pvalue", |r| round(r.pvalue, 6))
+        |> mutate("padj", |r| round(r.padj, 6))
+        |> mutate("mean_a", |r| round(r.mean_a, 1))
+        |> mutate("mean_b", |r| round(r.mean_b, 1))
+}
 
 # ── Step 1: Load and Explore Count Matrix ─────────────────────────────────
 
@@ -19,7 +41,6 @@ println("")
 
 println("=== Step 2: Library Sizes ===")
 
-let samples = ["normal_1", "normal_2", "normal_3", "tumor_1", "tumor_2", "tumor_3"]
 let sample_sums = samples
     |> map(|s| {sample: s, total: col(counts, s) |> sum()})
     |> to_table()
@@ -30,19 +51,34 @@ println("")
 
 println("=== Step 3: CPM Normalization ===")
 
-let normalized_cpm = cpm(counts)
+# CPM = count / total reads in the sample x 1,000,000, for every sample
+let normalized_cpm = counts
+for s in samples {
+    let total = col(counts, s) |> sum()
+    normalized_cpm = normalized_cpm |> mutate(s, |r| round(r[s] / total * 1000000, 1))
+}
 println("CPM normalized (first 5 genes):")
 println(normalized_cpm |> head(5))
+
+# cpm() normalizes one sample: a table of a gene column and one count column
+let cpm_normal_1 = cpm(counts |> select("gene", "normal_1"))
+println(f"cpm() for BRCA1 in normal_1: {round(first(col(cpm_normal_1, "cpm")), 1)}")
 println("")
 
 # ── Step 4: TPM Normalization ─────────────────────────────────────────────
 
 println("=== Step 4: TPM Normalization ===")
 
+# Line each gene up with its length, then convert every sample to TPM
 let gene_lengths = csv("data/gene_lengths.csv")
-let normalized_tpm = tpm(counts, gene_lengths)
+let with_lengths = counts |> inner_join(gene_lengths, "gene")
+let tpm_values = tpm_matrix(
+    with_lengths |> select("normal_1", "normal_2", "normal_3", "tumor_1", "tumor_2", "tumor_3"),
+    col(with_lengths, "length")
+)
+let normalized_tpm = bind_cols(with_lengths |> select("gene"), tpm_values)
 println("TPM normalized (first 5 genes):")
-println(normalized_tpm |> head(5))
+println(round_samples(normalized_tpm) |> head(5))
 println("")
 
 # ── Step 5: Mean Expression per Condition ─────────────────────────────────
@@ -67,16 +103,21 @@ let fc_table = counts
     |> select("gene", "normal_mean", "tumor_mean", "log2fc")
 
 println("Fold changes (first 10):")
-println(fc_table |> head(10))
+println(fc_table
+    |> mutate("normal_mean", |r| round(r.normal_mean, 1))
+    |> mutate("tumor_mean", |r| round(r.tumor_mean, 1))
+    |> mutate("log2fc", |r| round(r.log2fc, 2))
+    |> head(10))
 println("")
 
 # ── Step 7: Differential Expression ──────────────────────────────────────
 
 println("=== Step 7: Differential Expression ===")
 
+# Welch's t-test per gene; group 0 = normal (mean_a), group 1 = tumor (mean_b)
 let de_results = diff_expr(counts, [0, 0, 0, 1, 1, 1])
 println(f"DE results: {nrow(de_results)} genes")
-println(de_results |> head(5))
+println(show_de(de_results) |> head(5))
 println("")
 
 # ── Step 8: Filter Significant Results ───────────────────────────────────
@@ -88,7 +129,7 @@ let significant = de_results
     |> arrange("padj")
 
 println(f"Significant DE genes (|log2FC| > 1, padj < 0.05): {nrow(significant)}")
-println(significant)
+println(show_de(significant))
 
 let up = significant |> filter(|r| r.log2fc > 0) |> nrow()
 let down = significant |> filter(|r| r.log2fc < 0) |> nrow()
@@ -113,14 +154,20 @@ println("")
 println("=== Step 10: Visualization ===")
 
 println("Generating volcano plot...")
-volcano(de_results, {
+let volcano_svg = volcano(de_results, {
     fc_threshold: 1.0,
     p_threshold: 0.05,
     title: "Tumor vs Normal DE"
 })
+save_svg(volcano_svg, "results/volcano.svg")
 
+# The MA plot's x-axis is mean expression across both groups
 println("Generating MA plot...")
-ma_plot(de_results)
+let ma_svg = de_results
+    |> mutate("base_mean", |r| (r.mean_a + r.mean_b) / 2.0)
+    |> ma_plot({a: "base_mean", title: "Tumor vs Normal MA plot"})
+save_svg(ma_svg, "results/ma_plot.svg")
+println("Saved results/volcano.svg and results/ma_plot.svg")
 println("")
 
 # ── Step 11: Export Results ──────────────────────────────────────────────

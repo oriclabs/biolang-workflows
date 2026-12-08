@@ -1,44 +1,54 @@
+# Day 26: AI-Assisted Analysis
+# Requires: internet connection
+# The chat() calls need an LLM provider: set ANTHROPIC_API_KEY, OPENAI_API_KEY,
+# OLLAMA_MODEL or LLM_BASE_URL. The numbers are computed by BioLang; only the
+# interpretations come from the model, and they go to data/output/ai_report.txt.
+
 let config = llm_models()
 if config.configured == false {
     error("LLM provider required. Set ANTHROPIC_API_KEY, OPENAI_API_KEY, or OLLAMA_MODEL.")
 }
 
+# --- Differential expression: compute programmatically ---
 let de_genes = read_tsv("data/de_genes.tsv")
 
 let sig = de_genes |> filter(|g| g.padj < 0.05)
 let up = sig |> filter(|g| g.log2fc > 1.0)
 let down = sig |> filter(|g| g.log2fc < -1.0)
 
-let up_names = up |> sort(|a, b| a.padj < b.padj) |> map(|g| g.gene)
-let down_names = down |> sort(|a, b| a.padj < b.padj) |> map(|g| g.gene)
+let up_names = up |> sort_by(|g| g.padj) |> map(|g| g.gene)
+let down_names = down |> sort_by(|g| g.padj) |> map(|g| g.gene)
 
 let stats = {
     total_genes: len(de_genes),
     significant: len(sig),
     upregulated: len(up),
     downregulated: len(down),
-    mean_abs_fc: sig |> map(|g| if g.log2fc > 0 { g.log2fc } else { -1.0 * g.log2fc }) |> mean(),
-    top_up: up_names |> map(|g| str(g)) |> join(", "),
-    top_down: down_names |> map(|g| str(g)) |> join(", ")
+    mean_abs_fc: round(sig |> map(|g| abs(g.log2fc)) |> mean(), 3),
+    top_up: up_names |> join(", "),
+    top_down: down_names |> join(", ")
 }
 
+# --- ...and interpret with AI ---
 let interpretation = try {
     chat(
-        "Write a results paragraph for a manuscript describing this differential expression analysis of breast cancer tumor vs normal tissue. Include: (1) overall summary, (2) notable upregulated pathways, (3) notable downregulated pathways, (4) suggested follow-up experiments. Be specific about gene names.",
+        "Write a results paragraph for a manuscript describing this differential expression analysis of Alzheimer's disease vs control brain tissue (temporal and entorhinal cortex). Include: (1) overall summary, (2) notable upregulated pathways, (3) notable downregulated pathways, (4) suggested follow-up experiments. Be specific about gene names.",
         stats
     )
 } catch err {
     f"[AI interpretation unavailable: {err}]"
 }
 
+# --- Variants: programmatic checks plus AI interpretation ---
 let variants = read_tsv("data/variants.tsv")
 
-let known_oncogenes = ["TP53", "BRCA1", "BRCA2", "KRAS", "EGFR", "PIK3CA", "BRAF", "MYC", "RB1", "PTEN"]
+# Genes with causal or well-replicated risk variants for Alzheimer's disease
+let known_ad_genes = ["APP", "PSEN1", "PSEN2", "APOE", "TREM2", "SORL1", "ABCA7", "BIN1", "CLU", "CD33"]
 
 let annotated_variants = variants
     |> filter(|v| v.consequence != "synonymous_variant")
     |> map(|v| {
-        let is_cancer_gene = known_oncogenes |> filter(|g| g == v.gene) |> len() > 0
+        let is_ad_gene = contains(known_ad_genes, v.gene)
 
         let severity = if v.consequence == "stop_gained" { "high" }
             else if contains(v.consequence, "frameshift") { "high" }
@@ -50,8 +60,9 @@ let annotated_variants = variants
             gene: v.gene,
             position: f"{v.chrom}:{v.pos}",
             change: f"{v.ref}>{v.alt}",
+            protein_change: v.hgvs,
             consequence: v.consequence,
-            cancer_gene: is_cancer_gene,
+            known_ad_gene: is_ad_gene,
             computed_severity: severity
         }
 
@@ -64,83 +75,121 @@ let annotated_variants = variants
         {
             gene: v.gene,
             variant: f"{v.chrom}:{v.pos}{v.ref}>{v.alt}",
+            hgvs: v.hgvs,
             consequence: v.consequence,
             severity: severity,
-            cancer_gene: is_cancer_gene,
+            ad_gene: is_ad_gene,
+            clinvar: v.significance,
             ai_interpretation: ai_interp
         }
     })
 
+# --- Protein composition: compute programmatically ---
+# The sequences are protein fragments, so GC content does not apply; count
+# hydrophobic (AILMFWV) and charged (DEKR) residues instead.
 let sequences = read_fasta("data/sequences.fasta")
+let hydrophobic = chars("AILMFWV")
+let charged = chars("DEKR")
 
-let seq_features = sequences |> map(|seq| {
-    let gc = gc_content(seq.sequence)
+let seq_features = sequences |> map(|rec| {
+    let residues = chars(str(rec.seq))
+    let n = len(residues)
+    let hyd = len(residues |> filter(|r| contains(hydrophobic, r))) / n
+    let chg = len(residues |> filter(|r| contains(charged, r))) / n
     {
-        id: seq.id,
-        length: len(seq.sequence),
-        gc_content: gc,
-        at_rich: gc < 0.4,
-        gc_rich: gc > 0.6
+        id: split(rec.id, "|")[2],
+        length: n,
+        hydrophobic: round(hyd, 3),
+        charged: round(chg, 3),
+        hydrophobic_rich: hyd > 0.4,
+        charge_rich: chg > 0.25
     }
 })
 
 let seq_summary = {
     num_sequences: len(seq_features),
-    mean_gc: seq_features |> map(|f| f.gc_content) |> mean(),
-    at_rich_count: seq_features |> filter(|f| f.at_rich) |> len(),
-    gc_rich_count: seq_features |> filter(|f| f.gc_rich) |> len()
+    mean_hydrophobic: round(seq_features |> map(|f| f.hydrophobic) |> mean(), 3),
+    mean_charged: round(seq_features |> map(|f| f.charged) |> mean(), 3),
+    hydrophobic_rich_count: len(seq_features |> filter(|f| f.hydrophobic_rich)),
+    charge_rich_count: len(seq_features |> filter(|f| f.charge_rich))
 }
 
 let seq_interp = try {
     chat(
-        "These are sequence composition statistics from genomic regions. What biological significance might the GC content distribution suggest? Consider promoter regions, coding vs non-coding, CpG islands. Be brief (3-4 sentences).",
-        seq_summary
+        "These are amino acid composition statistics for fragments of APP, presenilin-1 and tau. What might the hydrophobic and charged residue fractions suggest about membrane association and intrinsic disorder? Be brief (3-4 sentences).",
+        {summary: seq_summary, per_protein: seq_features}
     )
 } catch err {
     "[Interpretation unavailable]"
 }
 
-let report_lines = [
-    "# AI-Assisted Analysis Report",
-    f"# Generated: {format_date(now(), \"%Y-%m-%d %H:%M\")}",
-    "# NOTE: AI interpretations require expert verification",
-    "",
+# --- Report: computed results first, AI text clearly labelled ---
+let generated = date_format(now(), "%Y-%m-%d %H:%M")
+
+let computed_lines = [
     "## Differential Expression Summary",
     f"Total genes tested: {stats.total_genes}",
     f"Significant (padj < 0.05): {stats.significant}",
     f"Upregulated (log2FC > 1): {stats.upregulated}",
     f"Downregulated (log2FC < -1): {stats.downregulated}",
-    f"Mean absolute fold change: {stats.mean_abs_fc}",
+    f"Mean absolute log2 fold change (significant genes): {stats.mean_abs_fc}",
     "",
-    "## Top Upregulated Genes",
+    "## Top Upregulated Genes (by padj)",
     stats.top_up,
     "",
-    "## Top Downregulated Genes",
+    "## Top Downregulated Genes (by padj)",
     stats.top_down,
+    "",
+    "## Variant Annotations (computed)"
+]
+
+annotated_variants |> each(|v| {
+    computed_lines = computed_lines + [
+        f"  {v.gene} {v.hgvs} ({v.variant}) - {v.consequence} - severity:{v.severity} - AD gene:{v.ad_gene} - ClinVar:{v.clinvar}"
+    ]
+})
+
+computed_lines = computed_lines + [
+    "",
+    "## Protein Composition"
+]
+
+seq_features |> each(|f| {
+    computed_lines = computed_lines + [
+        f"  {f.id}: {f.length} aa, hydrophobic {f.hydrophobic}, charged {f.charged}"
+    ]
+})
+
+computed_lines = computed_lines + [
+    f"Sequences analyzed: {seq_summary.num_sequences}",
+    f"Mean hydrophobic fraction: {seq_summary.mean_hydrophobic}",
+    f"Mean charged fraction: {seq_summary.mean_charged}",
+    f"Hydrophobic-rich (> 0.40): {seq_summary.hydrophobic_rich_count}",
+    f"Charge-rich (> 0.25): {seq_summary.charge_rich_count}"
+]
+
+let report_lines = [
+    "# AI-Assisted Analysis Report",
+    f"# Generated: {generated}",
+    "# NOTE: AI interpretations require expert verification",
+    ""
+] + computed_lines + [
     "",
     "## AI Interpretation (DE Analysis)",
     interpretation,
     "",
-    "## Variant Annotations"
+    "## AI Interpretation (Variants)"
 ]
 
 annotated_variants |> each(|v| {
     report_lines = report_lines + [
-        f"  {v.gene} ({v.variant}) - {v.consequence} - severity:{v.severity}",
-        f"    AI: {v.ai_interpretation}",
+        f"  {v.gene} {v.hgvs}: {v.ai_interpretation}",
         ""
     ]
 })
 
 report_lines = report_lines + [
-    "",
-    "## Sequence Composition Analysis",
-    f"Sequences analyzed: {seq_summary.num_sequences}",
-    f"Mean GC content: {seq_summary.mean_gc}",
-    f"AT-rich regions: {seq_summary.at_rich_count}",
-    f"GC-rich regions: {seq_summary.gc_rich_count}",
-    "",
-    "## AI Interpretation (Sequence Composition)",
+    "## AI Interpretation (Protein Composition)",
     seq_interp,
     "",
     "## Disclaimer",
@@ -150,3 +199,8 @@ report_lines = report_lines + [
 ]
 
 write_lines("data/output/ai_report.txt", report_lines)
+
+# The computed part is the same on every run; the AI text is in the file.
+computed_lines |> each(|line| println(line))
+println("")
+println("Report with AI interpretations written to data/output/ai_report.txt")

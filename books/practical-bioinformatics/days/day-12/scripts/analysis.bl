@@ -1,9 +1,12 @@
 # Day 12: Finding Variants in Genomes — Complete Analysis Pipeline
 # Requires: data/variants.vcf (run init.bl first)
+# Requires: internet connection
+#   (only Step 8, which calls the Ensembl VEP REST API; offline, Step 8
+#   prints the error and every other step still runs)
 #
 # Demonstrates: read_vcf, filter, map, to_table, group_by, summarize,
-# first, len, collect, print, round, write_csv, tstv_ratio, het_hom_ratio,
-# variant_summary, ensembl_vep, try/catch, head, count
+# first, len, collect, println, round, write_csv, tstv_ratio, het_hom_ratio,
+# variant_summary, mutate, arrange, ensembl_vep, try/catch, take, count
 
 # ── Step 1: Load and Explore VCF ────────────────────────────────────────
 
@@ -87,15 +90,12 @@ println("")
 
 println("=== Step 5: Variant Summary ===")
 
+# variant_summary() counts SNPs and indels per chromosome in one call,
+# with the mean quality of each chromosome's calls.
 let summary = variant_summary(variants)
-println(f"Total alleles: {summary.total}")
-println(f"  SNPs: {summary.snp}")
-println(f"  Indels: {summary.indel}")
-println(f"  MNPs: {summary.mnp}")
-println(f"  Transitions: {summary.transitions}")
-println(f"  Transversions: {summary.transversions}")
-println(f"  Ts/Tv ratio: {round(summary.ts_tv_ratio, 2)}")
-println(f"  Multiallelic: {summary.multiallelic}")
+    |> mutate("mean_qual", |r| round(r.mean_qual, 2))
+    |> arrange("-total", "group")
+println(summary)
 println("")
 
 # ── Step 6: Chromosome Distribution ────────────────────────────────────
@@ -129,13 +129,13 @@ println("")
 
 println("=== Step 8: VEP Annotation (requires internet) ===")
 
-# Annotate a known TP53 region variant
-let tp53_variant = "17:7577120:G:A"
+# Annotate TP53 c.524G>A (p.R175H), written as genomic HGVS on GRCh38
+let tp53_variant = "17:g.7675088C>T"
 println(f"Annotating: {tp53_variant}")
 let annotation = try {
     ensembl_vep(tp53_variant)
 } catch e {
-    println(f"  VEP unavailable (offline?): {e}")
+    println(f"  VEP unavailable: {e}")
     nil
 }
 
@@ -151,7 +151,7 @@ if annotation != nil {
         println(f"  Consequences: {tc.consequences}")
     }
 } else {
-    println("  Skipping VEP annotation (no internet connection)")
+    println("  Skipping VEP annotation")
 }
 println("")
 

@@ -160,7 +160,7 @@ dna"ATGAAACCCGGG"
     |> transcribe()
     |> translate()
     |> println()
-# Output: Protein(MKPG)
+# Output: MKPG
 
 # Find start codons in a sequence
 let positions = find_motif(dna"ATGATGCCGATG", "ATG")
@@ -393,7 +393,7 @@ The real power comes from chaining these together:
     |> each(|line| println(line))
 # Output:
 # GC=1.0: DNA(GCGCGCGC)
-# GC=0.75: DNA(CCGG)
+# GC=1.0: DNA(CCGG)
 ```
 
 ## Putting It All Together

@@ -23,7 +23,7 @@ let gene_header = "symbol,ensembl_id,log2fc,pvalue,padj,direction,description"
 let gene_rows = [
     "KRAS,ENSG00000133703,3.42,1.2e-28,4.8e-27,up,GTPase KRas (mutated in >90% PDAC)",
     "S100P,ENSG00000163993,5.81,3.1e-25,8.7e-24,up,S100 calcium binding protein P",
-    "MSLN,ENSG00000100380,6.24,7.4e-24,1.6e-22,up,mesothelin (PDAC biomarker)",
+    "MSLN,ENSG00000102854,6.24,7.4e-24,1.6e-22,up,mesothelin (PDAC biomarker)",
     "MUC1,ENSG00000185499,3.18,2.1e-19,3.2e-18,up,mucin 1 transmembrane",
     "CEACAM5,ENSG00000105388,4.92,8.5e-18,1.1e-16,up,CEA cell adhesion molecule 5",
     "LAMC2,ENSG00000058085,3.67,4.2e-17,4.8e-16,up,laminin subunit gamma 2",

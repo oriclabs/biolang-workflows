@@ -32,7 +32,7 @@ println(f"Total reads: {total}")
 
 # Pattern 2: Filter and count
 let passed_q20 = fastq("data/reads.fastq")
-    |> filter(|r| mean_phred(r.qual) >= 20)
+    |> filter(|r| mean_phred(r.quality) >= 20)
     |> count()
 println(f"Passed Q20: {passed_q20}")
 
@@ -48,7 +48,7 @@ println("")
 println("First 5 reads:")
 let sample = fastq("data/reads.fastq") |> take(5) |> collect()
 for r in sample {
-    println(f"  {r.id}: {len(r.seq)} bp, Q={round(mean_phred(r.qual), 1)}")
+    println(f"  {r.id}: {len(r.seq)} bp, Q={round(mean_phred(r.quality), 1)}")
 }
 
 # ----------------------------------------------------------
@@ -58,7 +58,7 @@ println("")
 println("--- 3. Lazy Pipeline ---")
 
 let hq_reads = fastq("data/reads.fastq")
-    |> filter(|r| mean_phred(r.qual) >= 30)
+    |> filter(|r| mean_phred(r.quality) >= 30)
     |> map(|r| {id: r.id, gc: gc_content(r.seq), length: len(r.seq)})
     |> take(1000)
     |> collect()
@@ -114,9 +114,13 @@ println(f"BED total covered: {total_bp} bp")
 println("")
 println("--- 6. Tee Pattern ---")
 
+# A map that prints each record and hands it on unchanged
 let tee_count = fastq("data/reads.fastq")
-    |> tee(|r| println(f"  Checking: {r.id}"))
-    |> filter(|r| mean_phred(r.qual) >= 35)
+    |> map(|r| {
+        println(f"  Checking: {r.id}")
+        r
+    })
+    |> filter(|r| mean_phred(r.quality) >= 35)
     |> take(3)
     |> count()
 println(f"Kept {tee_count} reads with Q>=35")
@@ -133,9 +137,9 @@ println(f"Total bases: {stats.total_bases}")
 
 let quality_bins = fastq("data/reads.fastq")
     |> map(|r| {
-        q: mean_phred(r.qual),
-        category: if mean_phred(r.qual) >= 30 { "excellent" }
-                  else if mean_phred(r.qual) >= 20 { "good" }
+        q: mean_phred(r.quality),
+        category: if mean_phred(r.quality) >= 30 { "excellent" }
+                  else if mean_phred(r.quality) >= 20 { "good" }
                   else { "poor" }
     })
     |> map(|r| r.category)
@@ -160,7 +164,7 @@ println("")
 println("--- 8. Write Filtered Output ---")
 
 let filtered = fastq("data/reads.fastq")
-    |> filter(|r| len(r.seq) >= 100 and mean_phred(r.qual) >= 25)
+    |> filter(|r| len(r.seq) >= 100 and mean_phred(r.quality) >= 25)
     |> collect()
 write_fastq(filtered, "results/filtered.fastq")
 println(f"Wrote {len(filtered)} filtered reads to results/filtered.fastq")

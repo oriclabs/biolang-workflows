@@ -8,45 +8,64 @@ First 5: [BRCA1, BRCA2, RAD51, ATM, ATR]
 
 Total genes in DE results: 50
 Significant DE genes (|log2FC| > 1, padj < 0.05): 20
-Genes: [BRCA1, EGFR, MYC, KRAS, PIK3CA, ERBB2, BRAF, CDK4, MDM2, CCND1, TP53, RB1, PTEN, APC, BRCA2, ATM, CDKN2A, VHL, NF1, FLT3]
+Genes: [EGFR, ERBB2, KRAS, BRCA1, MDM2, MYC, PIK3CA, BRAF, CDK4, CCND1, RAD51, CDKN2A, TP53, RB1, PTEN, APC, BRCA2, ATM, NF1, VHL]
 
 ORA results (8 terms tested):
-Significant terms (FDR < 0.05): 3
-term                     overlap  p_value   fdr       genes
-HALLMARK_P53_PATHWAY     5        0.00003   0.00024   TP53,MDM2,CDKN2A,RB1,PTEN
-HALLMARK_DNA_REPAIR      4        0.00018   0.00072   BRCA1,BRCA2,ATM,RAD51
-HALLMARK_RAS_SIGNALING   4        0.00018   0.00072   KRAS,BRAF,EGFR,ERBB2,NF1
+Significant terms (FDR < 0.05): 4
+Table: 4 rows x 5 cols
+ term                             | overlap | p_value  | fdr      | genes
+ <str>                            | <int>   | <str>    | <str>    | <str>
+ ---------------------------------+---------+----------+----------+--------------------------------
+ HALLMARK_RAS_SIGNALING           | 6       | 2.17e-15 | 1.74e-14 | KRAS,BRAF,EGFR,ERBB2,NF1,PIK3CA
+ HALLMARK_P53_PATHWAY             | 5       | 1.74e-12 | 6.94e-12 | TP53,MDM2,CDKN2A,RB1,PTEN
+ HALLMARK_DNA_REPAIR              | 4       | 9.85e-10 | 2.63e-09 | BRCA1,BRCA2,RAD51,ATM
+ HALLMARK_PI3K_AKT_MTOR_SIGNALING | 2       | 9.90e-05 | 1.98e-04 | PIK3CA,PTEN
+
 
 === Step 3: Gene Set Enrichment Analysis ===
 
 Ranked genes loaded: 100
 Top 5 genes:
-gene    score
-EGFR    3.12
-ERBB2   2.91
-KRAS    2.67
-BRCA1   2.45
-MDM2    2.08
+Table: 5 rows x 2 cols
+ gene  | score
+ <str> | <dbl>
+ ------+------
+ EGFR  | 3.12
+ ERBB2 | 2.91
+ KRAS  | 2.67
+ BRCA1 | 2.45
+ MDM2  | 2.08
+
 
 GSEA results (8 terms tested):
-Significant terms (FDR < 0.25): 4
-term                       es      nes     p_value  fdr     leading_edge
-HALLMARK_P53_PATHWAY       0.71    1.82    0.001    0.005   TP53,MDM2,CDKN2A,RB1,PTEN
-HALLMARK_DNA_REPAIR        0.65    1.68    0.004    0.011   BRCA1,BRCA2,ATM,RAD51,ATR
-HALLMARK_RAS_SIGNALING     0.58    1.49    0.009    0.024   KRAS,BRAF,EGFR,ERBB2,NF1
-HALLMARK_CELL_CYCLE       -0.45   -1.18    0.048    0.13    CDK4,E2F1,CCND1,CDK2
+Significant terms (FDR < 0.25): 3
+Table: 3 rows x 5 cols
+ term                   | es     | nes    | p_value | fdr
+ <str>                  | <dbl>  | <dbl>  | <dbl>   | <dbl>
+ -----------------------+--------+--------+---------+------
+ HALLMARK_CELL_CYCLE    | 0.871  | 1.976  | 0.001   | 0.004
+ HALLMARK_RAS_SIGNALING | 0.791  | 1.786  | 0.001   | 0.004
+ HALLMARK_P53_PATHWAY   | -0.658 | -1.484 | 0.003   | 0.008
+
+Leading edge (the genes that drive each score):
+  HALLMARK_CELL_CYCLE: TOP2A,PLK1,CCNB1,MKI67,CDK1,E2F1,CCNA2,AURKA,CDK2,MCM2,CDC20,CCNE1,BUB1,PCNA,MCM3
+  HALLMARK_RAS_SIGNALING: EGFR,ERBB2,KRAS,PIK3CA,BRAF
+  HALLMARK_P53_PATHWAY: PTEN,RB1,TP53,CDKN2A
 
 === Step 4: Comparison ===
 
-ORA significant: [HALLMARK_P53_PATHWAY, HALLMARK_DNA_REPAIR, HALLMARK_RAS_SIGNALING]
-GSEA significant: [HALLMARK_P53_PATHWAY, HALLMARK_DNA_REPAIR, HALLMARK_RAS_SIGNALING, HALLMARK_CELL_CYCLE]
+ORA significant: [HALLMARK_RAS_SIGNALING, HALLMARK_P53_PATHWAY, HALLMARK_DNA_REPAIR, HALLMARK_PI3K_AKT_MTOR_SIGNALING]
+GSEA significant: [HALLMARK_CELL_CYCLE, HALLMARK_RAS_SIGNALING, HALLMARK_P53_PATHWAY]
+Only ORA: [HALLMARK_DNA_REPAIR, HALLMARK_PI3K_AKT_MTOR_SIGNALING]
+Only GSEA: [HALLMARK_CELL_CYCLE]
 
 === Step 5: Visualization ===
 
-Top enriched terms (ORA):
-HALLMARK_P53_PATHWAY   █████████████████████████ 5
-HALLMARK_DNA_REPAIR    ████████████████████ 4
-HALLMARK_RAS_SIGNALING ████████████████████ 4
+Top enriched terms (ORA), by overlap:
+            HALLMARK_RAS_SIGNALING |████████████████████████████████████████ 6
+              HALLMARK_P53_PATHWAY |█████████████████████████████████ 5
+               HALLMARK_DNA_REPAIR |███████████████████████████ 4
+  HALLMARK_PI3K_AKT_MTOR_SIGNALING |█████████████ 2
 
 === Step 6: Export ===
 

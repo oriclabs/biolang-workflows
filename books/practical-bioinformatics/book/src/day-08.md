@@ -42,7 +42,7 @@ Every green box is lazy --- no data moves until the blue terminal operation runs
 
 ## Stream Basics
 
-BioLang provides two ways to read every file format: an **eager** function that loads everything into a list, and a **streaming** function that returns a lazy iterator.
+BioLang provides two ways to read every file format: an **eager** function that loads everything into memory, and a **streaming** function that returns a lazy iterator.
 
 | Format | Eager (loads all) | Streaming (lazy) |
 |--------|-------------------|------------------|
@@ -58,21 +58,21 @@ The eager versions are the ones you used in Days 6 and 7. They are convenient fo
 > **Requires CLI:** This example uses file I/O not available in the browser. Run with `bl run`.
 
 ```bio
-# Eager: loads everything into a list
+# Eager: loads everything into a table
 let all_reads = read_fastq("data/reads.fastq")
-println(type(all_reads))  # List
+println(type(all_reads))  # Table
 
 # Streaming: nothing loaded yet
 let stream = fastq("data/reads.fastq")
 println(type(stream))  # Stream
 
 # Streams are lazy — nothing happens until you consume
-let count = stream |> count()
-println(f"Reads: {count}")
+let read_count = stream |> count()
+println(f"Reads: {read_count}")
 ```
 
 ```
-List
+Table
 Stream
 Reads: 500
 ```
@@ -103,14 +103,13 @@ Orange is the source. Green boxes are lazy transformations --- each returns a ne
 |-----------|-------------|
 | `filter(\|r\| ...)` | Keep records matching a condition |
 | `map(\|r\| ...)` | Transform each record |
-| `take(n)` | Keep only the first n records |
-| `drop(n)` | Skip the first n records |
-| `tee(\|r\| ...)` | Inspect each record without consuming |
+| `stream_skip(n)` | Skip the first n records |
 
 ### Terminal operations (consume the stream)
 
 | Operation | Description |
 |-----------|-------------|
+| `take(n)` | The first n records, as a list; reading stops there |
 | `count()` | Count records |
 | `collect()` | Gather all records into a list |
 | `reduce(\|a, b\| ...)` | Combine all records into one value |
@@ -122,24 +121,22 @@ Here is a complete lazy pipeline:
 
 > **Requires CLI:** This example uses file I/O not available in the browser. Run with `bl run`.
 
-```text
-# Conceptual or diagnostic example; not directly executable.
+```bio
 # This builds a pipeline — no data moves yet
-let pipeline = fastq("data/reads.fastq")
-    |> filter(|r| mean_phred(r.qual) >= 30)
+let hq = fastq("data/reads.fastq")
+    |> filter(|r| mean_phred(r.quality) >= 30)
     |> map(|r| {id: r.id, gc: gc_content(r.seq), length: len(r.seq)})
-    |> take(1000)
 
-# NOW data flows — only when you collect
-let results = pipeline |> collect()
+# NOW data flows — take() pulls records until it has 1000 or the file ends
+let results = hq |> take(1000)
 println(f"Got {len(results)} high-quality reads")
 ```
 
 ```
-Got 170 high-quality reads
+Got 400 high-quality reads
 ```
 
-The `fastq()` call opens the file but reads nothing. The `filter()` call attaches a predicate but reads nothing. The `map()` call attaches a transformation but reads nothing. The `take(1000)` call sets a limit but reads nothing. Only when `collect()` runs does data actually flow through the pipeline, one record at a time.
+The `fastq()` call opens the file but reads nothing. The `filter()` call attaches a predicate but reads nothing. The `map()` call attaches a transformation but reads nothing. Only when `take(1000)` asks for records does data actually flow through the pipeline, one record at a time, and it stops after the thousandth. This file has only 400 reads at Q30 or better, so `take()` reaches the end of the file first.
 
 ---
 
@@ -172,14 +169,16 @@ Apply a quality filter and count how many records pass, without storing any of t
 ```bio
 # How many reads pass quality filter?
 let passed = fastq("data/reads.fastq")
-    |> filter(|r| mean_phred(r.qual) >= 20)
+    |> filter(|r| mean_phred(r.quality) >= 20)
     |> count()
 println(f"Passed Q20: {passed}")
 ```
 
 ```
-Passed Q20: 392
+Passed Q20: 500
 ```
+
+Every read in this small file averages Q20 or better; the poorest have a mean of 25.8. On a real run, this is where the failing reads drop out.
 
 ### Pattern 3: Reduce to a single value
 
@@ -197,8 +196,10 @@ println(f"Mean GC: {round(mean_gc * 100, 1)}%")
 ```
 
 ```
-Mean GC: 49.8%
+Mean GC: 44.0%
 ```
+
+Yeast genes are AT-rich, so 44% is what you would expect.
 
 ### Pattern 4: Take a sample
 
@@ -210,16 +211,16 @@ Peek at the first few records to verify file contents without reading the entire
 # Peek at the first 5 reads
 let sample = fastq("data/reads.fastq") |> take(5) |> collect()
 for r in sample {
-    println(f"{r.id}: {len(r.seq)} bp, Q={round(mean_phred(r.qual), 1)}")
+    println(f"{r.id}: {len(r.seq)} bp, Q={round(mean_phred(r.quality), 1)}")
 }
 ```
 
 ```
-read_0001: 150 bp, Q=33.2
-read_0002: 148 bp, Q=27.1
-read_0003: 150 bp, Q=35.0
-read_0004: 145 bp, Q=22.8
-read_0005: 150 bp, Q=31.4
+yeast_0001: 150 bp, Q=25.8
+yeast_0002: 150 bp, Q=39.5
+yeast_0003: 150 bp, Q=38.1
+yeast_0004: 150 bp, Q=35.5
+yeast_0005: 150 bp, Q=38.1
 ```
 
 ### Pattern 5: Stream, filter, write
@@ -232,15 +233,17 @@ Read from one file, filter, and write to another. The entire operation uses cons
 # Filter a FASTQ to keep only high-quality, long reads
 # Memory: constant regardless of input size
 let filtered = fastq("data/reads.fastq")
-    |> filter(|r| len(r.seq) >= 100 and mean_phred(r.qual) >= 25)
+    |> filter(|r| len(r.seq) >= 100 and mean_phred(r.quality) >= 25)
     |> collect()
 write_fastq(filtered, "results/filtered.fastq")
 println(f"Wrote {len(filtered)} filtered reads")
 ```
 
 ```
-Wrote 264 filtered reads
+Wrote 500 filtered reads
 ```
+
+All 500 reads are 150 bp and above Q25, so here nothing is removed; raise the threshold to 30 and the 100 poorest reads go.
 
 ---
 
@@ -265,12 +268,14 @@ for chunk in chunks {
 ```
 
 ```
-Batch 1: 100 reads, mean GC: 50.2%
-Batch 2: 100 reads, mean GC: 49.5%
-Batch 3: 100 reads, mean GC: 49.9%
-Batch 4: 100 reads, mean GC: 50.1%
-Batch 5: 100 reads, mean GC: 49.3%
+Batch 1: 100 reads, mean GC: 47.3%
+Batch 2: 100 reads, mean GC: 40.0%
+Batch 3: 100 reads, mean GC: 47.9%
+Batch 4: 100 reads, mean GC: 40.7%
+Batch 5: 100 reads, mean GC: 44.2%
 ```
+
+The batches differ because the reads are in gene order: batch 1 is all GAL4, batch 2 HIS3 and ADH1.
 
 Each chunk is a list of records small enough to fit in memory. The stream reads only one chunk at a time, so memory usage stays bounded by the chunk size rather than the file size.
 
@@ -295,7 +300,7 @@ println(f"Highest GC: {highest.id} at {round(highest.gc * 100, 1)}%")
 ```
 
 ```
-Highest GC: ecoli_16s at 54.2%
+Highest GC: TRP1_YDR007W at 48.3%
 ```
 
 ### VCF streaming
@@ -312,7 +317,7 @@ println(chr_counts)
 ```
 
 ```
-{chr1: 3, chr17: 3, chrX: 2}
+{chrII: 2, chrIII: 1, chrIV: 1, chrV: 1, chrVI: 1, chrX: 1, chrXV: 1}
 ```
 
 ### BED streaming
@@ -328,7 +333,7 @@ println(f"Total covered: {total_bp} bp")
 ```
 
 ```
-Total covered: 92500 bp
+Total covered: 9572 bp
 ```
 
 ### BAM streaming
@@ -336,16 +341,14 @@ Total covered: 92500 bp
 > **Requires CLI:** This example uses file I/O not available in the browser. Run with `bl run`.
 
 ```bio
-# Count mapped reads
+# Count mapped reads: FLAG bit 4 marks an unmapped read
 let mapped = bam("data/alignments.bam")
-    |> filter(|r| r.is_mapped)
+    |> filter(|r| (r.flag & 4) == 0)
     |> count()
 println(f"Mapped reads: {mapped}")
 ```
 
-```
-Mapped reads: 17
-```
+Today's data has no alignments; run this on a BAM of your own, or with `sam()` on Day 7's `data/alignments.sam`, where it counts 17 mapped reads.
 
 ### GFF streaming
 
@@ -359,9 +362,7 @@ let exon_count = gff("data/annotations.gff")
 println(f"Exons: {exon_count}")
 ```
 
-```
-Exons: 8
-```
+There is no GFF in today's data either; on Day 7's `data/annotations.gff` this counts 7 exons.
 
 Every format follows the same pattern: open a stream, chain lazy operations, terminate with a consumer. Once you learn the pattern for one format, you know it for all of them.
 
@@ -369,34 +370,34 @@ Every format follows the same pattern: open a stream, chain lazy operations, ter
 
 ## The tee Pattern: Inspect Without Consuming
 
-Sometimes you want to see what is flowing through a pipeline without changing it. The `tee()` function calls a function on each record for its side effect (typically printing) and passes the record through unchanged.
+Sometimes you want to see what is flowing through a pipeline without changing it. A `map()` whose function prints the record and then returns it unchanged does that: a tee in the pipe.
 
 > **Requires CLI:** This example uses file I/O not available in the browser. Run with `bl run`.
 
 ```bio
-# tee lets you peek at data as it flows through
+# Peek at data as it flows through
 let high_q = fastq("data/reads.fastq")
-    |> tee(|r| println(f"Checking: {r.id}"))
-    |> filter(|r| mean_phred(r.qual) >= 30)
+    |> map(|r| {
+        println(f"Checking: {r.id}")
+        r
+    })
+    |> filter(|r| mean_phred(r.quality) >= 30)
     |> take(3)
-    |> collect()
 println(f"\nKept {len(high_q)} reads")
 ```
 
 ```
-Checking: read_0001
-Checking: read_0002
-Checking: read_0003
-Checking: read_0004
-Checking: read_0005
-Checking: read_0006
+Checking: yeast_0001
+Checking: yeast_0002
+Checking: yeast_0003
+Checking: yeast_0004
 
 Kept 3 reads
 ```
 
-Notice that `tee()` printed six read IDs but only three passed the filter. The stream stopped early because `take(3)` was satisfied --- the file was not read to the end.
+Notice that four read IDs were printed but only three passed the filter: the first read averages Q25.8. The stream stopped early because `take(3)` was satisfied --- the file was not read to the end.
 
-This is extremely useful for debugging pipelines. If your filter is producing zero results, add a `tee()` before the filter to see what records actually look like.
+This is extremely useful for debugging pipelines. If your filter is producing zero results, put a printing `map()` before the filter to see what records actually look like.
 
 ---
 
@@ -445,9 +446,9 @@ println(f"Total bases: {stats.total_bases}")
 # Pass 2: Quality distribution (stream again — each pass is a new stream)
 let quality_bins = fastq("data/reads.fastq")
     |> map(|r| {
-        q: mean_phred(r.qual),
-        category: if mean_phred(r.qual) >= 30 { "excellent" }
-                  else if mean_phred(r.qual) >= 20 { "good" }
+        q: mean_phred(r.quality),
+        category: if mean_phred(r.quality) >= 30 { "excellent" }
+                  else if mean_phred(r.quality) >= 20 { "good" }
                   else { "poor" }
     })
     |> map(|r| r.category)
@@ -472,7 +473,7 @@ println(f"  Max: {max(lengths)}")
 
 # Pass 4: Filtered output
 let filtered = fastq("data/reads.fastq")
-    |> filter(|r| len(r.seq) >= 100 and mean_phred(r.qual) >= 25)
+    |> filter(|r| len(r.seq) >= 100 and mean_phred(r.quality) >= 25)
     |> collect()
 write_fastq(filtered, "results/filtered.fastq")
 
@@ -486,19 +487,18 @@ println("=== Report complete ===")
 === Streaming QC Report ===
 
 Total reads: 500
-Total bases: 73750
+Total bases: 75000
 
 Quality distribution:
-  excellent: 170
-  good: 222
-  poor: 108
+  excellent: 400
+  good: 100
 
 Length stats:
-  Mean: 147.5
-  Min: 100
+  Mean: 150.0
+  Min: 150
   Max: 150
 
-Filtered reads written: 264
+Filtered reads written: 500
 
 === Report complete ===
 ```

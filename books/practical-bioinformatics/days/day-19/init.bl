@@ -23,7 +23,7 @@ mkdir("data")
 mkdir("figures")
 mkdir("results")
 
-# ── GWAS data: ~140 real loci from NHGRI-EBI GWAS Catalog ─────────────
+# ── GWAS data: 112 real loci from NHGRI-EBI GWAS Catalog ─────────────
 # Columns: chrom, pos, pvalue, rsid, trait
 # Positions are GRCh38; p-values from published genome-wide scans
 
@@ -171,7 +171,7 @@ for i in range(0, len(gwas_rows)) {
     gwas_content = gwas_content + "\n" + gwas_rows[i]
 }
 write_text("data/gwas.csv", gwas_content)
-println("  Created data/gwas.csv (120 GWAS loci from NHGRI-EBI Catalog, 8 traits)")
+println("  Created data/gwas.csv (112 GWAS loci from NHGRI-EBI Catalog, 8 traits)")
 
 # ── Expression matrix: GTEx-based tissue profiles ────────────────────
 # 40 genes x 8 tissues, values are log2(TPM+1) representative of GTEx v8

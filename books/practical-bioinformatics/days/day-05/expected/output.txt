@@ -6,7 +6,7 @@ Day 5: Data Structures for Biology
 Expression values: [2.1, 5.4, 3.2, 8.7, 1.1, 6.3]
 Mean: 4.47
 Median: 4.3
-Stdev: 2.65
+Stdev: 2.85
 Min: 1.1, Max: 8.7
 Top 3 values: [8.7, 6.3, 5.4]
 Treated samples: [treated_1, treated_2, treated_3]
@@ -16,7 +16,7 @@ Sample 2, Gene 3: 6.1
 --- 2. Records: Structured Metadata ---
 BRCA1 on chr17
 Length: 81188 bp
-Keys: [symbol, name, chromosome, start, end, strand, biotype]
+Keys: [biotype, chromosome, end, name, start, strand, symbol]
 Has strand: true
 Has expression: false
 Chr17 variants: 2
@@ -26,51 +26,75 @@ Affected genes: [BRCA1, TP53, EGFR]
 Rows: 5, Columns: 3
 Columns: [gene, log2fc, pval]
 Significant genes (sorted by log2fc):
- gene | log2fc | pval
- MYC  | 1.9    | 0.04
- BRCA1| 2.4    | 0.001
- EGFR | 3.8    | 0.000001
+Table: 3 rows x 3 cols
+ gene  | log2fc | pval
+ <str> | <dbl>  | <dbl>
+ ------+--------+---------
+ MYC   | 1.9    | 0.04
+ BRCA1 | 2.4    | 0.001
+ EGFR  | 3.8    | 0.000001
+
 Gene-pval pairs:
- gene | pval
- BRCA1| 0.001
- TP53 | 0.23
- EGFR | 0.000001
+Table: 3 rows x 2 cols
+ gene  | pval
+ <str> | <dbl>
+ ------+---------
+ BRCA1 | 0.001
+ TP53  | 0.23
+ EGFR  | 0.000001
+
 With significance flag:
- gene | log2fc | pval     | significant
- BRCA1| 2.4    | 0.001    | true
- TP53 | -1.1   | 0.23     | false
- EGFR | 3.8    | 0.000001 | true
+Table: 3 rows x 4 cols
+ gene  | log2fc | pval     | significant
+ <str> | <dbl>  | <dbl>    | <bool>
+ ------+--------+----------+------------
+ BRCA1 | 2.4    | 0.001    | true
+ TP53  | -1.1   | 0.23     | false
+ EGFR  | 3.8    | 0.000001 | true
+
 Counts by direction:
+Table: 2 rows x 2 cols
  direction | count
+ <str>     | <int>
+ ----------+------
  down      | 2
  up        | 3
 
+
 --- 4. Sets: Venn Diagram Logic ---
-Experiment A: {BRCA1, TP53, EGFR, MYC, KRAS}
-Experiment B: {TP53, EGFR, PTEN, RB1, MYC}
-Shared genes: {TP53, EGFR, MYC}
-Only in A: {BRCA1, KRAS}
-Only in B: {PTEN, RB1}
+Experiment A: #{BRCA1, TP53, EGFR, MYC, KRAS}
+Experiment B: #{TP53, EGFR, PTEN, RB1, MYC}
+Shared genes: #{TP53, EGFR, MYC}
+Only in A: #{BRCA1, KRAS}
+Only in B: #{PTEN, RB1}
 Total unique: 7
 
 --- 5. Genomic Intervals ---
-Promoter: chr17:43125283-43125483
-Exon 1: chr17:43124017-43124115
-Enhancer: chr17:43125000-43125600
+Promoter: chr17:43125283-43125483(.)
+Exon 1: chr17:43124017-43124115(.)
+Enhancer: chr17:43125000-43125600(.)
 Regions overlapping chr17:43125300-43125400: 2
+Table: 2 rows x 4 cols
  chrom | start    | end      | name
- chr17 | 43125283 | 43125483 | promoter
+ <str> | <int>    | <int>    | <str>
+ ------+----------+----------+---------
  chr17 | 43125000 | 43125600 | enhancer
+ chr17 | 43125283 | 43125483 | promoter
+
 
 --- 6. Combining Structures ---
-Core genes (in all samples): {TP53}
-Treatment-specific genes: {MYC, KRAS, PTEN}
+Core genes (in all samples): #{TP53}
+Treatment-specific genes: #{MYC, KRAS, PTEN}
 Summary:
- category            | count
- Core (all samples)  | 1
- Treatment-specific  | 3
- Control genes       | 3
- Treated genes       | 5
+Table: 4 rows x 2 cols
+ category           | count
+ <str>              | <int>
+ -------------------+------
+ Core (all samples) | 1
+ Treatment-specific | 3
+ Control genes      | 3
+ Treated genes      | 6
+
 
 ============================================================
 Day 5 complete! Week 1 foundations finished.

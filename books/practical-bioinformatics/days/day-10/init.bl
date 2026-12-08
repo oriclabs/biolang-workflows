@@ -1,25 +1,95 @@
 # Day 10: Working with Tables — Data Setup
 # Run: bl run init.bl
-# Creates expression and gene info CSVs with real biological data.
+# Creates the CSV files the chapter and scripts/analysis.bl read.
 #
-# Source: GTEx Consortium (Lonsdale et al., Nat Genet, 2013)
-#         Expression values are representative TPM from GTEx v8 portal.
-# Source: NCBI Gene database for gene coordinates and types.
-# Coordinates: GRCh38/hg38
+# data/expression.csv  Differential expression results for 20 cancer-related
+#                      genes (tumour vs normal). The fold changes and p-values
+#                      are simulated; padj is the Benjamini-Hochberg adjustment
+#                      of pval over the 20 genes.
+# data/gene_info.csv   Annotations for the same 20 genes. Chromosomes and gene
+#                      types from the NCBI Gene database (GRCh38/hg38).
+# data/tissue_expression.csv
+#                      Median TPM in six tissues for 35 genes, representative
+#                      of GTEx v8 (Lonsdale et al., Nat Genet, 2013). A wide
+#                      matrix to practise pivoting on.
 
 println("Setting up Day 10: Working with Tables")
-println("Generating data files with real gene expression data...")
+println("Generating data files...")
 
 mkdir("data")
+mkdir("results")
 
 # ============================================================
-# 1. Expression data: 35 genes x 6 tissue samples
-#    TPM values representative of GTEx v8 median values.
-#    Tissues: liver, heart, brain (cortex), lung, kidney, skeletal muscle
+# 1. Differential expression results: 20 genes
+#    Sorted by p-value; 13 have padj < 0.05.
 # ============================================================
 
-let expr_header = "gene,liver,heart,lung,brain_cortex,kidney,skeletal_muscle"
+let expr_header = "gene,log2fc,pval,padj,chr,biotype"
 let expr_rows = [
+    "EGFR,3.8,0.000001,0.00002,7,protein_coding",
+    "BRCA1,2.4,0.0002,0.002,17,protein_coding",
+    "VEGFA,2.1,0.0004,0.00267,6,protein_coding",
+    "MYC,1.9,0.0006,0.003,8,protein_coding",
+    "PTEN,-1.6,0.0009,0.0036,10,protein_coding",
+    "FOXP3,1.7,0.0012,0.004,X,protein_coding",
+    "CDK4,1.5,0.0018,0.00514,12,protein_coding",
+    "RB1,-1.4,0.0021,0.00525,13,protein_coding",
+    "ERBB2,1.3,0.003,0.00667,17,protein_coding",
+    "TP53,-1.1,0.0041,0.0082,17,protein_coding",
+    "STAT3,1.1,0.0052,0.00945,17,protein_coding",
+    "KRAS,0.9,0.0068,0.0113,12,protein_coding",
+    "APC,-0.9,0.0094,0.0145,5,protein_coding",
+    "HOTAIR,1.2,0.045,0.0643,12,lncRNA",
+    "MALAT1,0.8,0.06,0.08,11,lncRNA",
+    "CDKN2A,-0.6,0.081,0.101,9,protein_coding",
+    "NEAT1,-0.5,0.11,0.129,11,lncRNA",
+    "PIK3CA,0.5,0.19,0.211,3,protein_coding",
+    "BRAF,0.4,0.37,0.389,7,protein_coding",
+    "ATM,-0.3,0.58,0.58,11,protein_coding"
+]
+
+write_lines("data/expression.csv", [expr_header] + expr_rows)
+println(f"  Created data/expression.csv ({len(expr_rows)} genes)")
+
+# ============================================================
+# 2. Gene info: annotations for the same 20 genes
+# ============================================================
+
+let info_header = "gene,full_name,chromosome,gene_type,pathway"
+let info_rows = [
+    "EGFR,Epidermal growth factor receptor,7,protein_coding,RTK signaling",
+    "BRCA1,BRCA1 DNA repair associated,17,protein_coding,DNA repair",
+    "VEGFA,Vascular endothelial growth factor A,6,protein_coding,Angiogenesis",
+    "MYC,MYC proto-oncogene bHLH transcription factor,8,protein_coding,Cell cycle",
+    "PTEN,Phosphatase and tensin homolog,10,protein_coding,PI3K/AKT signaling",
+    "FOXP3,Forkhead box P3,X,protein_coding,Immune regulation",
+    "CDK4,Cyclin dependent kinase 4,12,protein_coding,Cell cycle",
+    "RB1,RB transcriptional corepressor 1,13,protein_coding,Cell cycle",
+    "ERBB2,Erb-b2 receptor tyrosine kinase 2 (HER2),17,protein_coding,RTK signaling",
+    "TP53,Tumor protein p53,17,protein_coding,Apoptosis",
+    "STAT3,Signal transducer and activator of transcription 3,17,protein_coding,JAK-STAT signaling",
+    "KRAS,KRAS proto-oncogene GTPase,12,protein_coding,RAS/MAPK signaling",
+    "APC,APC regulator of WNT signaling pathway,5,protein_coding,WNT signaling",
+    "HOTAIR,HOX transcript antisense RNA,12,lncRNA,Chromatin regulation",
+    "MALAT1,Metastasis associated lung adenocarcinoma transcript 1,11,lncRNA,RNA processing",
+    "CDKN2A,Cyclin dependent kinase inhibitor 2A (p16),9,protein_coding,Cell cycle",
+    "NEAT1,Nuclear paraspeckle assembly transcript 1,11,lncRNA,RNA processing",
+    "PIK3CA,PI3K catalytic subunit alpha,3,protein_coding,PI3K/AKT signaling",
+    "BRAF,B-Raf proto-oncogene serine/threonine kinase,7,protein_coding,RAS/MAPK signaling",
+    "ATM,ATM serine/threonine kinase,11,protein_coding,DNA repair"
+]
+
+write_lines("data/gene_info.csv", [info_header] + info_rows)
+println(f"  Created data/gene_info.csv ({len(info_rows)} genes)")
+
+# ============================================================
+# 3. Tissue expression: 35 genes x 6 tissues (wide matrix)
+#    TPM values representative of GTEx v8 median values.
+#    Tissues: liver, heart, lung, brain (cortex), kidney, skeletal muscle
+# ============================================================
+
+let tissue_header = "gene,liver,heart,lung,brain_cortex,kidney,skeletal_muscle"
+let tissue_rows = [
     # Housekeeping genes — high expression across all tissues
     "GAPDH,1842.5,2105.3,1567.8,1923.4,1789.2,2456.1",
     "ACTB,2134.7,1876.2,2456.3,1654.8,2012.5,1543.9",
@@ -64,57 +134,8 @@ let expr_rows = [
     "CDH1,45.6,2.3,34.5,1.2,56.7,0.5"
 ]
 
-let expr_lines = [expr_header] + expr_rows
-write_lines("data/expression.csv", expr_lines)
-println(f"  Created data/expression.csv ({len(expr_rows)} genes x 6 tissues)")
-
-# ============================================================
-# 2. Gene info: annotations for the same 35 genes
-#    Real chromosome locations and gene types from NCBI Gene
-# ============================================================
-
-let info_header = "gene,full_name,chromosome,gene_type,pathway"
-let info_rows = [
-    "GAPDH,Glyceraldehyde-3-phosphate dehydrogenase,12,protein_coding,Glycolysis",
-    "ACTB,Actin beta,7,protein_coding,Cytoskeleton",
-    "RPL13A,Ribosomal protein L13a,19,protein_coding,Translation",
-    "EEF1A1,Eukaryotic translation elongation factor 1 alpha 1,6,protein_coding,Translation",
-    "B2M,Beta-2-microglobulin,15,protein_coding,Immune system",
-    "UBC,Ubiquitin C,12,protein_coding,Protein degradation",
-    "RPS27A,Ribosomal protein S27a,2,protein_coding,Translation",
-    "ALB,Albumin,4,protein_coding,Transport",
-    "APOB,Apolipoprotein B,2,protein_coding,Lipid metabolism",
-    "CYP3A4,Cytochrome P450 3A4,7,protein_coding,Drug metabolism",
-    "FGA,Fibrinogen alpha chain,4,protein_coding,Blood coagulation",
-    "SERPINA1,Serpin family A member 1 (alpha-1 antitrypsin),14,protein_coding,Protease inhibition",
-    "MYH7,Myosin heavy chain 7 (cardiac beta),14,protein_coding,Muscle contraction",
-    "TNNT2,Troponin T2 cardiac type,1,protein_coding,Muscle contraction",
-    "MYL2,Myosin light chain 2,12,protein_coding,Muscle contraction",
-    "ACTA1,Actin alpha skeletal muscle,1,protein_coding,Muscle contraction",
-    "CKM,Creatine kinase M-type,19,protein_coding,Energy metabolism",
-    "SYP,Synaptophysin,X,protein_coding,Synaptic vesicle",
-    "GFAP,Glial fibrillary acidic protein,17,protein_coding,Intermediate filament",
-    "NEFL,Neurofilament light chain,8,protein_coding,Neurofilament",
-    "SLC17A7,Vesicular glutamate transporter 1,19,protein_coding,Neurotransmitter transport",
-    "SFTPB,Surfactant protein B,2,protein_coding,Lung surfactant",
-    "SFTPC,Surfactant protein C,8,protein_coding,Lung surfactant",
-    "SCGB1A1,Secretoglobin family 1A member 1 (Clara cell),11,protein_coding,Airway secretion",
-    "SLC12A1,Solute carrier family 12 member 1 (NKCC2),15,protein_coding,Ion transport",
-    "AQP2,Aquaporin 2,12,protein_coding,Water transport",
-    "UMOD,Uromodulin (Tamm-Horsfall protein),16,protein_coding,Kidney defense",
-    "TP53,Tumor protein p53,17,protein_coding,Apoptosis",
-    "EGFR,Epidermal growth factor receptor,7,protein_coding,RTK signaling",
-    "KRAS,KRAS proto-oncogene GTPase,12,protein_coding,RAS/MAPK signaling",
-    "MYC,MYC proto-oncogene bHLH transcription factor,8,protein_coding,Cell cycle",
-    "BRCA1,BRCA1 DNA repair associated,17,protein_coding,DNA repair",
-    "PTEN,Phosphatase and tensin homolog,10,protein_coding,PI3K/AKT signaling",
-    "VEGFA,Vascular endothelial growth factor A,6,protein_coding,Angiogenesis",
-    "CDH1,Cadherin 1 (E-cadherin),16,protein_coding,Cell adhesion"
-]
-
-let info_lines = [info_header] + info_rows
-write_lines("data/gene_info.csv", info_lines)
-println(f"  Created data/gene_info.csv ({len(info_rows)} genes)")
+write_lines("data/tissue_expression.csv", [tissue_header] + tissue_rows)
+println(f"  Created data/tissue_expression.csv ({len(tissue_rows)} genes x 6 tissues)")
 
 println("")
 println("Ready for Day 10 exercises!")

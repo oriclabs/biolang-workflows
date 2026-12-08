@@ -28,7 +28,7 @@ Your analysis is done, but the reviewer says "Figure 3 is unclear." Visualizatio
 
 Yesterday you ran statistical tests to determine which genes are significantly differentially expressed. But a table of p-values does not tell a story --- a volcano plot does. A list of GWAS hits does not show genomic context --- a Manhattan plot does. Visualization turns numbers into insight.
 
-BioLang includes 30+ built-in plot functions. They produce either ASCII output for quick terminal exploration or SVG for publication-quality figures. No external libraries, no R/Python interop, no dependencies to install.
+BioLang includes 30+ built-in plot functions. A few draw straight into the terminal as text, for quick exploration; the rest return SVG for publication-quality figures, which you write to a file with `save_svg()`. No external libraries, no R/Python interop, no dependencies to install.
 
 ---
 
@@ -63,10 +63,11 @@ let data = [
     {x: 4.0, y: 7.8}, {x: 5.0, y: 10.1},
 ] |> to_table()
 
-plot(data, {x: "x", y: "y", title: "Gene Expression Correlation"})
+let svg = plot(data, {x: "x", y: "y", title: "Gene Expression Correlation"})
+save_svg(svg, "figures/scatter.svg")
 ```
 
-The `plot` function takes a table and an options record. The `x` and `y` fields name the columns to plot. When data shows a clear linear trend like this, you know correlation is strong before computing any statistic.
+The `plot` function takes a table and an options record. The `x` and `y` fields name the columns to plot. It returns the chart as SVG text, and `save_svg()` writes that to a file you can open in a browser. When data shows a clear linear trend like this, you know correlation is strong before computing any statistic.
 
 ### Histogram
 
@@ -74,45 +75,40 @@ Histograms show the distribution of a single variable. Use them to check whether
 
 ```bio
 let values = [2.1, 3.5, 4.2, 5.8, 6.1, 7.3, 3.8, 5.5, 4.9, 6.7, 3.2, 5.1]
-histogram(values, {bins: 6, title: "Expression Distribution"})
+println(hist(values, 6))
 ```
 
-Expected output (ASCII):
+Expected output:
 
 ```
-Expression Distribution
-
-2.00 -  3.00 | ██████████           2
-3.00 -  3.87 | ██████████████████   3
-3.87 -  4.73 | ██████████           2
-4.73 -  5.60 | ██████████████████   3
-5.60 -  6.47 | █████                1
-6.47 -  7.33 | █████                1
+Histogram (n=12, bins=6):
+  [     2.1,      3.0) |█████████████ 1
+  [     3.0,      3.8) |████████████████████████████████████████ 3
+  [     3.8,      4.7) |█████████████ 1
+  [     4.7,      5.6) |████████████████████████████████████████ 3
+  [     5.6,      6.4) |██████████████████████████ 2
+  [     6.4,      7.3] |██████████████████████████ 2
 ```
 
-The default output is ASCII --- it works in any terminal, over SSH, in log files. For publication, add `format: "svg"` (covered below).
+`hist()` returns the histogram as text, which works in any terminal, over SSH, in log files. For publication, `histogram(values, {bins: 6, title: "Expression Distribution"})` draws the same bins as SVG (covered below).
 
 ### Bar Chart
 
 Bar charts compare discrete categories. They are the right choice when you have counts or totals for named groups.
 
 ```bio
-let data = [
-    {category: "SNP", count: 3500},
-    {category: "Insertion", count: 450},
-    {category: "Deletion", count: 520},
-    {category: "MNV", count: 30},
-]
-bar_chart(data)
+# bar_chart() takes a record of label -> value and draws it in the terminal
+let variant_counts = {SNP: 3500, Insertion: 450, Deletion: 520, MNV: 30}
+bar_chart(variant_counts)
 ```
 
 Expected output:
 
 ```
-SNP       | ████████████████████████████████████████  3500
-Insertion | █████                                      450
-Deletion  | ██████                                     520
-MNV       | ▏                                           30
+        SNP |████████████████████████████████████████ 3500
+  Insertion |█████ 450
+   Deletion |██████ 520
+        MNV | 30
 ```
 
 The visual immediately tells you SNPs dominate --- something that is less obvious staring at a column of numbers.
@@ -122,7 +118,7 @@ The visual immediately tells you SNPs dominate --- something that is less obviou
 Boxplots show the distribution of values across groups: median, quartiles, and outliers at a glance. They are better than bar charts for distributions because they show spread, not just a single summary number.
 
 ```bio
-# boxplot() accepts a Table — renders one boxplot per numeric column
+# boxplot() accepts a Table and draws one box per numeric column in the terminal
 let groups = table({
     control: [5.2, 4.8, 5.1, 4.9, 5.3, 5.0],
     treated: [8.1, 7.9, 8.5, 7.6, 8.3, 8.0],
@@ -134,12 +130,21 @@ boxplot(groups)
 Expected output:
 
 ```
-control   |    ├──[█|█]──┤          4.80 .. 5.30  median=5.05
-treated   |              ├──[█|█]──┤ 7.60 .. 8.50  median=8.05
-resistant |     ├──[█|█]──┤         5.10 .. 5.80  median=5.45
+  control
+  ├──────────────[──────────────|─────────────]──────────────┤
+  4.80                                                    5.30
+  n=6  mean=5.05  median=5.05  Q1=4.93  Q3=5.17
+  treated
+  ├────────────────────[────────|────────────]───────────────┤
+  7.60                                                    8.50
+  n=6  mean=8.07  median=8.05  Q1=7.93  Q3=8.25
+  resistant
+  ├──────────────────[──────────|─────────]──────────────────┤
+  5.10                                                    5.80
+  n=6  mean=5.45  median=5.45  Q1=5.33  Q3=5.57
 ```
 
-The treated group is clearly elevated. The resistant group overlaps with control --- exactly the kind of visual insight a reviewer needs.
+Each box is drawn on its own scale, from the group's minimum to its maximum, so compare the numbers underneath rather than the drawings. The treated group is clearly elevated. The resistant group overlaps with control --- exactly the kind of visual insight a reviewer needs.
 
 ---
 
@@ -154,10 +159,11 @@ The volcano plot is the standard visualization for differential expression resul
 ```bio
 # requires: data/de_results.csv (run init.bl first)
 let de = csv("data/de_results.csv")
-volcano(de, {fc_threshold: 1.0, p_threshold: 0.05, title: "Tumor vs Normal"})
+let svg = volcano(de, {p: "padj", fc_threshold: 1.0, p_threshold: 0.05, title: "Basal vs Luminal A"})
+save_svg(svg, "figures/volcano.svg")
 ```
 
-The function expects columns named `log2fc` (or `log2FoldChange`) and `padj` (or `pvalue`). Points are colored by significance: genes passing both thresholds are highlighted, non-significant genes are dimmed.
+The function reads the fold change from a column named `log2fc` and the p-value from `pvalue`; the `fc` and `p` options name other columns, as `p: "padj"` does here to plot adjusted p-values. Points are colored by significance: genes passing both thresholds are highlighted, non-significant genes are dimmed.
 
 ### MA Plot
 
@@ -165,8 +171,10 @@ The MA plot (Bland-Altman plot for genomics) shows mean expression (x-axis) vers
 
 ```bio
 let de = csv("data/de_results.csv")
-ma_plot(de, {title: "MA Plot - Tumor vs Normal"})
+save_svg(ma_plot(de, {title: "MA Plot - Basal vs Luminal A"}), "figures/ma_plot.svg")
 ```
+
+The mean expression comes from a column named `baseMean` (as DESeq2 names it); the `a` option names another.
 
 In a well-normalized dataset, the cloud of points is centered at y=0 across all expression levels. A trend away from zero at low expression suggests the need for better normalization.
 
@@ -179,10 +187,10 @@ Manhattan plots display GWAS results across the genome. Each point is a variant;
 ```bio
 # requires: data/gwas_results.csv (run init.bl first)
 let gwas = csv("data/gwas_results.csv")
-manhattan(gwas, {title: "GWAS Results"})
+save_svg(manhattan(gwas, {chrom: "chr", title: "GWAS Results"}), "figures/manhattan.svg")
 ```
 
-The function expects columns `chr`, `pos`, and `pvalue`. Chromosomes alternate colors. A horizontal line marks the genome-wide significance threshold (5e-8).
+The function expects columns `chrom`, `pos`, and `pvalue`; our file calls the chromosome column `chr`, so the `chrom` option names it. Chromosomes alternate colors. A horizontal line marks the genome-wide significance threshold (5e-8).
 
 ### Heatmap
 
@@ -195,22 +203,26 @@ let matrix = [
     {gene: "EGFR", S1: 4.1, S2: 3.8, S3: 4.5},
     {gene: "MYC", S1: 1.9, S2: 2.2, S3: 1.7},
 ] |> to_table()
-heatmap(matrix, {title: "Expression Heatmap"})
+save_svg(heatmap(matrix, {title: "Expression Heatmap"}), "figures/heatmap.svg")
 ```
 
-Expected output (ASCII):
+`heatmap()` draws a color-coded SVG with the gene names as row labels. For a quick look in the terminal, `heatmap_ascii()` shades each cell. Give it only the numeric columns; it labels rows by position (`row0` is BRCA1, the first row):
 
-```
-Expression Heatmap
-
-       S1     S2     S3
-BRCA1  ▓▓▓    ████   ▓▓
-TP53   ░░     ░      ░░░
-EGFR   █████  ████   █████
-MYC    ▓▓     ▓▓▓    ▓▓
+```bio
+heatmap_ascii(matrix |> select("S1", "S2", "S3"))
 ```
 
-Darker blocks = higher values. The pattern is immediately visible: EGFR is highly expressed, TP53 is down. For publication, use `format: "svg"` to get a proper color-coded heatmap.
+Expected output:
+
+```
+        S1 S2 S3
+  row0  ▓  ▓  ▒
+  row1
+  row2  █  █  █
+  row3  ▒  ▒  ▒
+```
+
+Darker blocks = higher values. The pattern is immediately visible: EGFR (row2) is highly expressed, TP53 (row1) is down.
 
 ### Genome Track
 
@@ -222,7 +234,7 @@ let features = [
     {chrom: "chr17", start: 43170245, end: 43176514, name: "NBR2", strand: "-"},
     {chrom: "chr17", start: 43104956, end: 43104960, name: "variant1", strand: "+"},
 ] |> to_table()
-genome_track(features, {title: "BRCA1 Locus"})
+save_svg(genome_track(features, {title: "BRCA1 Locus"}), "figures/genome_track.svg")
 ```
 
 The function renders a linear representation of the region with features drawn at their coordinates. Gene bodies, point mutations, and regulatory regions are distinguishable by size and annotation.
@@ -231,18 +243,17 @@ The function renders a linear representation of the region with features drawn a
 
 ## ASCII vs SVG Output
 
-BioLang plot functions produce ASCII by default. This is ideal for quick exploration --- it works in any terminal, renders instantly, and needs no graphics setup. For publication, switch to SVG.
+Terminal plots are ideal for quick exploration --- they work in any terminal, render instantly, and need no graphics setup. BioLang's terminal plots are `hist()`, `bar_chart()`, `boxplot()`, `heatmap_ascii()`, `sparkline()`, `dotplot()`, `quality_plot()` and `coverage()`. Most of them print as they run; `hist()` and `sparkline()` return text for you to print. Every other plot function returns SVG, for publication.
 
 ```bio
-# ASCII output (default --- works everywhere)
-bar_chart(data)
+# Terminal output: quick, works everywhere
+println(hist(values, 6))
 
 # SVG output (for publications, presentations, web)
-bar_chart(data, {format: "svg"})
+let svg = histogram(values, {bins: 6, title: "Expression Distribution"})
 
 # Save SVG to file
-let svg = bar_chart(data, {format: "svg"})
-save_svg(svg, "figures/variant_types.svg")
+save_svg(svg, "figures/expression_histogram.svg")
 ```
 
 **Why SVG?**
@@ -257,8 +268,8 @@ The `save_svg` function writes the SVG string to a file. The `save_plot` functio
 
 ```bio
 # These are equivalent
-save_svg(svg_string, "figures/plot.svg")
-save_plot(svg_string, "figures/plot.svg")
+save_svg(svg, "figures/plot.svg")
+save_plot(svg, "figures/plot.svg")
 ```
 
 ---
@@ -289,7 +300,7 @@ println(f"Quality: {sparkline(quals)}")
 Output:
 
 ```
-Quality: ▆▇██▇▆▅▃▂▁
+Quality: ▆▇██▇▆▅▄▃▁
 ```
 
 The quality drop-off at the read end is immediately visible.
@@ -306,7 +317,23 @@ let seq2 = dna"ATCGTTGATCG"
 dotplot(seq1, seq2, {window: 3, title: "Pairwise Comparison"})
 ```
 
-The `window` parameter controls the k-mer size used for matching. Larger windows reduce noise but may miss short matches. A window of 3-5 is typical for short sequences; 10-20 for longer genomic comparisons.
+Expected output:
+
+```
+  Dotplot
+  seq1: 12 bp  seq2: 11 bp  window=3
+  ●···●···●·
+  ·●···●···●
+  ··········
+  ··········
+  ··········
+  ··········
+  ···●···●··
+  ●···●···●·
+  ·●···●···●
+```
+
+Each column is a 3-mer of `seq1` and each row a 3-mer of `seq2`; a dot marks a match. The diagonals at the top and bottom are the shared `ATCG` and `GATCG` stretches, and the empty rows in between are the 3-mers around `TT` that `seq1` does not contain. The `window` parameter controls the k-mer size used for matching. Larger windows reduce noise but may miss short matches. A window of 3-5 is typical for short sequences; 10-20 for longer genomic comparisons.
 
 ---
 
@@ -317,9 +344,17 @@ Quality plots show per-base quality scores across read positions. They are the f
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
 
 ```bio
-let reads = read_fastq("data/reads.fastq")
+let reads = read_fastq("data/sample.fastq")
 let first_read = reads |> first()
-quality_plot(first_read.qual)
+quality_plot(first_read.quality)
+```
+
+Expected output:
+
+```
+  Quality per base position
+  ███████████████████████████████▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▄▄▄▄▄▄▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▁▁▁▁▁
+  n=144 min=28 max=40 mean=35.7
 ```
 
 The plot shows quality scores (Phred scale) for each position in the read. Good data has scores above 30 across most positions. A characteristic drop-off at the 3' end is normal for Illumina data and is the reason we trim reads.
@@ -346,12 +381,12 @@ coverage(intervals)
 Expected output:
 
 ```
-100       200       300       400       500       600       700       800
-|         |         |         |         |         |         |         |
-▁▁▁▁▁▁▁▁▁▁██████████▓▓▓▓▓▓▓▓▓▓██████████▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██████████████████▁
+  region:100-800
+  ▃▃▃▃▃▃▃▃▃▃▃▅▆▆▆▆▆▇█████▆▆▆▆▆▆▆▆▆▆▆▄▃▃▃▃▃▃▃▃▃▃▃▁▁▁▁▁▁▁▁▁▁▁▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃
+  max_depth=3  mean_depth=1.2  intervals=4
 ```
 
-The height (or density character) reflects how many intervals overlap at each position. The gap between 500-600 indicates no coverage --- a potential problem if that region contains your target gene.
+The height of each block reflects how many intervals overlap at that position: one read from 100 to 200, rising to three between 250 and 300, where all of the first three intervals overlap. The gap between 500-600 indicates no coverage --- a potential problem if that region contains your target gene.
 
 ---
 
@@ -361,15 +396,15 @@ Most plot functions accept an options record as their second argument. Common op
 
 ```bio
 # Title and dimensions
-plot(data, {x: "x", y: "y",
+let scatter = plot(data, {x: "x", y: "y",
     title: "Gene Expression Correlation",
     width: 800, height: 600})
 
-# SVG format
-histogram(values, {bins: 10, title: "Distribution", format: "svg"})
+# Number of bins
+let dist = histogram(values, {bins: 10, title: "Distribution"})
 
 # Volcano with custom thresholds
-volcano(de, {fc_threshold: 1.5, p_threshold: 0.01, format: "svg"})
+let strict = volcano(de, {p: "padj", fc_threshold: 1.5, p_threshold: 0.01})
 ```
 
 Options that are not recognized by a particular plot function are silently ignored, so you do not need to remember exactly which options each function supports.
@@ -377,12 +412,12 @@ Options that are not recognized by a particular plot function are silently ignor
 ### Saving Figures
 
 ```bio
-# Generate SVG and save in one step
-let vol = volcano(de, {format: "svg", title: "Differential Expression"})
+# Generate SVG and save it
+let vol = volcano(de, {p: "padj", title: "Differential Expression"})
 save_svg(vol, "figures/volcano.svg")
 
 # Or more concisely via pipe
-volcano(de, {format: "svg", title: "Differential Expression"})
+volcano(de, {p: "padj", title: "Differential Expression"})
     |> save_svg("figures/volcano.svg")
 ```
 
@@ -392,28 +427,29 @@ volcano(de, {format: "svg", title: "Differential Expression"})
 
 This table lists every plot function available in BioLang, what it does, and when to use it.
 
-| Plot | Function | Best For |
-|------|----------|----------|
-| Scatter | `plot()` | Two continuous variables |
-| Line | `plot()` | Trends over time or position |
-| Histogram | `histogram()` | Distribution of one variable |
-| Bar chart | `bar_chart()` | Comparing categories |
-| Boxplot | `boxplot()` | Distribution comparison across groups |
-| Violin | `violin()` | Distribution shape comparison (like boxplot + density) |
-| Heatmap | `heatmap()` | Matrix data, expression patterns |
-| Heatmap (ASCII) | `heatmap_ascii()` | Quick terminal heatmap |
-| Volcano | `volcano()` | Differential expression results |
-| MA plot | `ma_plot()` | DE results, mean vs fold change |
-| Manhattan | `manhattan()` | GWAS significance across genome |
-| QQ plot | `qq_plot()` | Checking p-value distribution |
-| Genome track | `genome_track()` | Genomic features along a chromosome |
-| Coverage | `coverage()` | Read depth across a region |
-| Quality plot | `quality_plot()` | Sequencing quality scores |
-| Sparkline | `sparkline()` | Quick inline trend |
-| Dotplot | `dotplot()` | Sequence similarity |
-| Density | `density()` | Smooth distribution curve |
-| PCA plot | `pca_plot()` | Sample clustering / dimensionality reduction |
-| Venn diagram | `venn()` | Set overlaps (2-4 sets) |
+| Plot | Function | Output | Best For |
+|------|----------|--------|----------|
+| Scatter | `plot()` | SVG | Two continuous variables |
+| Line | `plot()` | SVG | Trends over time or position |
+| Histogram | `histogram()` | SVG | Distribution of one variable |
+| Histogram (ASCII) | `hist()` | Terminal | Quick look at a distribution |
+| Bar chart | `bar_chart()` | Terminal | Comparing categories |
+| Boxplot | `boxplot()` | Terminal | Distribution comparison across groups |
+| Violin | `violin()` | SVG | Distribution shape comparison (like boxplot + density) |
+| Heatmap | `heatmap()` | SVG | Matrix data, expression patterns |
+| Heatmap (ASCII) | `heatmap_ascii()` | Terminal | Quick terminal heatmap |
+| Volcano | `volcano()` | SVG | Differential expression results |
+| MA plot | `ma_plot()` | SVG | DE results, mean vs fold change |
+| Manhattan | `manhattan()` | SVG | GWAS significance across genome |
+| QQ plot | `qq_plot()` | SVG | Checking p-value distribution |
+| Genome track | `genome_track()` | SVG | Genomic features along a chromosome |
+| Coverage | `coverage()` | Terminal | Read depth across a region |
+| Quality plot | `quality_plot()` | Terminal | Sequencing quality scores |
+| Sparkline | `sparkline()` | Text | Quick inline trend |
+| Dotplot | `dotplot()` | Terminal | Sequence similarity |
+| Density | `density()` | SVG | Smooth distribution curve |
+| PCA plot | `pca_plot()` | SVG | Sample clustering / dimensionality reduction |
+| Venn diagram | `venn()` | SVG | Set overlaps (2-4 sets) |
 
 ---
 
@@ -457,7 +493,7 @@ This example generates a complete set of figures from differential expression re
 let de = csv("data/de_results.csv")
 
 # Figure 1: Volcano plot
-let vol = volcano(de, {format: "svg", title: "A) Differential Expression"})
+let vol = volcano(de, {p: "padj", format: "svg", title: "A) Differential Expression"})
 save_svg(vol, "figures/fig1_volcano.svg")
 println("Saved figures/fig1_volcano.svg")
 
@@ -466,9 +502,9 @@ let ma = ma_plot(de, {format: "svg", title: "B) MA Plot"})
 save_svg(ma, "figures/fig2_ma.svg")
 println("Saved figures/fig2_ma.svg")
 
-# Figure 3: Expression heatmap of top genes
+# Figure 3: Fold-change heatmap of the top genes
 let top = de |> filter(|r| r.padj < 0.01) |> arrange("padj") |> head(20)
-let hm = heatmap(top, {format: "svg", title: "C) Top 20 DE Genes"})
+let hm = heatmap(top |> select("gene", "log2fc"), {format: "svg", title: "C) Top 20 DE Genes (log2FC)"})
 save_svg(hm, "figures/fig3_heatmap.svg")
 println("Saved figures/fig3_heatmap.svg")
 
@@ -477,17 +513,24 @@ let up_count = de |> filter(|r| r.padj < 0.05 and r.log2fc > 1.0) |> nrow()
 let down_count = de |> filter(|r| r.padj < 0.05 and r.log2fc < -1.0) |> nrow()
 let ns_count = nrow(de) - up_count - down_count
 
-let summary = [
-    {category: "Up", count: up_count},
-    {category: "Down", count: down_count},
-    {category: "NS", count: ns_count},
-]
-bar_chart(summary)
+bar_chart({Up: up_count, Down: down_count, NS: ns_count})
 
 println("All figures saved to figures/")
 ```
 
-This script produces four coordinated figures. The volcano plot shows the overall landscape. The MA plot checks for normalization artifacts. The heatmap focuses on the top hits. The bar chart gives a simple summary count. Together, they tell a complete story.
+Expected output:
+
+```
+Saved figures/fig1_volcano.svg
+Saved figures/fig2_ma.svg
+Saved figures/fig3_heatmap.svg
+    Up |██████████████████████████████████ 16
+  Down |████████████████████████████████ 15
+    NS |████████████████████████████████████████ 19
+All figures saved to figures/
+```
+
+This script produces three SVG figures and a terminal summary. The volcano plot shows the overall landscape. The MA plot checks for normalization artifacts. The heatmap focuses on the top hits; it shows only the fold change, because putting columns on very different scales (fold change, mean expression, p-values) in one heatmap would let the largest numbers swamp the colors. The bar chart gives a simple summary count. Together, they tell a complete story.
 
 ---
 
@@ -509,7 +552,7 @@ This script produces four coordinated figures. The volcano plot shows the overal
 
 - **Choose the right plot for your data type** --- distributions, comparisons, relationships, and genomic data each have dedicated plot types.
 - **BioLang has 30+ plot functions built in** --- no external libraries, no installation, no Python/R interop needed.
-- **ASCII plots for exploration, SVG for publication** --- the same function produces both; just add `format: "svg"`.
+- **Terminal plots for exploration, SVG for publication** --- `hist()`, `bar_chart()`, `boxplot()` and friends draw in the terminal; `plot()`, `histogram()`, `volcano()` and the rest return SVG.
 - **`save_svg()` and `save_plot()` export to files** --- pipe your SVG string directly to a file path.
 - **Label axes, use clear titles, avoid pie charts** --- follow the design principles and reviewers will thank you.
 - **Visualization is communication** --- your plot should tell the story without needing explanation.

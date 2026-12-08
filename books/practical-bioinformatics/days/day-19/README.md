@@ -56,5 +56,7 @@ After running `init.bl`:
 
 | File | Description |
 |------|-------------|
-| `data/gwas.csv` | 100 simulated GWAS variants across 23 chromosomes (significant hits on chr6 and chr17) |
-| `data/expression_matrix.csv` | 10 genes x 8 samples (4 control, 4 treatment) expression matrix |
+| `data/gwas.csv` | 112 GWAS Catalog loci across 23 chromosomes, 8 traits (52 with p < 5e-8) |
+| `data/expression_matrix.csv` | 40 genes x 8 tissues, GTEx-style log2(TPM+1) expression matrix |
+
+The script saves one SVG per plot function to `figures/`.

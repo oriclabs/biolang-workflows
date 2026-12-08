@@ -1,50 +1,90 @@
 === Step 1: Basic Plots ===
 
 --- Scatter Plot ---
-[Scatter plot: Gene Expression Correlation — 5 points showing linear relationship]
+Saved figures/scatter.svg
 
 --- Histogram ---
-[Histogram: Expression Distribution — 6 bins, values range 2.1-7.3]
+Histogram (n=12, bins=6):
+  [     2.1,      3.0) |█████████████ 1
+  [     3.0,      3.8) |████████████████████████████████████████ 3
+  [     3.8,      4.7) |█████████████ 1
+  [     4.7,      5.6) |████████████████████████████████████████ 3
+  [     5.6,      6.4) |██████████████████████████ 2
+  [     6.4,      7.3] |██████████████████████████ 2
 
 --- Bar Chart ---
-[Bar chart: SNP=3500, Insertion=450, Deletion=520, MNV=30]
+        SNP |████████████████████████████████████████ 3500
+  Insertion |█████ 450
+   Deletion |██████ 520
+        MNV | 30
 
 --- Boxplot ---
-[Boxplot: control median~5.05, treated median~8.05, resistant median~5.45]
+  control
+  ├──────────────[──────────────|─────────────]──────────────┤
+  4.80                                                    5.30
+  n=6  mean=5.05  median=5.05  Q1=4.93  Q3=5.17
+  treated
+  ├────────────────────[────────|────────────]───────────────┤
+  7.60                                                    8.50
+  n=6  mean=8.07  median=8.05  Q1=7.93  Q3=8.25
+  resistant
+  ├──────────────────[──────────|─────────]──────────────────┤
+  5.10                                                    5.80
+  n=6  mean=5.45  median=5.45  Q1=5.33  Q3=5.57
 
 === Step 2: Bioinformatics-Specific Plots ===
 
 Loaded DE results: 50 genes
 
 --- Volcano Plot ---
-[Volcano plot: Tumor vs Normal — 10 upregulated, 10 downregulated, 30 other]
+Saved figures/volcano.svg
 
 --- MA Plot ---
-[MA Plot: MA Plot - Tumor vs Normal — baseMean vs log2fc]
+Saved figures/ma_plot.svg
 
-Loaded GWAS results: 50 variants
+Loaded GWAS results: 51 variants
 --- Manhattan Plot ---
-[Manhattan plot: GWAS Results — peaks on chr1, chr3, chr5, chr6, chr11, chr16]
+Saved figures/manhattan.svg
 
 --- Heatmap ---
-[Heatmap: Expression Heatmap — 4 genes x 3 samples]
+Saved figures/heatmap.svg
+Quick look in the terminal (rows in table order: BRCA1, TP53, EGFR, MYC):
+        S1 S2 S3 
+  row0  ▓  ▓  ▒  
+  row1           
+  row2  █  █  █  
+  row3  ▒  ▒  ▒  
 
 --- Genome Track ---
-[Genome track: BRCA1 Locus — 3 features on chr17]
+Saved figures/genome_track.svg
 
 === Step 3: Quick Visualization Tools ===
 
 Sparkline: ▃▅▂█▄▇▁▆
-Quality:   ▆▇██▇▆▅▃▂▁
+Quality:   ▆▇██▇▆▅▄▃▁
 
 --- Dotplot ---
-[Dotplot: Pairwise Comparison — 12bp vs 11bp sequences]
+  Dotplot
+  seq1: 12 bp  seq2: 11 bp  window=3
+  ●···●···●·
+  ·●···●···●
+  ··········
+  ··········
+  ··········
+  ··········
+  ···●···●··
+  ●···●···●·
+  ·●···●···●
 
 --- Quality Plot (first read) ---
-[Quality plot: Phred scores for 40bp read]
+  Quality per base position
+  ███████████████████████████████▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▄▄▄▄▄▄▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▁▁▁▁▁
+  n=144 min=28 max=40 mean=35.7
 
 --- Coverage ---
-[Coverage plot: 4 intervals, region 100-800]
+  region:100-800
+  ▃▃▃▃▃▃▃▃▃▃▃▅▆▆▆▆▆▇█████▆▆▆▆▆▆▆▆▆▆▆▄▃▃▃▃▃▃▃▃▃▃▃▁▁▁▁▁▁▁▁▁▁▁▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃
+  max_depth=3  mean_depth=1.2  intervals=4
 
 === Step 4: SVG Export ===
 
@@ -55,10 +95,12 @@ Saved figures/fig4_histogram.svg
 
 === Step 5: DE Summary ===
 
-Upregulated (padj<0.05, log2FC>1):   13
-Downregulated (padj<0.05, log2FC<-1): 10
-Not significant:                      27
+Upregulated (padj<0.05, log2FC>1):   16
+Downregulated (padj<0.05, log2FC<-1): 15
+Not significant:                      19
 
-[Bar chart: Up=13, Down=10, NS=27]
+    Up |██████████████████████████████████ 16
+  Down |████████████████████████████████ 15
+    NS |████████████████████████████████████████ 19
 
 Done. All figures saved to figures/

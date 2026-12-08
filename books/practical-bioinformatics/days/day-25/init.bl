@@ -29,7 +29,7 @@ let templates = [
 
 let gene_labels = ["TP53_ex5", "TP53_ex7", "BRCA1_ex11", "EGFR_ex19", "EGFR_ex21"]
 
-let qual_good = "IIIIIIIIIIIIIIIIIIIIHHHHHHHHHHHHHHHHHHGGGGGGGGGGGGGGGGFFFFFFFFFFFFFFEEEEEEEEEEEEEEEDDDDDDDDDDDDDCCCCCCCCCCCCCBBBBBBBBBBBBAAAAAAAAAA99999999988888888"
+let qual_good = "IIIIIIIIIIIIIIIIIIIIHHHHHHHHHHHHHHHHHHGGGGGGGGGGGGGGGGFFFFFFFFFFFFFFEEEEEEEEEEEEEEEDDDDDDDDDDDDDCCCCCCCCCCCCCBBBBBBBBBBBBAAAAAAAAAA9999999998888888888"
 
 let make_fastq_record = |id, seq, qual| {
     f"@{id}\n{seq}\n+\n{qual}"
@@ -48,7 +48,7 @@ range(0, 5) |> each(|i| {
         let seq = ""
         for j in range(0, read_len) {
             let pos = (offset + j) % len(tmpl)
-            let seq = seq + substr(tmpl, pos, 1)
+            seq = seq + substr(tmpl, pos, 1)
         }
         let qual = substr(qual_good, 0, read_len)
         let rec = make_fastq_record(f"CLIN{str(i + 1)}_{gene}_read{str(r)}", seq, qual)
@@ -88,7 +88,7 @@ range(0, 10) |> each(|r| {
     let seq = substr(templates[1], 0, 100)
     let awful_qual = ""
     for q in range(0, 100) {
-        let awful_qual = awful_qual + "!"
+        awful_qual = awful_qual + "!"
     }
     let rec = make_fastq_record(f"CLIN7_lowqual_read{str(r)}", seq, awful_qual)
     if r == 0 {

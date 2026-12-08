@@ -1,3 +1,19 @@
-Batch complete: 24/24 succeeded in <time>s
+Batch QC: 24 samples (min_quality 20, min_length 50)
+[5/24] {{seconds}}s remaining
+[10/24] {{seconds}}s remaining
+[15/24] {{seconds}}s remaining
+[20/24] {{seconds}}s remaining
+Batch complete: 24/24 succeeded in {{seconds}}s
 Summary: results/batch_summary.csv
+Groups:  results/group_summary.csv
+Table: 2 rows x 5 cols
+ group  | n_samples | mean_pass_rate | mean_gc | mean_reads
+ <str>  | <int>     | <dbl>          | <dbl>   | <dbl>
+ -------+-----------+----------------+---------+-----------
+ normal | 12        | 1.0            | 0.4606  | 50.0
+ tumor  | 12        | 0.9583         | 0.4592  | 50.0
+
+GC outliers (beyond 2 SD): []
+Pass-rate outliers (beyond 2 SD): [PT003_L002]
+Log:     logs/batch.log
 Report:  logs/batch_report.json

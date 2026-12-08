@@ -1,3 +1,9 @@
+# Day 25: Error Handling in Production
+# Runs QC over a directory of FASTQ files that includes empty, truncated,
+# corrupt, low-quality, and malformed files. Bad files are logged and skipped;
+# the run never crashes, and it ends with a results table, an error log, and a
+# summary of whether the run worked.
+
 let classify_error = |err_msg| {
     if contains(err_msg, "not found") { "missing" }
     else if contains(err_msg, "permission") { "access" }
@@ -25,7 +31,7 @@ let save_error_log = |log, path| {
         let table = log |> to_table()
         write_csv(table, path)
     } else {
-        write_lines(["timestamp,source,severity,message"], path)
+        write_lines(path, ["timestamp,source,severity,message"])
     }
 }
 
@@ -82,32 +88,40 @@ ensure_dir(output_dir)
 let errors = create_error_log()
 let results = []
 
+# list_dir() gives one record per entry; keep the .fastq names, in a fixed order
 let files = try {
-    list_dir(input_dir) |> filter(|f| ends_with(f, ".fastq"))
+    list_dir(input_dir) |> filter(|f| ends_with(f.name, ".fastq")) |> map(|f| f.name) |> sort()
 } catch err {
-    let ts = format_date(now(), "%Y-%m-%d %H:%M:%S")
+    let ts = date_format(now(), "%Y-%m-%d %H:%M:%S")
     errors = log_error(errors, ts, input_dir, "FATAL", f"Cannot list directory: {err}")
     save_error_log(errors, output_dir + "/error_log.csv")
     error(f"Cannot access input directory: {err}")
 }
 
+println(f"Processing {len(files)} FASTQ files from {input_dir}")
+
 files |> each(|file| {
     let path = input_dir + "/" + file
-    let ts = format_date(now(), "%Y-%m-%d %H:%M:%S")
+    let ts = date_format(now(), "%Y-%m-%d %H:%M:%S")
 
     try {
         let lines = read_lines(path)
 
         if len(lines) == 0 {
             errors = log_error(errors, ts, file, "WARN", "Empty file, skipping")
+            println(f"  {file}: skipped (empty file)")
         } else {
             let records = try { read_fastq(path) } catch err {
                 errors = log_error(errors, ts, file, "ERROR", f"FASTQ parse failed: {err}")
-                error(err)
+                println(f"  {file}: failed (not valid FASTQ)")
+                nil
             }
 
-            if len(records) == 0 {
+            if records == nil {
+                # Already logged above
+            } else if len(records) == 0 {
                 errors = log_error(errors, ts, file, "WARN", "No records found, skipping")
+                println(f"  {file}: skipped (no FASTQ records)")
             } else {
                 let valid = records |> filter(|r| {
                     try { len(r.seq) == len(r.quality) } catch err { false }
@@ -127,6 +141,7 @@ files |> each(|file| {
                 }
 
                 results = results + [stats]
+                println(f"  {file}: {len(records)} records, {len(valid)} valid, {len(filtered)} passed QC")
 
                 if len(valid) < len(records) {
                     let dropped = len(records) - len(valid)
@@ -141,8 +156,9 @@ files |> each(|file| {
             }
         }
     } catch err {
-        let ts2 = format_date(now(), "%Y-%m-%d %H:%M:%S")
+        let ts2 = date_format(now(), "%Y-%m-%d %H:%M:%S")
         errors = log_error(errors, ts2, file, "ERROR", f"Processing failed: {err}")
+        println(f"  {file}: failed (see error log)")
     }
 })
 
@@ -154,4 +170,11 @@ if len(results) > 0 {
 }
 
 save_error_log(errors, output_dir + "/error_log.csv")
-write_lines([json_encode(summary)], output_dir + "/summary.json")
+write_text(output_dir + "/summary.json", json_stringify(summary))
+
+println("")
+println(f"Error log: {len(errors)} entries ({output_dir}/error_log.csv)")
+errors |> each(|e| println(f"  {e.severity}  {e.source}: {e.message}"))
+println("")
+println(f"Summary: {summary.succeeded}/{summary.total_samples} files processed, {summary.failed} failed ({summary.success_rate_pct}% success)")
+println(f"Status: {summary.status}")

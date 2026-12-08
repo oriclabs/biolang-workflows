@@ -68,7 +68,7 @@ println(f"Type: {type(p53)}")
 Expected output:
 
 ```
-Length: 120 amino acids
+Length: 121 amino acids
 Type: Protein
 ```
 
@@ -100,10 +100,10 @@ Expected output:
 
 ```
 Protein: Cellular tumor antigen p53
-Gene: [TP53, P53]
-Organism: Homo sapiens (Human)
+Gene: [TP53]
+Organism: Homo sapiens
 Length: 393 aa
-Function: Acts as a tumor suppressor in many tumor types; induces growth arrest or apop...
+Function: Multifunctional transcription factor that induces cell cycle arrest, DNA repair ...
 ```
 
 The `uniprot_entry()` function returns a record with fields: `accession`, `name`, `organism`, `sequence_length`, `gene_names` (a list), and `function`.
@@ -113,10 +113,16 @@ The `uniprot_entry()` function returns a record with fields: `accession`, `name`
 ```bio
 # requires: internet connection
 
-# Get the FASTA sequence as a string
+# uniprot_fasta() returns FASTA text: a ">" header line, then the sequence
+fn fasta_sequence(fasta) {
+    lines(fasta) |> filter(|l| !starts_with(l, ">")) |> join("")
+}
+
 let fasta = uniprot_fasta("P04637")
-println(f"First 60 residues: {substr(fasta, 0, 60)}")
-println(f"Full length: {len(fasta)} aa")
+let tp53_seq = fasta_sequence(fasta)
+println(f"Header: {first(lines(fasta))}")
+println(f"First 60 residues: {substr(tp53_seq, 0, 60)}")
+println(f"Full length: {len(tp53_seq)} aa")
 ```
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
@@ -124,11 +130,12 @@ println(f"Full length: {len(fasta)} aa")
 Expected output:
 
 ```
+Header: >sp|P04637|P53_HUMAN Cellular tumor antigen p53 OS=Homo sapiens OX=9606 GN=TP53 PE=1 SV=4
 First 60 residues: MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGP
 Full length: 393 aa
 ```
 
-The `uniprot_fasta()` function returns the raw amino acid sequence as a string.
+The `uniprot_fasta()` function returns the entry as FASTA text: a header line starting with `>`, then the sequence wrapped over several lines. `fasta_sequence()` drops the header and joins the rest into one string of amino acids.
 
 ### Searching UniProt
 
@@ -136,19 +143,28 @@ The `uniprot_fasta()` function returns the raw amino acid sequence as a string.
 # requires: internet connection
 
 # Search UniProt for human kinases in the reviewed (SwissProt) database
-let results = uniprot_search("kinase AND organism_id:9606 AND reviewed:true")
-println(f"Human kinases in SwissProt: {len(results)}")
-println(f"First 3: {results |> take(3)}")
+# The second argument is how many entries to return (10 if left out)
+let results = uniprot_search("kinase AND organism_id:9606 AND reviewed:true", 5)
+println(f"Entries returned: {len(results)}")
+for e in results {
+    println(f"  {e.accession}: {e.name}")
+}
 ```
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
 
-Expected output:
+Expected output (the ranking changes as UniProt grows):
 
 ```
-Human kinases in SwissProt: 518
-First 3: [{accession: P00533, name: Epidermal growth factor receptor, ...}, ...]
+Entries returned: 5
+  P24941: Cyclin-dependent kinase 2
+  Q00535: Cyclin-dependent kinase 5
+  P50613: Cyclin-dependent kinase 7
+  P48730: Casein kinase I isoform delta
+  Q9HBH9: MAP kinase-interacting serine/threonine-protein kinase 2
 ```
+
+Each result is the same kind of record `uniprot_entry()` returns.
 
 ---
 
@@ -168,37 +184,48 @@ println(f"Total features: {len(features)}")
 let types = features |> map(|f| f.type) |> frequencies()
 println(f"Feature types: {types}")
 
-# Find domains
-let domains = features |> filter(|f| f.type == "Domain")
-for d in domains {
-    println(f"  Domain: {d.description} ({d.location})")
+# Functional regions: the DNA-binding domain and the short sequence motifs
+let regions = features |> filter(|f| f.type == "DNA binding" || f.type == "Motif")
+println("\nFunctional regions:")
+for r in regions {
+    let label = if r.description == "" { r.type } else { r.description }
+    println(f"  {label} ({r.location})")
 }
 
-# Find binding sites
+# Binding sites are single residues; look each one up in the sequence
+let tp53_seq = lines(uniprot_fasta("P04637")) |> filter(|l| !starts_with(l, ">")) |> join("")
 let binding = features |> filter(|f| f.type == "Binding site")
 println(f"\nBinding sites: {len(binding)}")
 for b in binding {
-    println(f"  {b.description} ({b.location})")
+    let pos = int(first(split(b.location, "..")))
+    println(f"  {substr(tp53_seq, pos - 1, 1)}{pos}")
 }
 ```
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
 
-Expected output:
+Expected output (UniProt's annotation grows, so the counts drift):
 
 ```
-Total features: 68
-Feature types: {Chain: 1, Domain: 3, DNA binding: 1, Region: 4, ...}
-  Domain: Transactivation domain 1 (1..43)
-  Domain: Proline-rich region (63..97)
-  Domain: Tetramerization domain (323..356)
+Total features: 1520
+Feature types: {Alternative sequence: 6, Beta strand: 18, Binding site: 4, Chain: 1, Compositional bias: 3, Cross-link: 6, DNA binding: 1, Helix: 17, Modified residue: 30, Motif: 5, Mutagenesis: 38, Natural variant: 1363, Region: 20, Site: 1, Turn: 7}
+
+Functional regions:
+  DNA binding (102..292)
+  TADI (17..25)
+  TADII (48..56)
+  Bipartite nuclear localization signal (305..321)
+  Nuclear export signal (339..350)
+  [KR]-[STA]-K motif (370..372)
 
 Binding sites: 4
-  Zinc (176)
-  Zinc (179)
-  Zinc (238)
-  Zinc (242)
+  C176
+  H179
+  C238
+  C242
 ```
+
+Most of TP53's features are natural variants, one per known sequence change. A location is a `start..end` string in 1-based protein coordinates. The four binding sites are the cysteines and histidine that hold the zinc ion the DNA-binding domain needs to fold.
 
 ### Why Features Matter for Variant Interpretation
 
@@ -207,19 +234,22 @@ When you find a missense mutation, the first question is: *where in the protein 
 ```bio
 # requires: internet connection
 
-# Check if a mutation position falls in a domain
+# Check which annotated regions a mutation position falls in
 let features = uniprot_features("P04637")
-let domains = features |> filter(|f| f.type == "Domain")
+let regions = features |> filter(|f| f.type == "DNA binding" || f.type == "Motif")
 
 # TP53 R248W is one of the most common cancer mutations
 let mutation_pos = 248
 println(f"Mutation at position {mutation_pos}")
-println(f"Domains in TP53:")
-for d in domains {
-    println(f"  {d.description}: {d.location}")
+for r in regions {
+    let bounds = split(r.location, "..")
+    let start = int(bounds[0])
+    let stop = int(bounds[1])
+    if mutation_pos >= start && mutation_pos <= stop {
+        let label = if r.description == "" { r.type } else { r.description }
+        println(f"  inside {label} ({r.location})")
+    }
 }
-println("Position 248 falls in the DNA-binding domain (102-292)")
-println("This is a hotspot mutation that disrupts DNA contact")
 ```
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
@@ -228,13 +258,10 @@ Expected output:
 
 ```
 Mutation at position 248
-Domains in TP53:
-  Transactivation domain 1: 1..43
-  Proline-rich region: 63..97
-  Tetramerization domain: 323..356
-Position 248 falls in the DNA-binding domain (102-292)
-This is a hotspot mutation that disrupts DNA contact
+  inside DNA binding (102..292)
 ```
+
+Position 248 lies in the DNA-binding domain, and R248 is one of the residues that touches DNA directly: R248W is a hotspot mutation that breaks that contact.
 
 ---
 
@@ -248,16 +275,17 @@ Gene Ontology (GO) terms classify what a protein does at three levels: Biologica
 let go_terms = uniprot_go("P04637")
 println(f"GO annotations: {len(go_terms)}")
 
-# Group by aspect
-let bp = go_terms |> filter(|t| t.aspect == "biological_process") |> len()
-let mf = go_terms |> filter(|t| t.aspect == "molecular_function") |> len()
-let cc = go_terms |> filter(|t| t.aspect == "cellular_component") |> len()
+# Group by aspect: P (biological process), F (molecular function),
+# C (cellular component)
+let bp = go_terms |> filter(|t| t.aspect == "P") |> len()
+let mf = go_terms |> filter(|t| t.aspect == "F") |> len()
+let cc = go_terms |> filter(|t| t.aspect == "C") |> len()
 println(f"Biological Process: {bp}")
 println(f"Molecular Function: {mf}")
 println(f"Cellular Component: {cc}")
 
 # Show some specific terms
-let functions = go_terms |> filter(|t| t.aspect == "molecular_function")
+let functions = go_terms |> filter(|t| t.aspect == "F")
 println(f"\nMolecular functions:")
 for f in functions |> take(5) {
     println(f"  {f.id}: {f.term}")
@@ -269,18 +297,20 @@ for f in functions |> take(5) {
 Expected output:
 
 ```
-GO annotations: 142
-Biological Process: 98
-Molecular Function: 24
-Cellular Component: 20
+GO annotations: 116
+Biological Process: 67
+Molecular Function: 34
+Cellular Component: 15
 
 Molecular functions:
-  GO:0003700: DNA-binding transcription factor activity
-  GO:0003677: DNA binding
-  GO:0005515: protein binding
-  GO:0046982: protein heterodimerization activity
-  GO:0042802: identical protein binding
+  GO:0071889: 14-3-3 protein binding
+  GO:0036310: ATP-dependent DNA/DNA annealing activity
+  GO:0003682: chromatin binding
+  GO:0000987: cis-regulatory region sequence-specific DNA binding
+  GO:0005507: copper ion binding
 ```
+
+Each term is a record with `id`, `term` and `aspect`, where the aspect is the single letter UniProt uses: `P`, `F` or `C`.
 
 GO terms tell you the functional context. If a protein has "kinase activity" (MF), participates in "signal transduction" (BP), and localizes to the "plasma membrane" (CC), you have a clear picture of a membrane-associated signaling kinase.
 
@@ -293,11 +323,11 @@ The Protein Data Bank (PDB) contains experimentally determined 3D structures of 
 ```bio
 # requires: internet connection
 
-let structure = pdb_entry("1TUP")  # TP53 DNA-binding domain
+let structure = pdb_entry("1TUP")  # TP53 DNA-binding domain bound to DNA
 println(f"Title: {structure.title}")
 println(f"Resolution: {structure.resolution} angstrom")
 println(f"Method: {structure.method}")
-println(f"Release date: {structure.release_date}")
+println(f"Release date: {substr(structure.release_date, 0, 10)}")
 println(f"Organism: {structure.organism}")
 ```
 
@@ -306,21 +336,23 @@ println(f"Organism: {structure.organism}")
 Expected output:
 
 ```
-Title: CRYSTAL STRUCTURE OF THE TETRAMERIZATION DOMAIN OF THE TUMOR SUPPRESSOR P53
-Resolution: 1.7 angstrom
+Title: TUMOR SUPPRESSOR P53 COMPLEXED WITH DNA
+Resolution: 2.2 angstrom
 Method: X-RAY DIFFRACTION
-Release date: 1995-10-15
+Release date: 1995-07-11
 Organism: Homo sapiens
 ```
+
+`release_date` is a full timestamp (`1995-07-11T00:00:00.000+00:00`); the first ten characters are the date.
 
 ### Searching for Structures
 
 ```bio
 # requires: internet connection
 
-# Search for all structures of a protein
+# Full-text search: returns the IDs of the top 25 matching entries
 let p53_structures = pdb_search("TP53")
-println(f"TP53 structures in PDB: {len(p53_structures)}")
+println(f"TP53 search hits returned: {len(p53_structures)}")
 println(f"First 5 IDs: {p53_structures |> take(5)}")
 
 # Look up a specific structure for more detail
@@ -333,25 +365,34 @@ println(f"  Resolution: {best.resolution}")
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
 
-Expected output:
+Expected output (new structures change the ranking):
 
 ```
-TP53 structures in PDB: 385
-First 5 IDs: [1TUP, 1TSR, 1UOL, 2AC0, 2AHI]
+TP53 search hits returned: 25
+First 5 IDs: [9CKJ, 8SWJ, 8EOM, 8F0W, 6MXY]
 
-First hit: 1TUP
-  Title: CRYSTAL STRUCTURE OF THE TETRAMERIZATION DOMAIN OF THE TUMOR SUPPRESSOR P53
+First hit: 9CKJ
+  Title: Co-crystal structure of 53BP1 tandem Tudor domains in complex with UNC9512
   Method: X-RAY DIFFRACTION
-  Resolution: 1.7
+  Resolution: 2.25
 ```
+
+`pdb_search()` returns at most 25 IDs, so it is a starting point, not a count of every TP53 structure. It is a full-text search, too: the first hit is a structure of 53BP1 (TP53-binding protein 1), not of p53 itself. Check a hit's title before you use it.
 
 ### Getting the Protein Sequence from PDB
 
 ```bio
 # requires: internet connection
 
-# Get the amino acid sequence from a PDB entry (entity 1)
-let seq = pdb_sequence("1TUP", 1)
+# 1TUP holds two DNA strands and the protein: list its entities
+let entities = pdb_chains("1TUP")
+for e in entities {
+    println(f"Entity {e.entity_id}: {e.polymer_type}, chains {e.chains}")
+}
+
+# Take the sequence of the protein entity
+let protein_entity = entities |> filter(|e| e.polymer_type == "Protein") |> first()
+let seq = pdb_sequence("1TUP", protein_entity.entity_id)
 println(f"Type: {type(seq)}")
 println(f"Length: {len(seq)} residues")
 println(f"Sequence: {substr(str(seq), 0, 50)}...")
@@ -362,12 +403,15 @@ println(f"Sequence: {substr(str(seq), 0, 50)}...")
 Expected output:
 
 ```
+Entity 1: DNA, chains [E]
+Entity 2: DNA, chains [F]
+Entity 3: Protein, chains [A, B, C]
 Type: Protein
-Length: 60 residues
-Sequence: PQHLRVEGNLHAEYLDDKQTKFISLHGNVQLGDSSVKFKSNEDLRNEEGF...
+Length: 219 residues
+Sequence: SSSVPSQKTYQGSYGFRLGFLHSGTAKSVTCTYSPALNKMFCQLAKTCPV...
 ```
 
-The `pdb_sequence()` function takes a PDB ID and an entity number (typically 1 for the main protein chain) and returns a `Protein` value.
+The `pdb_sequence()` function takes a PDB ID and an entity number and returns the entity's sequence as the type it is: `Protein` for a protein chain, `DNA` for the DNA in a protein-DNA complex like this one. `pdb_chains()` lists the entities so you can pick the one you want. The 219 residues are human p53 residues 94-312, the DNA-binding domain.
 
 ---
 
@@ -377,23 +421,22 @@ The amino acid composition of a protein tells you a lot about its character. Mem
 
 ```bio
 let seq = protein"MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDD"
-let counts = base_counts(seq)
+let counts = chars(seq) |> frequencies()
 println(f"Amino acid counts: {counts}")
 ```
 
 Expected output:
 
 ```
-Amino acid counts: {A: 2, D: 5, E: 4, F: 1, K: 1, L: 7, M: 2, N: 2, P: 7, Q: 3, S: 4, T: 1, V: 2, W: 1}
+Amino acid counts: {A: 1, D: 6, E: 5, F: 1, K: 1, L: 8, M: 3, N: 2, P: 8, Q: 3, S: 7, T: 1, V: 2, W: 1}
 ```
 
-Despite its name, `base_counts()` works on all BioLang sequence types --- DNA, RNA, and Protein. It returns a map of character frequencies.
+`chars()` splits a sequence into a list of one-letter strings, and `frequencies()` counts how often each one occurs. (`base_counts()` is meant for nucleotides: given a protein it reports A, C, G, T and N counts and a GC content, not the amino acids.)
 
 ### Classifying by Chemical Properties
 
 ```bio
 let seq = protein"MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDD"
-let counts = base_counts(seq)
 
 # Classify each amino acid by chemical property
 fn classify_aa(aa) {
@@ -407,7 +450,7 @@ fn classify_aa(aa) {
 }
 
 # Count by property group
-let residues = split(str(seq), "")
+let residues = chars(seq)
 let groups = residues |> map(|aa| classify_aa(aa)) |> frequencies()
 println(f"Property distribution: {groups}")
 
@@ -423,11 +466,11 @@ for group in ["hydrophobic", "polar", "negative", "positive"] {
 Expected output:
 
 ```
-Property distribution: {hydrophobic: 20, polar: 10, negative: 9, positive: 1}
-  hydrophobic: 20/48 (41.7%)
-  polar: 10/48 (20.8%)
-  negative: 9/48 (18.8%)
-  positive: 1/48 (2.1%)
+Property distribution: {hydrophobic: 24, negative: 11, polar: 13, positive: 1}
+  hydrophobic: 24/49 (49.0%)
+  polar: 13/49 (26.5%)
+  negative: 11/49 (22.4%)
+  positive: 1/49 (2.0%)
 ```
 
 A high fraction of hydrophobic residues is expected in globular proteins (they form the core). The very low positive charge here reflects this fragment of TP53 being the transactivation domain, which is acidic (lots of D and E).
@@ -441,24 +484,18 @@ Just as DNA k-mers reveal motifs and repeat patterns (Day 5), protein k-mers can
 ```bio
 # Protein k-mers reveal motifs and domain signatures
 let seq = protein"MEEPQSDPSVEPPLSQETFSDLWKLL"
-fn protein_kmers(seq, k) {
-    let text = str(seq)
-    range(0, len(text) - k + 1) |> map(|i| slice(text, i, i + k))
-}
-let trimers = protein_kmers(seq, 3)
+let trimers = kmers(seq, 3)
 println(f"Protein 3-mers: {len(trimers)}")
 println(f"First 5 trimers: {trimers |> take(5)}")
 
-# Count dipeptide frequencies
-let dipeptide_words = protein_kmers(seq, 2)
-let dipeptides = unique(dipeptide_words)
-    |> map(|word| {
-        kmer: word,
-        count: dipeptide_words |> filter(|item| item == word) |> len()
-    })
-    |> sort_by(|row| -row.count)
-println(f"\nDipeptide counts (top 10):")
-println(dipeptides |> head(10))
+# Count dipeptides: tally the 2-mers, then sort by count
+let pair_counts = kmers(seq, 2) |> frequencies()
+let dipeptides = keys(pair_counts)
+    |> map(|k| {dipeptide: k, count: pair_counts[k]})
+    |> sort_by(|r| -r.count)
+println(f"\nDistinct dipeptides: {len(dipeptides)}")
+println(f"Dipeptide counts (top 5):")
+println(dipeptides |> head(5) |> to_table())
 ```
 
 Expected output:
@@ -467,14 +504,20 @@ Expected output:
 Protein 3-mers: 24
 First 5 trimers: [MEE, EEP, EPQ, PQS, QSD]
 
-Dipeptide counts (top 10):
-EP: 2
-PL: 2
-PS: 2
-SD: 2
-SQ: 1
-...
+Distinct dipeptides: 23
+Dipeptide counts (top 5):
+Table: 5 rows x 2 cols
+ dipeptide | count
+ <str>     | <int>
+ ----------+------
+ EP        | 2
+ SD        | 2
+ DL        | 1
+ DP        | 1
+ EE        | 1
 ```
+
+`kmers()` works on proteins as well as DNA. `kmer_count()` does not: it packs each k-mer into the 2-bit DNA alphabet, so it takes DNA, RNA or text made of nucleotides. For amino acids, count the k-mers with `frequencies()` as above. A 26-residue sequence has 25 dipeptides, and 23 of them are distinct: only EP and SD occur twice.
 
 Certain dipeptides are over-represented in specific structural contexts. For example, "PP" is common in proline-rich regions that resist folding, while "LV" and "IL" clusters are typical of hydrophobic cores.
 
@@ -488,8 +531,8 @@ Orthologous proteins --- the same gene in different species --- reveal what evol
 # requires: internet connection
 
 # Compare TP53 across species
-let accessions = ["P04637", "Q00366", "O09185"]  # Human, Chicken, Mouse
-let names = ["Human", "Chicken", "Mouse"]
+let accessions = ["P04637", "P02340", "P10360"]  # Human, Mouse, Chicken
+let names = ["Human", "Mouse", "Chicken"]
 
 let proteins = []
 for i in range(0, len(accessions)) {
@@ -514,10 +557,13 @@ Expected output:
 
 ```
 TP53 Orthologs:
-species   accession  name                       organism                length
-Human     P04637     Cellular tumor antigen p53  Homo sapiens (Human)    393
-Chicken   Q00366     Cellular tumor antigen p53  Gallus gallus (Chicken) 367
-Mouse     O09185     Cellular tumor antigen p53  Mus musculus (Mouse)    387
+Table: 3 rows x 5 cols
+ species | accession | name                       | organism      | length
+ <str>   | <str>     | <str>                      | <str>         | <int>
+ --------+-----------+----------------------------+---------------+-------
+ Human   | P04637    | Cellular tumor antigen p53 | Homo sapiens  | 393
+ Mouse   | P02340    | Cellular tumor antigen p53 | Mus musculus  | 390
+ Chicken | P10360    | Cellular tumor antigen p53 | Gallus gallus | 367
 ```
 
 The lengths differ slightly between species, but the core structure is conserved. The DNA-binding domain (roughly residues 100-290 in human) is the most highly conserved region, reflecting its critical function.
@@ -582,11 +628,19 @@ For real variant assessment, the Variant Effect Predictor (VEP) integrates multi
 ```bio
 # requires: internet connection
 
-# Assess a known pathogenic EGFR mutation
-let vep = ensembl_vep("7:55249071:C:T")  # EGFR variant
-println(f"Consequence: {vep.consequence}")
-println(f"Gene: {vep.gene}")
-println(f"Impact: {vep.impact}")
+# Assess a known pathogenic EGFR mutation: L858R, written as HGVS
+# on GRCh38 chromosome 7
+let vep = ensembl_vep("7:g.55191822T>G") |> first()
+println(f"Alleles: {vep.allele_string}")
+println(f"Most severe consequence: {vep.most_severe_consequence}")
+
+# One consequence per transcript; ENST00000275493 is the canonical EGFR one
+let canonical = vep.transcript_consequences
+    |> filter(|t| t.transcript_id == "ENST00000275493")
+    |> first()
+println(f"Gene: {canonical.gene_id}")
+println(f"Consequences: {canonical.consequences}")
+println(f"Impact: {canonical.impact}")
 ```
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
@@ -594,10 +648,14 @@ println(f"Impact: {vep.impact}")
 Expected output:
 
 ```
-Consequence: missense_variant
-Gene: EGFR
+Alleles: T/G
+Most severe consequence: missense_variant
+Gene: ENSG00000146648
+Consequences: [missense_variant]
 Impact: MODERATE
 ```
+
+`ensembl_vep()` takes one variant in HGVS notation and returns a list with one record per variant. Each record has `allele_string`, `most_severe_consequence` and `transcript_consequences`, one row per overlapping transcript with `gene_id`, `transcript_id`, `impact` and `consequences`. ENSG00000146648 is the Ensembl ID of EGFR.
 
 ---
 
@@ -605,15 +663,29 @@ Impact: MODERATE
 
 This pipeline brings together everything from this chapter: UniProt lookup, feature extraction, GO annotation, and PDB structure search. It produces a comprehensive report for any protein given its UniProt accession.
 
-```text
-# Conceptual or diagnostic example; not directly executable.
+```bio
 # Complete Protein Analysis Report
 # requires: internet connection
 
+fn fasta_sequence(fasta) {
+    lines(fasta) |> filter(|l| !starts_with(l, ">")) |> join("")
+}
+
+fn classify_aa(aa) {
+    match aa {
+        "A" | "V" | "L" | "I" | "M" | "F" | "W" | "P" => "hydrophobic",
+        "S" | "T" | "N" | "Q" | "Y" | "C" => "polar",
+        "K" | "R" | "H" => "positive",
+        "D" | "E" => "negative",
+        _ => "other"
+    }
+}
+
 fn protein_report(accession) {
-    println(f"\n{'=' * 50}")
+    let divider = repeat("=", 50)
+    println(f"\n{divider}")
     println(f"Protein Report: {accession}")
-    println(f"{'=' * 50}\n")
+    println(f"{divider}\n")
 
     # Basic info
     let entry = uniprot_entry(accession)
@@ -623,20 +695,8 @@ fn protein_report(accession) {
     println(f"Length: {entry.sequence_length} aa")
 
     # Get sequence and analyze composition
-    let fasta = uniprot_fasta(accession)
-    let residues = split(fasta, "")
+    let residues = chars(fasta_sequence(uniprot_fasta(accession)))
     let total = len(residues)
-
-    fn classify_aa(aa) {
-        match aa {
-            "A" | "V" | "L" | "I" | "M" | "F" | "W" | "P" => "hydrophobic",
-            "S" | "T" | "N" | "Q" | "Y" | "C" => "polar",
-            "K" | "R" | "H" => "positive",
-            "D" | "E" => "negative",
-            _ => "other"
-        }
-    }
-
     let groups = residues |> map(|aa| classify_aa(aa)) |> frequencies()
     println(f"\nComposition:")
     for group in ["hydrophobic", "polar", "negative", "positive"] {
@@ -655,9 +715,9 @@ fn protein_report(accession) {
 
     # GO terms
     let go = uniprot_go(accession)
-    let bp = go |> filter(|t| t.aspect == "biological_process") |> len()
-    let mf = go |> filter(|t| t.aspect == "molecular_function") |> len()
-    let cc = go |> filter(|t| t.aspect == "cellular_component") |> len()
+    let bp = go |> filter(|t| t.aspect == "P") |> len()
+    let mf = go |> filter(|t| t.aspect == "F") |> len()
+    let cc = go |> filter(|t| t.aspect == "C") |> len()
     println(f"\nGO annotations: {len(go)} total")
     println(f"  Biological Process: {bp}")
     println(f"  Molecular Function: {mf}")
@@ -665,10 +725,10 @@ fn protein_report(accession) {
 
     # PDB structures
     let structures = pdb_search(first(entry.gene_names))
-    println(f"\nPDB structures: {len(structures)}")
+    println(f"\nPDB search hits: {len(structures)}")
     if len(structures) > 0 {
         let top = pdb_entry(first(structures))
-        println(f"  Best: {top.id} - {top.method}, {top.resolution} angstrom")
+        println(f"  Top hit: {top.id} - {top.method}, {top.resolution} angstrom")
     }
 }
 
@@ -689,57 +749,51 @@ Protein Report: P04637
 ==================================================
 
 Name: Cellular tumor antigen p53
-Gene: [TP53, P53]
-Organism: Homo sapiens (Human)
+Gene: [TP53]
+Organism: Homo sapiens
 Length: 393 aa
 
 Composition:
-  hydrophobic: 35.4%
-  polar: 28.2%
-  negative: 10.7%
-  positive: 14.2%
+  hydrophobic: 39.2%
+  polar: 27.5%
+  negative: 12.7%
+  positive: 14.8%
 
-Domains (3):
-  Transactivation domain 1: 1..43
-  Proline-rich region: 63..97
-  Tetramerization domain: 323..356
+Domains (0):
 
-GO annotations: 142 total
-  Biological Process: 98
-  Molecular Function: 24
-  Cellular Component: 20
+GO annotations: 116 total
+  Biological Process: 67
+  Molecular Function: 34
+  Cellular Component: 15
 
-PDB structures: 385
-  Best: 1TUP - X-RAY DIFFRACTION, 1.7 angstrom
+PDB search hits: 25
+  Top hit: 9CKJ - X-RAY DIFFRACTION, 2.25 angstrom
 
 ==================================================
 Protein Report: P00533
 ==================================================
 
 Name: Epidermal growth factor receptor
-Gene: [EGFR, ERBB1, HER1]
-Organism: Homo sapiens (Human)
+Gene: [EGFR]
+Organism: Homo sapiens
 Length: 1210 aa
 
 Composition:
-  hydrophobic: 38.1%
-  polar: 24.5%
-  negative: 11.3%
-  positive: 13.8%
+  hydrophobic: 38.9%
+  polar: 29.7%
+  negative: 11.4%
+  positive: 13.0%
 
-Domains (4):
-  Furin-like cysteine rich domain: 177..338
-  Furin-like cysteine rich domain: 481..621
-  Protein kinase domain: 712..979
-  Receptor L domain: 57..167
+Domains (1):
+  Protein kinase: 712..979
 
-GO annotations: 96 total
-  Biological Process: 62
+GO annotations: 85 total
+  Biological Process: 41
   Molecular Function: 18
-  Cellular Component: 16
+  Cellular Component: 26
 
-PDB structures: 290
-  Best: 1NQL - X-RAY DIFFRACTION, 2.5 angstrom
+PDB search hits: 25
+  Top hit: 2XKN - X-RAY DIFFRACTION, 1.4 angstrom
 
 ==================================================
 Protein Report: P01116
@@ -747,25 +801,27 @@ Protein Report: P01116
 
 Name: GTPase KRas
 Gene: [KRAS]
-Organism: Homo sapiens (Human)
+Organism: Homo sapiens
 Length: 189 aa
 
 Composition:
-  hydrophobic: 34.9%
-  polar: 25.9%
-  negative: 14.8%
-  positive: 13.2%
+  hydrophobic: 36.0%
+  polar: 26.5%
+  negative: 15.3%
+  positive: 16.4%
 
 Domains (0):
 
-GO annotations: 78 total
-  Biological Process: 52
-  Molecular Function: 14
-  Cellular Component: 12
+GO annotations: 41 total
+  Biological Process: 20
+  Molecular Function: 8
+  Cellular Component: 13
 
-PDB structures: 620
-  Best: 4OBE - X-RAY DIFFRACTION, 1.2 angstrom
+PDB search hits: 25
+  Top hit: 6N65 - X-RAY DIFFRACTION, 1.6 angstrom
 ```
+
+UniProt annotates TP53's functional parts as a DNA-binding region, motifs and regions rather than as `Domain` features, so its domain count is 0. Of the three, only EGFR has a `Domain` feature, its kinase domain. The "top hit" is simply the first full-text search result, which is not always a structure of the protein itself: check its title before relying on it.
 
 ---
 
@@ -777,7 +833,7 @@ PDB structures: 620
 
 3. **Structure search.** Find all PDB structures for EGFR using `pdb_search()`. Pick the first result and look up its resolution and method. How does cryo-EM resolution compare to X-ray crystallography?
 
-4. **K-mer motifs.** Use `kmers()` and `kmer_count()` to analyze protein 3-mers in the first 100 residues of TP53 (get the sequence with `uniprot_fasta("P04637")`). Are there any repeated tripeptides?
+4. **K-mer motifs.** Use `kmers()` and `frequencies()` to analyze protein 3-mers in the first 100 residues of TP53 (get the sequence with `uniprot_fasta("P04637")` and `fasta_sequence()`). Are there any repeated tripeptides?
 
 5. **Ortholog comparison.** Build a protein comparison table for BRCA1 across three species: human (P38398), mouse (P48754), and chicken (F1NLG5). Compare their lengths and domain counts.
 

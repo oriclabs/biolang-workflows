@@ -33,7 +33,7 @@ Expected output:
 ```
 Mean: 4.47
 Median: 4.3
-Stdev: 2.65
+Stdev: 2.85
 Min: 1.1, Max: 8.7
 Top 3 values: [8.7, 6.3, 5.4]
 ```
@@ -96,7 +96,7 @@ Expected output:
 ```
 BRCA1 on chr17
 Length: 81188 bp
-Keys: [symbol, name, chromosome, start, end, strand, biotype]
+Keys: [biotype, chromosome, end, name, start, strand, symbol]
 Has strand: true
 Has expression: false
 ```
@@ -223,9 +223,9 @@ println(f"Total unique: {len(all_genes)}")
 Expected output:
 
 ```
-Shared genes: {TP53, EGFR, MYC}
-Only in A: {BRCA1, KRAS}
-Only in B: {PTEN, RB1}
+Shared genes: #{TP53, EGFR, MYC}
+Only in A: #{BRCA1, KRAS}
+Only in B: #{PTEN, RB1}
 Total unique: 7
 ```
 
@@ -331,8 +331,8 @@ println(summary)
 Expected output:
 
 ```
-Core genes (in all samples): {TP53}
-Treatment-specific genes: {MYC, KRAS, PTEN}
+Core genes (in all samples): #{TP53}
+Treatment-specific genes: #{MYC, KRAS, PTEN}
 ```
 
 Notice how naturally the structures compose. Records hold per-sample metadata. Sets enable Venn-diagram logic. Lists let you iterate over samples with `map` and `filter`. Tables collect the final summary. Each structure does what it is best at.

@@ -5,10 +5,11 @@
 ### BioLang
 ```
 let entry = uniprot_entry("P04637")
-print(f"Name: {entry.name}")
-print(f"Length: {entry.sequence_length} aa")
+println(f"Name: {entry.name}")
+println(f"Length: {entry.sequence_length} aa")
 let fasta = uniprot_fasta("P04637")
-print(f"Sequence: {substr(fasta, 0, 50)}...")
+let seq = lines(fasta) |> filter(|l| !starts_with(l, ">")) |> join("")
+println(f"Sequence: {substr(seq, 0, 50)}...")
 ```
 
 ### Python (requests)
@@ -38,22 +39,22 @@ length <- data$sequence$length
 cat(sprintf("Name: %s\nLength: %d aa\n", name, length))
 ```
 
-**BioLang advantage**: Built-in `uniprot_entry()` and `uniprot_fasta()` — no HTTP boilerplate, no JSON parsing, direct field access.
+**BioLang advantage**: Built-in `uniprot_entry()` and `uniprot_fasta()` — no HTTP boilerplate, no JSON parsing, direct field access. `uniprot_fasta()` returns FASTA text, so the header line still has to be dropped, as in Python.
 
 ## Protein Features
 
 ### BioLang
 ```
-let features = uniprot_features("P04637")
+let features = uniprot_features("P00533")  # EGFR
 let domains = features |> filter(|f| f.type == "Domain")
 for d in domains {
-    print(f"  {d.description}: {d.location}")
+    println(f"  {d.description}: {d.location}")
 }
 ```
 
 ### Python
 ```python
-data = requests.get("https://rest.uniprot.org/uniprotkb/P04637.json").json()
+data = requests.get("https://rest.uniprot.org/uniprotkb/P00533.json").json()
 for f in data["features"]:
     if f["type"] == "Domain":
         start = f["location"]["start"]["value"]
@@ -63,7 +64,7 @@ for f in data["features"]:
 
 ### R
 ```r
-data <- resp_body_json(request("https://rest.uniprot.org/uniprotkb/P04637.json") |> req_perform())
+data <- resp_body_json(request("https://rest.uniprot.org/uniprotkb/P00533.json") |> req_perform())
 for (f in data$features) {
     if (f$type == "Domain") {
         cat(sprintf("  %s: %s..%s\n", f$description, f$location$start$value, f$location$end$value))
@@ -78,8 +79,8 @@ for (f in data$features) {
 ### BioLang
 ```
 let seq = protein"MEEPQSDPSVEPPLSQETFSDLWKLL"
-let counts = base_counts(seq)
-let residues = split(str(seq), "")
+let residues = chars(seq)
+let counts = residues |> frequencies()
 let groups = residues |> map(|aa| classify_aa(aa)) |> frequencies()
 ```
 
@@ -106,8 +107,8 @@ groups <- table(sapply(residues, classify_aa))
 ### BioLang
 ```
 let structure = pdb_entry("1TUP")
-print(f"Title: {structure.title}")
-print(f"Resolution: {structure.resolution}")
+println(f"Title: {structure.title}")
+println(f"Resolution: {structure.resolution}")
 ```
 
 ### Python
@@ -125,7 +126,7 @@ pdb <- read.pdb("1TUP")
 cat(sprintf("Title: %s\n", pdb$call$title))
 ```
 
-**BioLang advantage**: `pdb_entry()` returns a flat record — no nested JSON paths to remember. `pdb_search()` and `pdb_sequence()` provide the same simplicity for search and sequence retrieval.
+**BioLang advantage**: `pdb_entry()` returns a flat record — no nested JSON paths to remember. `pdb_search()`, `pdb_chains()` and `pdb_sequence()` provide the same simplicity for search and sequence retrieval.
 
 ## Summary
 
@@ -136,7 +137,7 @@ cat(sprintf("Title: %s\n", pdb$call$title))
 | GO terms | `uniprot_go(acc)` | ~15 lines (JSON traversal) | ~12 lines |
 | PDB structure | `pdb_entry(id)` | ~5 lines (requests) | ~3 lines (bio3d) |
 | Sequence type | `protein"..."` (validated) | `str` (no validation) | `character` (no validation) |
-| Composition | `base_counts(seq)` | `Counter(seq)` | `table(strsplit(...))` |
+| Composition | `chars(seq) \|> frequencies()` | `Counter(seq)` | `table(strsplit(...))` |
 | K-mers | `kmers(seq, 3)` | list comprehension | `sapply()` loop |
 
 BioLang provides the most concise protein analysis workflow by combining built-in API clients with native protein sequence types. Python requires manual HTTP requests and JSON parsing. R has strong packages (bio3d, UniProt.ws) but requires package installation and has more verbose syntax for API access.

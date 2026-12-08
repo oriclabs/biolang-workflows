@@ -23,7 +23,6 @@
 
 | File | Description |
 |------|-------------|
-| `init.bl` | Minimal setup script (verifies BioLang is working) |
 | `scripts/analysis.bl` | Clean BioLang script covering all data structures |
 | `scripts/analysis.py` | Python equivalent (pandas, sets, pybedtools-style) |
 | `scripts/analysis.R` | R equivalent (data.frames, vectors, GenomicRanges-style) |

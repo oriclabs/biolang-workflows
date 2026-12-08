@@ -3,7 +3,15 @@
 # (run init.bl first)
 #
 # Demonstrates: read_gmt, enrich, gsea, csv, filter, arrange, head, col,
-# collect, nrow, len, abs, print, write_csv, bar_chart, map, take, to_table
+# collect, nrow, len, abs, mutate, select, round, write_csv, bar_chart, take
+
+# Tiny p-values are easier to read in scientific notation; the exported CSV
+# files keep the full numbers.
+fn show_p(table) {
+    table
+        |> mutate("p_value", |r| f"{r.p_value:.2e}")
+        |> mutate("fdr", |r| f"{r.fdr:.2e}")
+}
 
 # ── Step 1: Load Gene Sets ─────────────────────────────────────────────
 
@@ -36,7 +44,7 @@ let ora_results = enrich(sig_genes, gene_sets, 20000)
 println(f"\nORA results ({nrow(ora_results)} terms tested):")
 let ora_sig = ora_results |> filter(|r| r.fdr < 0.05) |> arrange("fdr")
 println(f"Significant terms (FDR < 0.05): {nrow(ora_sig)}")
-println(ora_sig)
+println(show_p(ora_sig))
 
 # ── Step 3: Gene Set Enrichment Analysis (GSEA) ───────────────────────
 
@@ -51,7 +59,16 @@ let gsea_results = gsea(ranked, gene_sets)
 println(f"\nGSEA results ({nrow(gsea_results)} terms tested):")
 let gsea_sig = gsea_results |> filter(|r| r.fdr < 0.25)
 println(f"Significant terms (FDR < 0.25): {nrow(gsea_sig)}")
-println(gsea_sig)
+println(gsea_sig
+    |> select("term", "es", "nes", "p_value", "fdr")
+    |> mutate("es", |r| round(r.es, 3))
+    |> mutate("nes", |r| round(r.nes, 3))
+    |> mutate("p_value", |r| round(r.p_value, 4))
+    |> mutate("fdr", |r| round(r.fdr, 4)))
+println("Leading edge (the genes that drive each score):")
+for r in gsea_sig |> collect() {
+    println(f"  {r.term}: {r.leading_edge}")
+}
 
 # ── Step 4: Compare ORA and GSEA ──────────────────────────────────────
 
@@ -61,14 +78,16 @@ let ora_terms = ora_sig |> col("term") |> collect()
 let gsea_terms = gsea_sig |> col("term") |> collect()
 println(f"ORA significant: {ora_terms}")
 println(f"GSEA significant: {gsea_terms}")
+println(f"Only ORA: {ora_terms |> filter(|t| !contains(gsea_terms, t))}")
+println(f"Only GSEA: {gsea_terms |> filter(|t| !contains(ora_terms, t))}")
 
 # ── Step 5: Visualize Results ──────────────────────────────────────────
 
 println("\n=== Step 5: Visualization ===\n")
 
-let chart_data = ora_sig |> map(|r| {category: r.term, count: r.overlap})
-println("Top enriched terms (ORA):")
-bar_chart(chart_data)
+# bar_chart() reads labels from the first column and values from the second
+println("Top enriched terms (ORA), by overlap:")
+bar_chart(ora_sig |> select("term", "overlap"))
 
 # ── Step 6: Export Results ─────────────────────────────────────────────
 

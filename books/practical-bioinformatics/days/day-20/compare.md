@@ -65,8 +65,8 @@ The logic is similar across languages. BioLang's `kmers()` function is slightly 
 ### Phylogenetic Tree Visualization
 
 ```
-# BioLang — one function call
-phylo_tree(newick_string, title: "Species Phylogeny")
+# BioLang — one function call, saved as SVG
+save_svg(phylo_tree(newick_string, {title: "Species Phylogeny"}), "results/phylo_tree.svg")
 
 # Python — requires ete3 or dendropy, complex setup
 from ete3 import Tree
@@ -79,7 +79,7 @@ tree <- read.tree(text = newick_string)
 plot(tree)
 ```
 
-BioLang's `phylo_tree()` renders Newick trees directly in ASCII or SVG. Python requires the `ete3` library (which has complex dependencies including Qt). R's `ape` package is more straightforward but still requires installation.
+BioLang's `phylo_tree()` renders Newick trees directly: it returns an SVG figure, or prints a text sketch with `{format: "ascii"}`. Python requires the `ete3` library (which has complex dependencies including Qt). R's `ape` package is more straightforward but still requires installation.
 
 ### Multi-Gene Comparison
 

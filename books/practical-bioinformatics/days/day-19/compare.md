@@ -27,7 +27,7 @@
 ```
 # BioLang — one function call
 let gwas = csv("data/gwas.csv")
-manhattan(gwas, title: "GWAS Results")
+save_svg(manhattan(gwas, {title: "GWAS Results"}), "figures/manhattan.svg")
 
 # Python — manual chromosome offset computation, color cycling, threshold line
 gwas = pd.read_csv("data/gwas.csv")
@@ -52,7 +52,7 @@ ggplot(gwas, aes(x = genome_pos, y = neglog10p, color = chrom)) +
 ```
 # BioLang — data + one call
 let data = [{time: 12, event: 1}, ...] |> to_table()
-kaplan_meier(data, title: "Overall Survival")
+save_svg(kaplan_meier(data, {title: "Overall Survival"}), "figures/kaplan_meier.svg")
 
 # Python — requires lifelines library
 from lifelines import KaplanMeierFitter
@@ -71,7 +71,7 @@ ggsurvplot(fit, data = km_data, title = "Overall Survival")
 
 ```
 # BioLang — list of strings
-sequence_logo(["TATAAAGC", "TATAATGC", ...], title: "TATA Box")
+save_svg(sequence_logo(["TATAAAGC", "TATAATGC", ...], {title: "TATA Box"}), "figures/logo.svg")
 
 # Python — needs logomaker + matrix conversion
 import logomaker

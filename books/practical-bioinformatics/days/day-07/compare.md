@@ -47,7 +47,7 @@ R:        variants[variants$filter == "PASS", ]
 
 ### Counting by Group
 ```
-BioLang:  passed |> to_table() |> group_by("chrom") |> summarize(|chrom, rows| {chrom: chrom, count: len(rows)})
+BioLang:  passed |> map(|v| {chrom: v.chrom}) |> to_table() |> group_by("chrom") |> summarize(|chrom, rows| {chrom: chrom, count: len(rows)})
 Python:   Counter(v["chrom"] for v in passed)
 R:        table(passed$chrom)
 ```

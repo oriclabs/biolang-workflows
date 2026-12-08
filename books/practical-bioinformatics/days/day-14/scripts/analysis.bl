@@ -3,8 +3,8 @@
 #
 # Demonstrates: mean, median, stdev, variance, min, max, quantile, describe,
 # ttest, ttest_paired, ttest_one, wilcoxon, anova, cor, spearman, kendall,
-# lm, p_adjust, chi_square, fisher_exact, round, abs, log2, csv, to_table,
-# col, map, len, range, print, nrow, sum
+# lm, p_adjust, chi_square, fisher_exact, round, log2, csv, to_table,
+# col, map, len, range, println, nrow
 
 # ── Step 1: Descriptive Statistics ──────────────────────────────────────────
 
@@ -18,7 +18,7 @@ println(f"Stdev:    {round(stdev(expression), 2)}")
 println(f"Variance: {round(variance(expression), 2)}")
 println(f"Min:      {min(expression)}")
 println(f"Max:      {max(expression)}")
-println(f"Range:    {max(expression) - min(expression)}")
+println(f"Range:    {round(max(expression) - min(expression), 2)}")
 println(f"Q25:      {round(quantile(expression, 0.25), 2)}")
 println(f"Q75:      {round(quantile(expression, 0.75), 2)}")
 println("")
@@ -149,10 +149,14 @@ println("")
 
 println("=== Step 8: Categorical Tests ===\n")
 
-let result = chi_square([30, 10], [15, 25])
+# Goodness of fit: are mutations spread evenly over 4 gene regions?
+let observed = [30, 15, 25, 10]
+let expected = [20, 20, 20, 20]
+let result = chi_square(observed, expected)
 println(f"Chi-square statistic: {round(result.statistic, 2)}")
 println(f"Chi-square p-value: {result.pvalue}")
 
+# 2x2 table: mutated 8 responded / 2 did not; wild-type 1 / 9
 let result = fisher_exact(8, 2, 1, 9)
 println(f"Fisher's exact p-value: {result.pvalue}")
 println("")

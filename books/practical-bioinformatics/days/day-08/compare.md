@@ -30,7 +30,7 @@ R:        con <- file("reads.fastq", "r")  # then manual read-4-lines loop
 
 ### Filtering a stream
 ```
-BioLang:  stream |> filter(|r| mean_phred(r.qual) >= 20) |> count()
+BioLang:  stream |> filter(|r| mean_phred(r.quality) >= 20) |> count()
 Python:   sum(1 for r in stream if mean_phred(r["qual"]) >= 20)
 R:        for (r in chunk) { if (mean_phred(r$qual) >= 20) n <- n + 1L }
 ```
@@ -57,9 +57,10 @@ Python:   reduce(lambda a, b: {...}, (... for r in stream))
 R:        for (r in chunk) { gc_sum <- gc_sum + gc_content(r$seq); gc_n <- gc_n + 1L }
 ```
 
-### Tee / inspect
+### Inspecting records as they flow
 ```
-BioLang:  stream |> tee(|r| print(r.id)) |> filter(...) |> count()
+BioLang:  stream |> map(|r| { println(r.id)
+                              r }) |> filter(...) |> count()
 Python:   for r in stream: print(r["id"]); if pred(r): ...  # manual loop
 R:        # Same — must break out of the pipeline into an explicit loop
 ```

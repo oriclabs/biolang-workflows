@@ -59,7 +59,7 @@ cd days/day-29
 bl init.bl
 ```
 
-This creates a count matrix with 200 genes across 6 samples (3 control, 3 treated), along with sample metadata and gene annotations.
+This creates a count matrix with 100 genes across 6 samples (3 control, 3 treated), along with sample metadata and gene annotations.
 
 Now load everything:
 
@@ -76,7 +76,7 @@ println(f"Samples: {len(samples)}")
 ```
 
 ```
-Genes: 200
+Genes: 100
 Samples: 6
 ```
 
@@ -106,7 +106,7 @@ println(f"Validation: {validation.status} ({validation.genes} genes, {validation
 ```
 
 ```
-Validation: valid (200 genes, 6 samples)
+Validation: valid (100 genes, 6 samples)
 ```
 
 ---
@@ -135,19 +135,19 @@ lib_sizes |> each(|ls| {
 ```
 
 ```
-  ctrl_1: 1245832 reads
-  ctrl_2: 1189456 reads
-  ctrl_3: 1312078 reads
-  treat_1: 1156234 reads
-  treat_2: 1278901 reads
-  treat_3: 1201567 reads
+  ctrl_1: 339381 reads
+  ctrl_2: 340480 reads
+  ctrl_3: 339076 reads
+  treat_1: 428194 reads
+  treat_2: 432018 reads
+  treat_3: 433543 reads
 ```
 
-Good --- library sizes are within a factor of 1.15 of each other. If one sample had 10x fewer reads, we would investigate or exclude it.
+Good --- the largest library is less than 1.3 times the smallest. The treated libraries are larger because so many genes respond to the drug, which is exactly what CPM normalization corrects for. If one sample had 10x fewer reads, we would investigate or exclude it.
 
 ### Zero-Count Genes
 
-Genes with zero counts across all samples carry no information. Let us count them:
+Genes with zero counts across all samples carry no information. Let us count them (this small matrix has none, but a genome-wide one always does):
 
 > **Requires CLI:** This block continues the native capstone session.
 
@@ -160,7 +160,7 @@ println(f"Genes with zero counts across all samples: {len(zero_genes)}")
 ```
 
 ```
-Genes with zero counts across all samples: 5
+Genes with zero counts across all samples: 0
 ```
 
 ### Filtering Low-Count Genes
@@ -171,7 +171,7 @@ Standard practice is to remove genes where the total count across all samples is
 # Conceptual or diagnostic example; not directly executable.
 let min_total = 10
 
-let filtered = counts |> where(|row| {
+let filtered = counts |> filter(|row| {
     let total = sample_ids |> map(|sid| int(row[sid])) |> sum()
     total >= min_total
 })
@@ -181,8 +181,8 @@ println(f"Genes after filter (total >= {min_total}): {len(filtered)}")
 ```
 
 ```
-Genes before filter: 200
-Genes after filter (total >= 10): 180
+Genes before filter: 100
+Genes after filter (total >= 10): 100
 ```
 
 ---
@@ -340,7 +340,8 @@ fn differential_expression(cpm, ctrl_ids, treat_ids) {
         let pseudocount = 0.01
         let log2fc = log2((treat_mean + pseudocount) / (ctrl_mean + pseudocount))
 
-        let pval = try { t_test(ctrl_vals, treat_vals) } catch err { 1.0 }
+        # Welch's t-test; a gene with no variance in either group cannot be tested
+        let pval = try { ttest(ctrl_vals, treat_vals).pvalue } catch err { 1.0 }
 
         {
             gene: row.gene,
@@ -458,10 +459,10 @@ println(f"  Down-regulated: {len(down_genes)}")
 ```
 
 ```
-Total genes tested: 180
-Significant DE genes (|log2FC| > 1.0, FDR < 0.05): 45
-  Up-regulated: 25
-  Down-regulated: 20
+Total genes tested: 100
+Significant DE genes (|log2FC| > 1.0, FDR < 0.05): 77
+  Up-regulated: 44
+  Down-regulated: 33
 ```
 
 ---
@@ -490,7 +491,7 @@ let volcano_svg = volcano(corrected |> to_table(), {
     p_threshold: fdr_threshold
 })
 
-write_lines([volcano_svg], "data/output/volcano.svg")
+save_plot(volcano_svg, "data/output/volcano.svg")
 println("Wrote volcano plot to data/output/volcano.svg")
 ```
 
@@ -532,7 +533,7 @@ let hm_svg = heatmap(heatmap_matrix, {
     col_labels: sample_ids
 })
 
-write_lines([hm_svg], "data/output/heatmap.svg")
+save_plot(hm_svg, "data/output/heatmap.svg")
 println("Wrote heatmap to data/output/heatmap.svg")
 ```
 
@@ -564,14 +565,14 @@ fn compute_enrichment(significant_genes, all_genes, gene_info) {
             let terms = split(g.go_terms, "|")
             terms |> each(|term| {
                 let trimmed = trim(term)
-                if go_map[trimmed] == nil {
+                if has_key(go_map, trimmed) == false {
                     go_map[trimmed] = { sig: 0, total: 0, term: trimmed }
                 }
-                if sig_names |> filter(|s| s == g.gene) |> len() > 0 {
-                    go_map[trimmed].sig = go_map[trimmed].sig + 1
-                }
-                if all_names |> filter(|s| s == g.gene) |> len() > 0 {
-                    go_map[trimmed].total = go_map[trimmed].total + 1
+                let entry = go_map[trimmed]
+                go_map[trimmed] = {
+                    ...entry,
+                    sig: entry.sig + (if contains(sig_names, g.gene) { 1 } else { 0 }),
+                    total: entry.total + (if contains(all_names, g.gene) { 1 } else { 0 })
                 }
             })
         }
@@ -645,11 +646,11 @@ fn pathway_enrichment(significant_genes) {
             let pathways = reactome_pathways(gene)
             pathways |> each(|p| {
                 let pid = p.id
-                if pathway_counts[pid] == nil {
+                if has_key(pathway_counts, pid) == false {
                     pathway_counts[pid] = { id: pid, name: p.name, count: 0, genes: [] }
                 }
-                pathway_counts[pid].count = pathway_counts[pid].count + 1
-                pathway_counts[pid].genes = pathway_counts[pid].genes + [gene]
+                let entry = pathway_counts[pid]
+                pathway_counts[pid] = { ...entry, count: entry.count + 1, genes: entry.genes + [gene] }
             })
         } catch err {
         }
@@ -709,12 +710,10 @@ let summary_lines = [
     "  data/output/de_genes.tsv       - Significant DE gene table",
     "  data/output/volcano.svg        - Volcano plot",
     "  data/output/heatmap.svg        - Top gene heatmap",
-    "  data/output/summary.txt        - This summary",
-    "",
-    "=== End of Summary ==="
+    "  data/output/summary.txt        - This summary"
 ]
 
-write_lines(summary_lines, "data/output/summary.txt")
+write_lines("data/output/summary.txt", summary_lines)
 
 summary_lines |> each(|line| println(line))
 ```
@@ -725,18 +724,17 @@ summary_lines |> each(|line| println(line))
 
 Here is the entire analysis as a single clean script. This is the version in `days/day-29/scripts/analysis.bl`:
 
-```text
-# Conceptual or diagnostic example; not directly executable.
-let counts = tsv("data/counts.tsv")
-let samples = tsv("data/samples.tsv")
-let gene_info = tsv("data/gene_info.tsv")
+```bio
+let counts = read_tsv("data/counts.tsv")
+let samples = read_tsv("data/samples.tsv")
+let gene_info = read_tsv("data/gene_info.tsv")
 
 let sample_ids = samples |> map(|s| s.sample_id)
-let ctrl_ids = samples |> filter(|s| s.condition == "control") |> map(|s| s.sample_id)
-let treat_ids = samples |> filter(|s| s.condition == "treated") |> map(|s| s.sample_id)
+let ctrl_indices = range(0, len(samples)) |> filter(|i| samples[i].condition == "control")
+let treat_indices = range(0, len(samples)) |> filter(|i| samples[i].condition == "treated")
 
 let min_total = 10
-let filtered = counts |> where(|row| {
+let filtered = counts |> filter(|row| {
     let total = sample_ids |> map(|sid| int(row[sid])) |> sum()
     total >= min_total
 })
@@ -746,22 +744,24 @@ let lib_sizes = sample_ids |> map(|sid| {
 })
 
 let cpm = filtered |> map(|row| {
-    let result = { gene: row.gene }
-    range(0, len(sample_ids)) |> each(|i| {
-        let sid = sample_ids[i]
-        result[sid] = round(float(int(row[sid])) / float(lib_sizes[i]) * 1000000.0, 2)
-    })
-    result
+    {
+        gene: row.gene,
+        values: range(0, len(sample_ids)) |> map(|i| {
+            let sid = sample_ids[i]
+            round(float(int(row[sid])) / float(lib_sizes[i]) * 1000000.0, 2)
+        })
+    }
 })
 
 let de_results = cpm |> map(|row| {
-    let ctrl_vals = ctrl_ids |> map(|sid| row[sid])
-    let treat_vals = treat_ids |> map(|sid| row[sid])
+    let ctrl_vals = ctrl_indices |> map(|i| row.values[i])
+    let treat_vals = treat_indices |> map(|i| row.values[i])
     let ctrl_mean = mean(ctrl_vals)
     let treat_mean = mean(treat_vals)
     let pseudocount = 0.01
     let log2fc = log2((treat_mean + pseudocount) / (ctrl_mean + pseudocount))
-    let pval = try { t_test(ctrl_vals, treat_vals) } catch err { 1.0 }
+    # Welch's t-test; a gene with no variance in either group cannot be tested
+    let pval = try { ttest(ctrl_vals, treat_vals).pvalue } catch err { 1.0 }
     {
         gene: row.gene,
         ctrl_mean: round(ctrl_mean, 2),
@@ -779,20 +779,7 @@ let sorted_de = de_results |> sort_by(|a, b| {
 })
 
 let m = len(sorted_de)
-let padj_raw = range(0, m) |> map(|i| {
-    let adj = sorted_de[i].pvalue * float(m) / float(i + 1)
-    if adj > 1.0 { 1.0 } else { adj }
-})
-
-let padj = range(0, m) |> map(|_| 1.0)
-let running_min = 1.0
-range(0, m) |> each(|j| {
-    let i = m - 1 - j
-    if padj_raw[i] < running_min {
-        running_min = padj_raw[i]
-    }
-    padj[i] = running_min
-})
+let padj = p_adjust(sorted_de |> map(|row| row.pvalue), "BH")
 
 let corrected = range(0, m) |> map(|i| {
     let row = sorted_de[i]
@@ -817,19 +804,12 @@ let significant = corrected |> filter(|row| {
 let up_genes = significant |> filter(|row| row.direction == "up")
 let down_genes = significant |> filter(|row| row.direction == "down")
 
-let volcano_data = corrected |> map(|row| {
-    let neg_log10_p = if row.padj > 0.0 { -1.0 * log10(row.padj) } else { 10.0 }
-    { log2fc: row.log2fc, neg_log10_padj: round(neg_log10_p, 4) }
+let volcano_svg = volcano(corrected |> to_table(), {
+    fc: "log2fc",
+    p: "padj",
+    title: "Drug Treatment: Volcano Plot"
 })
-
-let volcano_svg = volcano(
-    volcano_data |> map(|r| r.log2fc),
-    volcano_data |> map(|r| r.neg_log10_padj),
-    "Drug Treatment: Volcano Plot",
-    "log2 Fold Change",
-    "-log10(adjusted p-value)"
-)
-write_lines([volcano_svg], "data/output/volcano.svg")
+save_plot(volcano_svg, "data/output/volcano.svg")
 
 let top_n = 20
 let top_genes = significant |> sort_by(|a, b| {
@@ -846,15 +826,14 @@ let heatmap_data = cpm |> filter(|row| {
     top_gene_names |> filter(|g| g == row.gene) |> len() > 0
 })
 let heatmap_matrix = heatmap_data |> map(|row| {
-    sample_ids |> map(|sid| row[sid])
+    row.values
 })
-let hm_svg = heatmap(
-    heatmap_matrix,
-    "Top DE Genes: Expression Heatmap",
-    heatmap_data |> map(|row| row.gene),
-    sample_ids
-)
-write_lines([hm_svg], "data/output/heatmap.svg")
+let hm_svg = heatmap(heatmap_matrix, {
+    title: "Top DE Genes: Expression Heatmap",
+    row_labels: heatmap_data |> map(|row| row.gene),
+    col_labels: sample_ids
+})
+save_plot(hm_svg, "data/output/heatmap.svg")
 
 let de_table = significant |> to_table()
 write_tsv(de_table, "data/output/de_genes.tsv")
@@ -879,7 +858,9 @@ let summary_lines = [
     "  data/output/heatmap.svg        - Top gene heatmap",
     "  data/output/summary.txt        - This summary"
 ]
-write_lines(summary_lines, "data/output/summary.txt")
+write_lines("data/output/summary.txt", summary_lines)
+
+summary_lines |> each(|line| println(line))
 ```
 
 ---

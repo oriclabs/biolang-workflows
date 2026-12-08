@@ -328,7 +328,7 @@ let validate_fastq_record = |record| {
         error("Invalid record type")
     }
 
-    let seq = record.sequence
+    let seq = record.seq
     let qual = record.quality
 
     if len(seq) == 0 {
@@ -491,7 +491,7 @@ For long-running pipelines, save progress periodically so you can resume after a
 ```bio
 let process_with_checkpoint = |items, process_fn, checkpoint_path| {
     let completed = if file_exists(checkpoint_path) {
-        try { json_decode(read_lines(checkpoint_path) |> join("\n")) } catch err { [] }
+        try { json_parse(read_text(checkpoint_path)) } catch err { [] }
     } else {
         []
     }
@@ -505,7 +505,7 @@ let process_with_checkpoint = |items, process_fn, checkpoint_path| {
         try {
             process_fn(item)
             completed = completed + [item]
-            write_lines([json_encode(completed)], checkpoint_path)
+            write_text(checkpoint_path, json_stringify(completed))
         } catch err {
             println(f"Failed: {item} --- {err}")
         }
@@ -553,7 +553,7 @@ let save_error_log = |log, path| {
         let table = log |> to_table()
         write_csv(table, path)
     } else {
-        write_lines(["timestamp,source,severity,message"], path)
+        write_lines(path, ["timestamp,source,severity,message"])
     }
 }
 ```
@@ -562,7 +562,7 @@ Usage in a pipeline:
 
 ```bio
 let errors = create_error_log()
-let timestamp = format_date(now(), "%Y-%m-%d %H:%M:%S")
+let timestamp = date_format(now(), "%Y-%m-%d %H:%M:%S")
 
 errors = log_error(errors, timestamp, "sample_187.fastq", "ERROR",
     "Truncated record at line 4")
@@ -633,10 +633,11 @@ let run_pipeline = |input_dir, output_dir| {
 
     let errors = create_error_log()
     let results = []
-    let timestamp = format_date(now(), "%Y-%m-%d %H:%M:%S")
+    let timestamp = date_format(now(), "%Y-%m-%d %H:%M:%S")
 
+    # list_dir() gives one record per entry; keep the .fastq names, in a fixed order
     let files = try {
-        list_dir(input_dir) |> filter(|f| ends_with(f, ".fastq"))
+        list_dir(input_dir) |> filter(|f| ends_with(f.name, ".fastq")) |> map(|f| f.name) |> sort()
     } catch err {
         errors = log_error(errors, timestamp, input_dir, "FATAL",
             f"Cannot list directory: {err}")
@@ -650,7 +651,7 @@ let run_pipeline = |input_dir, output_dir| {
 
     files |> each(|file| {
         let path = input_dir + "/" + file
-        let ts = format_date(now(), "%Y-%m-%d %H:%M:%S")
+        let ts = date_format(now(), "%Y-%m-%d %H:%M:%S")
 
         try {
             let records = read_fastq(path)
@@ -661,7 +662,7 @@ let run_pipeline = |input_dir, output_dir| {
             } else {
                 let valid = records |> filter(|r| {
                     let ok = try {
-                        len(r.sequence) == len(r.quality)
+                        len(r.seq) == len(r.quality)
                     } catch err { false }
                     ok
                 })
@@ -678,7 +679,7 @@ let run_pipeline = |input_dir, output_dir| {
                     } else { 0 },
                     mean_gc: if len(filtered) > 0 {
                         filtered
-                            |> map(|r| gc_content(r.sequence))
+                            |> map(|r| gc_content(r.seq))
                             |> mean()
                     } else { 0.0 }
                 }
@@ -706,7 +707,7 @@ let run_pipeline = |input_dir, output_dir| {
     }
 
     save_error_log(errors, output_dir + "/error_log.csv")
-    write_lines([json_encode(summary)], output_dir + "/summary.json")
+    write_text(output_dir + "/summary.json", json_stringify(summary))
 
     summary
 }
@@ -720,6 +721,16 @@ Call it:
 let result = run_pipeline("data/fastq", "data/output")
 println(f"Pipeline {result.status}: {result.succeeded}/{result.total_samples} samples processed")
 ```
+
+Expected output:
+
+```
+Pipeline FAILED: 7/10 samples processed
+```
+
+The five good files, `mismatched.fastq` (2 of its 3 records are usable), and `bad_quality.fastq` (readable, but every read fails the Q20 filter) count as processed, and the one mismatched record is logged as a warning. `truncated.fastq` and `binary_garbage.fastq` fail to parse and `empty.fastq` has no records, so 3 of 10 fail. A 70% success rate is below the 90% bar, so the run reports `FAILED` rather than `PARTIAL_SUCCESS` --- the pipeline finished, but someone needs to look at it.
+
+The companion script `days/day-25/scripts/analysis.bl` is this pipeline written out at the top level, with an extra empty-file check and one progress line per file.
 
 ---
 
@@ -736,6 +747,7 @@ The `init.bl` script for this chapter generates files specifically designed to t
 - `empty.fastq` --- zero bytes
 - `bad_quality.fastq` --- valid format but all low-quality bases
 - `mismatched.fastq` --- sequence and quality lines have different lengths
+- `binary_garbage.fastq` --- not FASTQ at all (a corrupt, non-text header)
 
 A robust pipeline should handle all five error cases without crashing, processing the good samples and logging the bad ones.
 

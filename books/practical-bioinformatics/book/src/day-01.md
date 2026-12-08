@@ -233,7 +233,7 @@ println(f"Type: {type(seq)}")
 
 # Output:
 # Sequence: DNA(ATGCGATCGATCGATCG)
-# Length: 17
+# Length: 17 bases
 # Type: DNA
 ```
 
@@ -270,7 +270,7 @@ println(f"Base composition: {counts}")
 println(f"GC content: {gc_content(genome_fragment)}")
 
 # Output:
-# Base composition: {A: 6, T: 6, G: 6, C: 5, N: 0, GC: 0.4782608695652174}
+# Base composition: {A: 6, C: 5, G: 6, GC: 0.4782608695652174, N: 0, T: 6, total: 23}
 # GC content: 0.4782608695652174
 ```
 
@@ -308,8 +308,10 @@ let result = dna"ATGCGATCGATCG"
 println(f"Result: {result}")
 
 # Output:
-# Result: RNA(AUGCGAUCGAUCG)
+# Result: RNA(GCUAGCUAGCGUA)
 ```
+
+Each step hands its result to the next. Taking the complement and then the reverse complement undoes the base swap and leaves only the reversal, so `transcribe` receives the original sequence reversed (`GCTAGCTAGCGTA`) and returns `GCUAGCUAGCGUA`.
 
 If you are coming from biology, think of pipes as steps in a lab protocol. If you are coming from programming, think of them as method chaining or Unix pipes. Either way, they make multi-step analyses readable.
 

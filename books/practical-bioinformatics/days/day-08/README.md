@@ -13,7 +13,7 @@
 
 - The difference between eager (load-all) and streaming (one-at-a-time) file processing
 - How to use streaming readers: `fastq()`, `fasta()`, `vcf()`, `bed()`, `bam()`, `gff()`
-- Lazy pipeline construction with `filter()`, `map()`, `take()`, `drop()`, `tee()`
+- Lazy pipeline construction with `filter()`, `map()`, `take()`, `drop()`
 - Terminal operations: `count()`, `collect()`, `reduce()`, `first()`, `last()`, `frequencies()`
 - Chunked processing with `stream_chunks()`
 - Constant-memory patterns for files of any size

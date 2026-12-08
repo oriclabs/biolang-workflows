@@ -81,14 +81,14 @@ This creates:
 
 | File | Description |
 |---|---|
-| `data/patient.vcf` | Simulated patient VCF with 20 variants |
+| `data/patient.vcf` | Patient VCF with 25 ClinVar variants; `AF` is the population allele frequency |
 | `data/gene_db.tsv` | Gene annotation database (gene name, function, OMIM) |
 | `data/clinvar_db.tsv` | ClinVar-like classification reference |
-| `data/cancer_panel.tsv` | Hereditary cancer gene panel (25 genes) |
+| `data/cancer_panel.tsv` | Hereditary and somatic cancer gene panel (48 genes) |
 | `data/acmg_genes.tsv` | ACMG secondary findings gene list |
 | `data/patient_info.tsv` | Patient metadata |
 
-All data is synthetic --- no real patient information is used.
+The variants are real ClinVar entries, but the patient is invented --- no real patient information is used.
 
 ---
 
@@ -100,11 +100,12 @@ The first step is loading the VCF file and validating its structure. We use `rea
 let variants = read_vcf("data/patient.vcf")
 ```
 
-The `read_vcf()` function returns a table with columns: `chrom`, `pos`, `id`, `ref`, `alt`, `qual`, `filter`, `info`. Let us inspect its shape:
+The `read_vcf()` function returns a list of variants, one per data line. Each has the fields `chrom`, `pos`, `id`, `ref`, `alt`, `qual` and `filter`, and `info`, the INFO column already parsed into a record, so `v.info.DP` is the read depth as an Int and `v.info.AF` the allele frequency as a Float. Let us inspect it:
 
 ```biolang
 let variant_count = variants |> len()
-let columns = ["chrom", "pos", "id", "ref", "alt", "qual", "filter", "info"]
+let first_variant = variants[0]
+println(f"{variant_count} variants; first: {first_variant.chrom}:{first_variant.pos} DP={first_variant.info.DP}")
 ```
 
 ### Validation Checks
@@ -118,11 +119,12 @@ fn validate_vcf(variants) {
         error("VCF file contains no variants")
     }
 
-    let required_cols = ["chrom", "pos", "ref", "alt", "qual"]
-    required_cols |> each(|col| {
-        let col_names = ["chrom", "pos", "id", "ref", "alt", "qual", "filter", "info"]
-        if contains(col_names, col) == false {
-            error(f"Missing required VCF column: {col}")
+    # The pipeline needs these INFO keys on every variant
+    let required_info = ["DP", "AF", "IMPACT", "GENE"]
+    required_info |> each(|key| {
+        let missing = variants |> filter(|v| has_key(v.info, key) == false) |> len()
+        if missing > 0 {
+            error(f"{missing} variants lack the INFO field {key}")
         }
     })
 
@@ -143,26 +145,11 @@ Raw variant calls include many low-confidence calls. We filter on two standard q
 
 ```biolang
 fn filter_variants(variants, min_qual, min_dp) {
-    variants |> filter(|row| {
-        let q = float(row.qual)
-        let d = try {
-            let info_str = row.info
-            let parts = split(info_str, ";")
-            let dp_part = parts |> filter(|p| starts_with(p, "DP="))
-            if len(dp_part) > 0 {
-                int(replace(dp_part[0], "DP=", ""))
-            } else {
-                0
-            }
-        } catch err {
-            0
-        }
-        q >= min_qual and d >= min_dp
-    })
+    variants |> filter(|v| v.qual >= min_qual and (v.info.DP ?? 0) >= min_dp)
 }
 ```
 
-We extract DP from the INFO field, which is semicolon-delimited. The `try/catch` ensures malformed INFO fields do not crash the pipeline --- they simply get depth zero and are filtered out.
+DP comes from the parsed INFO record. `v.info.DP ?? 0` gives depth zero to a variant whose INFO has no DP, so it is filtered out instead of crashing the pipeline.
 
 ```biolang
 let qc_passed = filter_variants(variants, 30.0, 10)
@@ -178,8 +165,8 @@ Next we annotate variants with gene information and ClinVar classifications. We 
 > remaining capstone blocks after `bl run init.bl`.
 
 ```biolang
-let gene_db = tsv("data/gene_db.tsv")
-let clinvar_db = tsv("data/clinvar_db.tsv")
+let gene_db = read_tsv("data/gene_db.tsv")
+let clinvar_db = read_tsv("data/clinvar_db.tsv")
 ```
 
 ### Building an Annotation Key
@@ -193,9 +180,19 @@ fn make_variant_key(row) {
     return f"{row.chrom}:{row.pos}:{row.ref}:{row.alt}"
 }
 
-let annotated = qc_passed |> map(|row| {
-    let info = parse_vcf_info(row.info)
-    {...row, variant_key: make_variant_key(row), gene: info.GENE ?? ""}
+# One record per variant, with the INFO fields the pipeline uses as columns
+let annotated = qc_passed |> map(|v| {
+    variant_key: make_variant_key(v),
+    gene: v.info.GENE,
+    hgvs: v.info.HGVS ?? "",
+    chrom: v.chrom,
+    pos: v.pos,
+    ref: v.ref,
+    alt: v.alt,
+    qual: v.qual,
+    dp: v.info.DP,
+    af: float(v.info.AF ?? 0.0),
+    impact: v.info.IMPACT
 }) |> to_table()
 ```
 
@@ -204,12 +201,15 @@ let annotated = qc_passed |> map(|row| {
 > **Requires CLI:** This block continues the native capstone session.
 
 ```biolang
-let with_genes = left_join(annotated, gene_db, "gene")
+# gene_db repeats chrom, so join only the columns the classification needs
+let gene_annotations = gene_db |> select("gene", "function", "omim", "gene_disease")
+let with_genes = left_join(annotated, gene_annotations, "gene")
 let with_clinvar = left_join(with_genes, clinvar_db, "variant_key")
 ```
 
 `left_join()` attaches matching annotations while retaining variants that have
-no database match.
+no database match. Selecting the gene columns first keeps the table to one
+`chrom` column.
 
 ### API-Based Annotation (Optional)
 
@@ -221,10 +221,11 @@ For real-world analysis, you would query live databases. Here is how you might e
 # Annotate a single variant with Ensembl VEP
 # WARNING: rate-limited, use sparingly
 fn annotate_with_vep(chrom, pos, ref_allele, alt_allele) {
-    let hgvs = f"{chrom}:g.{pos}{ref_allele}>{alt_allele}"
+    # Ensembl names chromosomes without the "chr" prefix
+    let hgvs = f"{replace(chrom, "chr", "")}:g.{pos}{ref_allele}>{alt_allele}"
     try {
         let vep = ensembl_vep(hgvs)
-        return vep
+        return { consequence: vep[0].most_severe_consequence, details: vep[0] }
     } catch err {
         return { error: str(err), consequence: "unknown" }
     }
@@ -237,7 +238,8 @@ And for gene-disease associations via NCBI:
 # Look up gene-disease associations
 fn lookup_gene_disease(gene_name) {
     try {
-        let gene_info = ncbi_gene(gene_name, "human")
+        # A bare symbol is looked up as a human gene
+        let gene_info = ncbi_gene(gene_name)
         return {
             gene: gene_name,
             description: gene_info.description,
@@ -260,28 +262,14 @@ Common variants are unlikely to cause rare disease. We filter out variants with 
 > **Requires CLI:** This block continues the native capstone session.
 
 ```biolang
-fn frequency_filter(variants, max_af) {
-    variants |> filter(|row| {
-        let af = try {
-            let info_str = row.info
-            let parts = split(info_str, ";")
-            let af_part = parts |> filter(|p| starts_with(p, "AF="))
-            if len(af_part) > 0 {
-                float(replace(af_part[0], "AF=", ""))
-            } else {
-                0.0
-            }
-        } catch err {
-            0.0
-        }
-        af <= max_af
-    })
+fn frequency_filter(rows, max_af) {
+    rows |> filter(|row| row.af <= max_af)
 }
 
 let rare_variants = frequency_filter(with_clinvar, 0.01)
 ```
 
-The logic mirrors real clinical pipelines: absent AF is treated as zero (novel variant, possibly significant), and we keep only variants with AF <= 0.01 (1%).
+The logic mirrors real clinical pipelines: absent AF is treated as zero (novel variant, possibly significant; that was the `?? 0.0` when building `annotated`), and we keep only variants with AF <= 0.01 (1%). In this VCF that removes four common polymorphisms: TP53 p.Pro72Arg, BRCA1 p.Ser1613Gly, ATM p.Pro1054Arg and a SMAD4 synonymous change.
 
 ---
 
@@ -292,8 +280,8 @@ Clinical exome analysis does not report all variants --- it focuses on genes rel
 > **Requires CLI:** This block continues the native capstone session.
 
 ```biolang
-let cancer_panel = tsv("data/cancer_panel.tsv")
-let acmg_genes = tsv("data/acmg_genes.tsv")
+let cancer_panel = read_tsv("data/cancer_panel.tsv")
+let acmg_genes = read_tsv("data/acmg_genes.tsv")
 ```
 
 ### Panel Matching
@@ -301,12 +289,9 @@ let acmg_genes = tsv("data/acmg_genes.tsv")
 > **Requires CLI:** This block continues the native capstone session.
 
 ```biolang
-fn panel_filter(variants, panel) {
+fn panel_filter(rows, panel) {
     let panel_genes = col(panel, "gene")
-    variants |> filter(|row| {
-        let gene = try { row.gene } catch err { "" }
-        panel_genes |> filter(|g| g == gene) |> len() > 0
-    })
+    rows |> filter(|row| contains(panel_genes, row.gene))
 }
 
 let panel_variants = panel_filter(rare_variants, cancer_panel)
@@ -341,10 +326,11 @@ fn frequency_score(af) {
     return -1
 }
 
+# Loss-of-function changes score highest, as VEP's HIGH impact class does
 fn impact_score(impact) {
     if impact == "frameshift" { return 2 }
-    if impact == "nonsense" { return 2 }
-    if impact == "splice" { return 2 }
+    if impact == "stop_gained" { return 2 }
+    if impact == "splice_donor" or impact == "splice_acceptor" { return 2 }
     if impact == "missense" { return 1 }
     if impact == "synonymous" { return -1 }
     return 0
@@ -364,33 +350,27 @@ fn classify_variant(score) {
 }
 
 fn score_variant(row) {
-    let cv = try { row.clinvar_class } catch err { "unknown" }
-    let af = try {
-        let parts = split(row.info, ";")
-        let af_part = parts |> filter(|p| starts_with(p, "AF="))
-        if len(af_part) > 0 { float(replace(af_part[0], "AF=", "")) } else { 0.0 }
-    } catch err {
-        0.0
-    }
-    let imp = try { row.impact } catch err { "unknown" }
-    let gd = try { row.gene_disease } catch err { "unknown" }
+    # A variant with no ClinVar or gene_db match has nil in those columns
+    let cv = row.clinvar_class ?? "unknown"
+    let gd = row.gene_disease ?? "unknown"
 
     let s1 = clinvar_score(cv)
-    let s2 = frequency_score(af)
-    let s3 = impact_score(imp)
+    let s2 = frequency_score(row.af)
+    let s3 = impact_score(row.impact)
     let s4 = gene_disease_score(gd)
     let total = s1 + s2 + s3 + s4
 
     return {
-        variant_key: try { row.variant_key } catch err { "" },
-        gene: try { row.gene } catch err { "" },
+        variant_key: row.variant_key,
+        gene: row.gene,
+        hgvs: row.hgvs,
         chrom: row.chrom,
         pos: row.pos,
         ref_allele: row.ref,
         alt_allele: row.alt,
-        impact: imp,
+        impact: row.impact,
         clinvar: cv,
-        af: af,
+        af: row.af,
         score: total,
         classification: classify_variant(total)
     }
@@ -425,7 +405,7 @@ The final step is generating a structured clinical report. We build it as a list
 
 ```biolang
 fn format_variant_line(v) {
-    return f"  {v.gene} | {v.chrom}:{v.pos} | {v.ref_allele}>{v.alt_allele} | {v.impact} | {v.clinvar} | Score:{v.score}"
+    return f"  {v.gene} {v.hgvs} | {v.chrom}:{v.pos} | {v.ref_allele}>{v.alt_allele} | {v.impact} | {v.clinvar} | Score:{v.score}"
 }
 
 fn build_report(patient_info, classified, qc_stats) {
@@ -518,24 +498,16 @@ Clinical pipelines must track their own quality. We compute QA metrics at each s
 
 ```biolang
 fn compute_qc_stats(all_variants, qc_passed, rare, panel_matched) {
-    let quals = all_variants |> select("qual") |> map(|row| float(row.qual))
-    let depths = all_variants |> map(|row| {
-        try {
-            let parts = split(row.info, ";")
-            let dp_part = parts |> filter(|p| starts_with(p, "DP="))
-            if len(dp_part) > 0 { int(replace(dp_part[0], "DP=", "")) } else { 0 }
-        } catch err {
-            0
-        }
-    })
+    let quals = all_variants |> map(|v| v.qual)
+    let depths = all_variants |> map(|v| v.info.DP ?? 0)
 
     return {
         total_input: len(all_variants),
         passed_qc: len(qc_passed),
         rare_count: len(rare),
         panel_count: len(panel_matched),
-        mean_qual: mean(quals),
-        mean_dp: mean(depths)
+        mean_qual: round(mean(quals), 1),
+        mean_dp: round(mean(depths), 1)
     }
 }
 ```
@@ -549,10 +521,10 @@ Here is the entire pipeline, end to end. Each stage flows into the next via pipe
 ```biolang
 # --- Load data ---
 let variants = read_vcf("data/patient.vcf")
-let gene_db = tsv("data/gene_db.tsv")
-let clinvar_db = tsv("data/clinvar_db.tsv")
-let cancer_panel = tsv("data/cancer_panel.tsv")
-let patient_meta = tsv("data/patient_info.tsv")
+let gene_db = read_tsv("data/gene_db.tsv")
+let clinvar_db = read_tsv("data/clinvar_db.tsv")
+let cancer_panel = read_tsv("data/cancer_panel.tsv")
+let patient_meta = read_tsv("data/patient_info.tsv")
 let patient_info = patient_meta[0]
 
 # --- Validate ---
@@ -562,11 +534,21 @@ let validation = validate_vcf(variants)
 let qc_passed = filter_variants(variants, 30.0, 10)
 
 # --- Annotate ---
-let annotated = qc_passed |> map(|row| {
-    let info = parse_vcf_info(row.info)
-    {...row, variant_key: make_variant_key(row), gene: info.GENE ?? ""}
+let annotated = qc_passed |> map(|v| {
+    variant_key: make_variant_key(v),
+    gene: v.info.GENE,
+    hgvs: v.info.HGVS ?? "",
+    chrom: v.chrom,
+    pos: v.pos,
+    ref: v.ref,
+    alt: v.alt,
+    qual: v.qual,
+    dp: v.info.DP,
+    af: float(v.info.AF ?? 0.0),
+    impact: v.info.IMPACT
 }) |> to_table()
-let with_genes = left_join(annotated, gene_db, "gene")
+let gene_annotations = gene_db |> select("gene", "function", "omim", "gene_disease")
+let with_genes = left_join(annotated, gene_annotations, "gene")
 let with_clinvar = left_join(with_genes, clinvar_db, "variant_key")
 
 # --- Frequency filter ---
@@ -583,7 +565,7 @@ let qc_stats = compute_qc_stats(variants, qc_passed, rare_variants, panel_varian
 
 # --- Generate report ---
 let report_lines = build_report(patient_info, classified, qc_stats)
-write_lines(report_lines, "data/output/clinical_report.txt")
+write_lines("data/output/clinical_report.txt", report_lines)
 
 # --- Export classified variants ---
 let classified_table = classified |> to_table()
@@ -618,16 +600,16 @@ In a production pipeline, you would replace the local databases with live API qu
 fn annotate_live(variants) {
     variants |> map(|row| {
         let gene_info = try {
-            ncbi_gene(row.gene, "human")
+            ncbi_gene(row.gene)
         } catch err {
             { description: "unknown", summary: "" }
         }
 
-        let vep_result = try {
-            let hgvs = f"{row.chrom}:g.{row.pos}{row.ref}>{row.alt}"
-            ensembl_vep(hgvs)
+        let vep_consequence = try {
+            let hgvs = f"{replace(row.chrom, "chr", "")}:g.{row.pos}{row.ref}>{row.alt}"
+            ensembl_vep(hgvs)[0].most_severe_consequence
         } catch err {
-            { consequence: "unknown" }
+            "unknown"
         }
 
         {
@@ -637,7 +619,7 @@ fn annotate_live(variants) {
             ref_allele: row.ref,
             alt_allele: row.alt,
             gene_description: gene_info.description,
-            vep_consequence: vep_result.consequence
+            vep_consequence: vep_consequence
         }
     })
 }

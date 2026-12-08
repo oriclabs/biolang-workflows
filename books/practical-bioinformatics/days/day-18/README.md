@@ -54,6 +54,6 @@ After running `init.bl`:
 
 | File | Description |
 |------|-------------|
-| `data/exons.bed` | 20 BRCA1 exon regions on chr17 (BED6 format) |
-| `data/variants.vcf` | 15 variants: 10 exonic, 5 intronic |
+| `data/exons.bed` | 37 exon regions of TP53, BRCA1, EGFR and KRAS (BED6 format) |
+| `data/variants.vcf` | 17 ClinVar variants: 15 exonic, 2 intronic |
 | `data/annotations.gff` | GFF3 features for BRCA1 and TP53 |

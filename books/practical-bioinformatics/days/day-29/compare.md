@@ -71,8 +71,8 @@ for (sid in sample_ids) {
 
 ```
 # BioLang --- built-in volcano and heatmap
-let volcano_svg = volcano(x_vals, y_vals, title, xlabel, ylabel)
-let hm_svg = heatmap(matrix, title, row_labels, col_labels)
+let volcano_svg = volcano(de_table, {fc: "log2fc", p: "padj", title: title})
+let hm_svg = heatmap(matrix, {title: title, row_labels: row_labels, col_labels: col_labels})
 
 # Python --- requires matplotlib + seaborn (15+ lines each)
 import matplotlib.pyplot as plt
@@ -94,8 +94,8 @@ ggplot(de_results, aes(x = log2fc, y = -log10(padj))) +
 ### Multiple Testing Correction
 
 ```
-# BioLang --- manual BH implementation (18 lines)
-# (no stats package dependency)
+# BioLang --- built-in p_adjust (1 line; the chapter also builds BH by hand)
+let padj = p_adjust(pvalues, "BH")
 
 # Python --- scipy.stats or manual (16 lines)
 # Or one-liner with statsmodels:

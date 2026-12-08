@@ -64,22 +64,25 @@ println(f"Overlapping regions: {len(hits)}")
 let n = count_overlaps(tree, query.chrom, query.start, query.end)
 println(f"Number of overlaps: {n}")
 
-# Bulk overlaps
+# Many queries at once: count_overlaps per query, bulk_overlaps for the total
 println("\nBulk overlap queries:")
 let queries = [
     interval("chr17", 43045000, 43046000),
     interval("chr17", 43065000, 43066000),
     interval("chr17", 43095000, 43096000),
 ]
-let results = bulk_overlaps(tree, queries)
 for i in range(0, len(queries)) {
-    println(f"  Query {i}: {len(results[i])} overlaps")
+    let q = queries[i]
+    println(f"  Query {i}: {count_overlaps(tree, q.chrom, q.start, q.end)} overlaps")
 }
+# bulk_overlaps takes the queries as a table with chrom, start and end columns
+let query_table = queries |> map(|q| {chrom: q.chrom, start: q.start, end: q.end}) |> to_table()
+println(f"  Total (bulk_overlaps): {bulk_overlaps(tree, query_table)}")
 
-# Nearest query
+# Nearest query: returns a table of the k nearest regions (k = 1 by default)
 let lonely = interval("chr17", 43055000, 43056000)
-let nearest = query_nearest(tree, lonely.chrom, int((lonely.start + lonely.end) / 2))
-println(f"\nNearest to {lonely}: {nearest}")
+let nearest = query_nearest(tree, lonely.chrom, int((lonely.start + lonely.end) / 2)) |> first()
+println(f"\nNearest to {lonely}: {nearest.chrom}:{nearest.start}-{nearest.end}")
 
 # ── 4. Variant-in-region filtering ────────────────────────────────────
 
@@ -110,7 +113,12 @@ let reads = [
     [400, 550],
     [420, 600],
 ]
-coverage(reads, "chr1")
+# coverage() works on an interval tree: each read becomes an interval
+let read_tree = interval_tree(reads |> map(|r| interval("chr1", r[0], r[1])))
+let cov = coverage(read_tree)
+println(f"Coverage segments: {len(cov)}")
+println(cov)
+println(f"Maximum depth: {max(cov |> map(|s| s.depth))}")
 
 # ── 6. Coordinate conversion ──────────────────────────────────────────
 
@@ -141,26 +149,34 @@ println("\n=== GFF Annotations ===\n")
 
 let features = read_gff("data/annotations.gff")
 
+println(f"GFF features: {len(features)}")
+
+# GFF columns: seqid, source, type, start, end, score, strand, phase, attributes
 let brca1_exons = features
     |> filter(|f| f.type == "exon")
-    |> filter(|f| contains(str(f), "BRCA1"))
+    |> filter(|f| contains(f.attributes, "BRCA1"))
 
 println(f"BRCA1 exons: {len(brca1_exons)}")
 
+# GFF is 1-based inclusive: subtract 1 from start for a 0-based interval
 let exon_tree2 = interval_tree(
-    brca1_exons |> map(|e| interval(e.chrom, e.start - 1, e.end))
+    brca1_exons |> map(|e| interval(e.seqid, e.start - 1, e.end))
 )
 println(f"Interval tree built from {len(brca1_exons)} exons")
+
+# Which BRCA1 exon holds the variant at chr17:43045684 (VCF, 1-based)?
+let hit = query_overlaps(exon_tree2, "chr17", 43045684 - 1, 43045684) |> first()
+println(f"chr17:43045684 falls in the exon at {hit.start}-{hit.end} (0-based)")
 
 # ── 8. Writing BED files ──────────────────────────────────────────────
 
 println("\n=== Writing BED Files ===\n")
 
-let high_coverage_lines = [
-    "chr17\t43044295\t43050000",
-    "chr17\t43100000\t43125483"
+let high_coverage = [
+    {chrom: "chr17", start: 43044295, end: 43050000},
+    {chrom: "chr17", start: 43100000, end: 43125483},
 ]
-write_lines("results/high_coverage.bed", high_coverage_lines)
+write_bed(high_coverage, "results/high_coverage.bed")
 println("Wrote high-coverage regions to BED file")
 
 # ── 9. Complete exome report ──────────────────────────────────────────
@@ -185,13 +201,17 @@ println(f"  On-target:  {len(on_target)}")
 println(f"  Off-target: {off_target}")
 println(f"  On-target rate: {round(len(on_target) * 100.0 / len(all_variants), 1)}%")
 
-let by_chrom = on_target
+# read_vcf gives Variant values; turn them into records to build a table
+let on_target_table = on_target
+    |> map(|v| {chrom: v.chrom, pos: v.pos, id: v.id, ref: v.ref, alt: v.alt, clnsig: v.info.CLNSIG})
     |> to_table()
+
+let by_chrom = on_target_table
     |> group_by("chrom")
     |> summarize(|chrom, rows| {chrom: chrom, n: len(rows)})
 println(f"\nOn-target variants per chromosome:")
 println(by_chrom)
 
-write_csv(on_target |> to_table(), "results/on_target_variants.csv")
+write_csv(on_target_table, "results/on_target_variants.csv")
 println("\nResults saved")
 println("\n=== Report complete ===")

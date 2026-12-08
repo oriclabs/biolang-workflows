@@ -52,8 +52,8 @@ for s in seqs {
 Expected output:
 
 ```
-E. coli: GC=61.1%, A=2, T=2, G=5, C=6
-Human: GC=27.8%, A=7, T=7, G=2, C=3
+E. coli: GC=66.7%, A=3, T=3, G=6, C=6
+Human: GC=22.2%, A=7, T=7, G=2, C=2
 Thermus: GC=100.0%, A=0, T=0, G=9, C=9
 ```
 
@@ -95,13 +95,13 @@ println(f"3-mers: {kmers_list}")
 Expected output:
 
 ```
-Sequence: ATCGATCGATCG
+Sequence: DNA(ATCGATCGATCG)
 3-mers: [ATC, TCG, CGA, GAT, ATC, TCG, CGA, GAT, ATC, TCG]
 ```
 
 ### K-mer Frequency
 
-Counting how often each k-mer appears reveals sequence composition at a deeper level than single-base counts.
+Counting how often each k-mer appears reveals sequence composition at a deeper level than single-base counts. `kmer_count()` counts **canonical** k-mers: a k-mer and its reverse complement are the same stretch of double-stranded DNA read from opposite strands, so they are counted together under whichever of the two comes first alphabetically.
 
 ```bio
 let seq = dna"ATCGATCGATCG"
@@ -112,8 +112,15 @@ println(f"3-mer frequencies: {freq}")
 Expected output:
 
 ```
-3-mer frequencies: {ATC: 3, TCG: 3, CGA: 2, GAT: 2}
+3-mer frequencies: Table: 2 rows x 2 cols
+ kmer  | count
+ <str> | <int>
+ ------+------
+ CGA   | 5
+ ATC   | 5
 ```
+
+The table has two rows, not four: GAT is the reverse complement of ATC, so ATC's 5 is its own 3 plus GAT's 2, and CGA's 5 is CGA's 2 plus TCG's 3. To count each k-mer as written on one strand, count the list from `kmers()` instead.
 
 ### Alignment-Free Similarity with K-mers
 
@@ -137,9 +144,9 @@ println(f"K-mer similarity: {round(jaccard * 100, 1)}%")
 Expected output:
 
 ```
-Shared 5-mers: 6
-Total unique 5-mers: 17
-K-mer similarity: 35.3%
+Shared 5-mers: 4
+Total unique 5-mers: 12
+K-mer similarity: 33.3%
 ```
 
 Jaccard similarity ranges from 0% (no shared k-mers) to 100% (identical k-mer sets). It is fast to compute, works on sequences of different lengths, and does not require alignment. Tools like Mash and Sourmash use this principle for large-scale genome comparison.
@@ -170,13 +177,29 @@ let seq2 = dna"ATCGTTGATCG"
 dotplot(seq1, seq2)
 ```
 
-The `dotplot()` function generates an SVG visualization. You can customize it:
+In a terminal `dotplot()` draws the plot as text, with seq1 across and seq2 down; the default window is 5. You can customize it:
 
 ```bio
-dotplot(seq1, seq2, {window: 3, title: "Pairwise comparison"})
+dotplot(seq1, seq2, {window: 3})
 ```
 
-The `window` parameter sets the match window size. A window of 1 shows every single-base match (noisy). A window of 3 or larger filters out random matches, leaving only meaningful stretches of similarity.
+Expected output:
+
+```
+  Dotplot
+  seq1: 12 bp  seq2: 11 bp  window=3
+  ●···●···●·
+  ·●···●···●
+  ··········
+  ··········
+  ··········
+  ··········
+  ···●···●··
+  ●···●···●·
+  ·●···●···●
+```
+
+The `window` parameter sets the match window size. A window of 1 shows every single-base match (noisy). A window of 3 or larger filters out random matches, leaving only meaningful stretches of similarity. Here each row is a 3-base window of seq2. The dots form short diagonals wherever a stretch of seq2 lines up with seq1 --- several side by side, because ATCG repeats --- and the four blank rows are the windows that overlap the TT insertion in seq2. Add `format: "svg"` and `dotplot()` returns an SVG image as text instead, which `write_text("dotplot.svg", ...)` saves.
 
 ### Self-Dotplots
 
@@ -184,7 +207,7 @@ Comparing a sequence against itself is a powerful way to find internal repeats. 
 
 ```bio
 let repeat_seq = dna"ATCGATCGATCGATCG"
-dotplot(repeat_seq, repeat_seq, {window: 3, title: "Self-comparison: internal repeats"})
+dotplot(repeat_seq, repeat_seq, {window: 3})
 ```
 
 The main diagonal (where the sequence matches itself perfectly) will always be present. Parallel lines above or below the diagonal indicate tandem repeats.
@@ -206,7 +229,7 @@ println(f"ATG positions: {atg_sites}")
 Expected output:
 
 ```
-ATG positions: [0, 9, 18]
+ATG positions: [0, 7, 14]
 ```
 
 Positions are zero-indexed. Each value is the start position where the motif begins in the sequence.
@@ -227,7 +250,7 @@ Expected output:
 
 ```
 EcoRI sites: [4]
-BamHI sites: [14]
+BamHI sites: [15]
 ```
 
 Common restriction enzymes and their recognition sequences:
@@ -256,8 +279,8 @@ println(f"RevComp:  5'-{revcomp}-3'")
 Expected output:
 
 ```
-Forward:  5'-ATGCGATCGATCG-3'
-RevComp:  5'-CGATCGATCGCAT-3'
+Forward:  5'-DNA(ATGCGATCGATCG)-3'
+RevComp:  5'-DNA(CGATCGATCGCAT)-3'
 ```
 
 ### Searching Both Strands
@@ -275,10 +298,10 @@ Expected output:
 
 ```
 Forward strand hits: [4]
-Reverse strand hits: [1]
+Reverse strand hits: [5]
 ```
 
-EcoRI's recognition sequence (GAATTC) is a **palindrome** --- its reverse complement is also GAATTC. This means EcoRI cuts both strands at the same site. Not all restriction enzymes are palindromic, but most Type II enzymes are.
+The reverse-strand hit at 5 is the same site as the forward hit at 4, counted from the other end: the sequence is 15 bases long, and 15 - 4 - 6 = 5. EcoRI's recognition sequence (GAATTC) is a **palindrome** --- its reverse complement is also GAATTC. This means EcoRI cuts both strands at the same site. Not all restriction enzymes are palindromic, but most Type II enzymes are.
 
 ---
 
@@ -295,7 +318,7 @@ println(f"Codon usage: {usage}")
 Expected output:
 
 ```
-Codon usage: {ATG: 1, GCT: 1, GCT: 1, TCT: 1, GAT: 1, AAA: 1, TGA: 1}
+Codon usage: {AAA: 1, ATG: 1, GAT: 1, GCT: 2, TCT: 1, TGA: 1}
 ```
 
 ### Comparing Codon Bias Between Species
@@ -314,8 +337,8 @@ println(f"E. coli codons: {ecoli_usage}")
 Expected output:
 
 ```
-Human codons: {ATG: 1, GCT: 1, GCT: 1, TCT: 1, GAT: 1, AAA: 1, TGA: 1}
-E. coli codons: {ATG: 1, GCA: 1, GCG: 1, AGC: 1, GAT: 1, AAA: 1, TGA: 1}
+Human codons: {AAA: 1, ATG: 1, GAT: 1, GCT: 2, TCT: 1, TGA: 1}
+E. coli codons: {AAA: 1, AGC: 1, ATG: 1, GAT: 1, GCA: 1, GCG: 1, TGA: 1}
 ```
 
 Notice how both genes encode roughly similar proteins but use different codons: the human gene uses GCT (alanine) where *E. coli* uses GCA and GCG.
@@ -334,7 +357,7 @@ Comparing a gene across species reveals evolutionary conservation. Genes that ar
 let species = [
     {name: "Human", species: "homo_sapiens"},
     {name: "Mouse", species: "mus_musculus"},
-    {name: "Zebrafish", species: "danio_rerio"},
+    {name: "Frog", species: "xenopus_tropicalis"},
 ]
 
 let results = species |> map(|sp| {
@@ -350,13 +373,16 @@ println(comparison)
 Expected output (values depend on current Ensembl release):
 
 ```
-name      | gene_id            | protein_len
-Human     | ENSG00000012048    | 1863
-Mouse     | ENSMUSG00000017146 | 1812
-Zebrafish | ENSDARG00000076256 | 1679
+Table: 3 rows x 3 cols
+ name  | gene_id            | protein_len
+ <str> | <str>              | <int>
+ ------+--------------------+------------
+ Human | ENSG00000012048    | 1863
+ Mouse | ENSMUSG00000017146 | 1812
+ Frog  | ENSXETG00000024564 | 1655
 ```
 
-The BRCA1 protein is conserved across vertebrates but gets progressively shorter in more distant species --- zebrafish BRCA1 is about 10% shorter than human BRCA1. This kind of comparison is a first step toward understanding which regions of the protein are functionally essential (the conserved parts) versus dispensable (the parts that vary).
+The BRCA1 protein is conserved across vertebrates but gets progressively shorter in more distant species --- the frog's is about 11% shorter than human BRCA1. (Zebrafish would be the classic distant vertebrate, but Ensembl annotates no BRCA1 for it, so `ensembl_symbol()` fails there.) This kind of comparison is a first step toward understanding which regions of the protein are functionally essential (the conserved parts) versus dispensable (the parts that vary).
 
 ---
 
@@ -393,16 +419,19 @@ println(matrix)
 Expected output:
 
 ```
-seq1 | seq2 | similarity
-seq1 | seq1 | 1.0
-seq1 | seq2 | 0.353
-seq1 | seq3 | 0.0
-seq2 | seq1 | 0.353
-seq2 | seq2 | 1.0
-seq2 | seq3 | 0.0
-seq3 | seq1 | 0.0
-seq3 | seq2 | 0.0
-seq3 | seq3 | 1.0
+Table: 9 rows x 3 cols
+ seq1  | seq2  | similarity
+ <str> | <str> | <dbl>
+ ------+-------+-----------
+ seq1  | seq1  | 1.0
+ seq1  | seq2  | 0.333
+ seq1  | seq3  | 0.0
+ seq2  | seq1  | 0.333
+ seq2  | seq2  | 1.0
+ seq2  | seq3  | 0.0
+ seq3  | seq1  | 0.0
+ seq3  | seq2  | 0.0
+ seq3  | seq3  | 1.0
 ```
 
 The matrix confirms what you would expect: seq1 and seq2 share some similarity (they have overlapping subsequences), but seq3 (all GC) shares nothing with either.
@@ -428,14 +457,16 @@ fn compare_gene(gene_symbol, species_list) {
     let results = []
     for sp in species_list {
         try {
-            let gene = ensembl_symbol(sp.species, gene_symbol)
-            let cds = ensembl_sequence(gene.canonical_transcript, "cdna")
+            # Some species name the gene differently (mouse TP53 is Trp53)
+            let symbol = if has_key(sp, "symbol") { sp.symbol } else { gene_symbol }
+            let gene = ensembl_symbol(sp.species, symbol)
+            let cds = ensembl_sequence(gene.canonical_transcript, "cds")
             let prot = ensembl_sequence(gene.canonical_transcript, "protein")
             results = push(results, {
                 species: sp.name,
                 cds_length: len(cds.seq),
                 protein_length: len(prot.seq),
-                gc: round(gc_content(cds.seq) * 100, 1)
+                gc: round(gc_content(dna(cds.seq)) * 100, 1)
             })
         } catch e {
             println(f"  Skipping {sp.name}: {e}")
@@ -446,8 +477,8 @@ fn compare_gene(gene_symbol, species_list) {
 
 let species = [
     {name: "Human", species: "homo_sapiens"},
-    {name: "Mouse", species: "mus_musculus"},
-    {name: "Chicken", species: "gallus_gallus"},
+    {name: "Mouse", species: "mus_musculus", symbol: "Trp53"},
+    {name: "Zebrafish", species: "danio_rerio"},
 ]
 
 let comparison = compare_gene("TP53", species)
@@ -457,13 +488,16 @@ println(comparison)
 Expected output (values depend on current Ensembl release):
 
 ```
-species | cds_length | protein_length | gc
-Human   | 1182       | 393            | 48.2
-Mouse   | 1176       | 391            | 49.1
-Chicken | 1113       | 370            | 52.8
+Table: 3 rows x 4 cols
+ species   | cds_length | protein_length | gc
+ <str>     | <int>      | <int>          | <dbl>
+ ----------+------------+----------------+------
+ Human     | 1182       | 393            | 56.9
+ Mouse     | 1173       | 390            | 55.7
+ Zebrafish | 1110       | 369            | 49.6
 ```
 
-TP53 (the "guardian of the genome") is highly conserved across vertebrates. The protein length varies by only ~6%, but GC content differs more --- chicken TP53 has higher GC content, consistent with the generally higher GC content of bird genomes.
+TP53 (the "guardian of the genome") is highly conserved across vertebrates. The protein length varies by only ~6% between human and zebrafish, but the coding sequence's GC content differs more: zebrafish TP53 is about seven points lower, in line with the AT-richer zebrafish genome. (Ensembl finds zebrafish `tp53` from the query `TP53`; the mouse gene is named `Trp53`, which is why that species carries its own symbol.)
 
 ---
 
@@ -477,7 +511,7 @@ TP53 (the "guardian of the genome") is highly conserved across vertebrates. The 
 
 4. **K-mer similarity at different k values.** Compare two related sequences at k=3, k=5, and k=7. How does increasing k affect the Jaccard similarity? Why?
 
-5. **Cross-species comparison.** Use the Ensembl API to compare BRCA1 across human, mouse, and zebrafish. Build a table with columns for species, CDS length, protein length, and GC content.
+5. **Cross-species comparison.** Use the Ensembl API to compare BRCA1 across human, mouse, and chicken (`gallus_gallus`). Build a table with columns for species, CDS length, protein length, and GC content.
 
 ---
 

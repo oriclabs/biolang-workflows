@@ -2,43 +2,44 @@
 # Requires: data/de_results.csv, data/gwas_results.csv, data/sample.fastq
 # (run init.bl first)
 #
-# Demonstrates: plot, histogram, bar_chart, boxplot, volcano, ma_plot,
-# manhattan, heatmap, genome_track, sparkline, dotplot, quality_plot,
-# coverage, save_svg, save_plot, csv, to_table, filter, arrange, head,
-# nrow, map, round, len, print, read_fastq, first
+# Demonstrates: plot, hist, histogram, bar_chart, boxplot, volcano, ma_plot,
+# manhattan, heatmap, heatmap_ascii, genome_track, sparkline, dotplot,
+# quality_plot, coverage, save_svg, save_plot, csv, to_table, table, filter,
+# arrange, head, select, nrow, println, read_fastq, first
+#
+# Some plot functions draw straight into the terminal (hist, bar_chart,
+# boxplot, heatmap_ascii, sparkline, dotplot, quality_plot, coverage).
+# The others return SVG text, which save_svg() writes to a file.
 
 # ── Step 1: Basic Plots ──────────────────────────────────────────────
 
 println("=== Step 1: Basic Plots ===\n")
 
-# Scatter plot
+# Scatter plot (SVG)
 let scatter_data = [
     {x: 1.0, y: 2.1}, {x: 2.0, y: 3.9}, {x: 3.0, y: 6.2},
     {x: 4.0, y: 7.8}, {x: 5.0, y: 10.1},
 ] |> to_table()
 
 println("--- Scatter Plot ---")
-plot(scatter_data, {x: "x", y: "y", title: "Gene Expression Correlation"})
+let scatter_svg = plot(scatter_data, {x: "x", y: "y", title: "Gene Expression Correlation"})
+save_svg(scatter_svg, "figures/scatter.svg")
+println("Saved figures/scatter.svg")
 println("")
 
-# Histogram
+# Histogram (ASCII)
 let values = [2.1, 3.5, 4.2, 5.8, 6.1, 7.3, 3.8, 5.5, 4.9, 6.7, 3.2, 5.1]
 println("--- Histogram ---")
-histogram(values, {bins: 6, title: "Expression Distribution"})
+println(hist(values, 6))
 println("")
 
-# Bar chart
-let variant_data = [
-    {category: "SNP", count: 3500},
-    {category: "Insertion", count: 450},
-    {category: "Deletion", count: 520},
-    {category: "MNV", count: 30},
-]
+# Bar chart (ASCII): a record of label -> value
+let variant_counts = {SNP: 3500, Insertion: 450, Deletion: 520, MNV: 30}
 println("--- Bar Chart ---")
-bar_chart(variant_data)
+bar_chart(variant_counts)
 println("")
 
-# Boxplot
+# Boxplot (ASCII): one box per numeric column
 let groups = table({
     control: [5.2, 4.8, 5.1, 4.9, 5.3, 5.0],
     treated: [8.1, 7.9, 8.5, 7.6, 8.3, 8.0],
@@ -56,21 +57,24 @@ let de = csv("data/de_results.csv")
 println(f"Loaded DE results: {nrow(de)} genes")
 println("")
 
-# Volcano plot
+# Volcano plot (p: "padj" plots adjusted p-values; the default column is pvalue)
 println("--- Volcano Plot ---")
-volcano(de, {fc_threshold: 1.0, p_threshold: 0.05, title: "Tumor vs Normal"})
+save_svg(volcano(de, {p: "padj", fc_threshold: 1.0, p_threshold: 0.05, title: "Basal vs Luminal A"}), "figures/volcano.svg")
+println("Saved figures/volcano.svg")
 println("")
 
-# MA plot
+# MA plot (reads mean expression from the baseMean column)
 println("--- MA Plot ---")
-ma_plot(de, {title: "MA Plot - Tumor vs Normal"})
+save_svg(ma_plot(de, {title: "MA Plot - Basal vs Luminal A"}), "figures/ma_plot.svg")
+println("Saved figures/ma_plot.svg")
 println("")
 
-# Manhattan plot
+# Manhattan plot (this file names the chromosome column "chr")
 let gwas = csv("data/gwas_results.csv")
 println(f"Loaded GWAS results: {nrow(gwas)} variants")
 println("--- Manhattan Plot ---")
-manhattan(gwas, {title: "GWAS Results"})
+save_svg(manhattan(gwas, {chrom: "chr", title: "GWAS Results"}), "figures/manhattan.svg")
+println("Saved figures/manhattan.svg")
 println("")
 
 # Heatmap
@@ -81,7 +85,10 @@ let matrix = [
     {gene: "MYC", S1: 1.9, S2: 2.2, S3: 1.7},
 ] |> to_table()
 println("--- Heatmap ---")
-heatmap(matrix, {title: "Expression Heatmap"})
+save_svg(heatmap(matrix, {title: "Expression Heatmap"}), "figures/heatmap.svg")
+println("Saved figures/heatmap.svg")
+println("Quick look in the terminal (rows in table order: BRCA1, TP53, EGFR, MYC):")
+heatmap_ascii(matrix |> select("S1", "S2", "S3"))
 println("")
 
 # Genome track
@@ -91,7 +98,8 @@ let features = [
     {chrom: "chr17", start: 43104956, end: 43104960, name: "variant1", strand: "+"},
 ] |> to_table()
 println("--- Genome Track ---")
-genome_track(features, {title: "BRCA1 Locus"})
+save_svg(genome_track(features, {title: "BRCA1 Locus"}), "figures/genome_track.svg")
+println("Saved figures/genome_track.svg")
 println("")
 
 # ── Step 3: Quick Visualization Tools ────────────────────────────────
@@ -117,7 +125,7 @@ println("")
 let reads = read_fastq("data/sample.fastq")
 let first_read = reads |> first()
 println("--- Quality Plot (first read) ---")
-quality_plot(first_read.qual)
+quality_plot(first_read.quality)
 println("")
 
 # Coverage
@@ -136,18 +144,18 @@ println("")
 println("=== Step 4: SVG Export ===\n")
 
 # Save volcano plot as SVG
-let vol_svg = volcano(de, {format: "svg", title: "A) Differential Expression"})
+let vol_svg = volcano(de, {p: "padj", format: "svg", title: "A) Differential Expression"})
 save_svg(vol_svg, "figures/fig1_volcano.svg")
 println("Saved figures/fig1_volcano.svg")
 
 # Save MA plot as SVG
 let ma_svg = ma_plot(de, {format: "svg", title: "B) MA Plot"})
-save_svg(ma_svg, "figures/fig2_ma.svg")
+save_plot(ma_svg, "figures/fig2_ma.svg")
 println("Saved figures/fig2_ma.svg")
 
-# Save heatmap of top DE genes as SVG
+# Save a heatmap of the fold changes of the top DE genes as SVG
 let top = de |> filter(|r| r.padj < 0.01) |> arrange("padj") |> head(20)
-let hm_svg = heatmap(top, {format: "svg", title: "C) Top DE Genes"})
+let hm_svg = heatmap(top |> select("gene", "log2fc"), {format: "svg", title: "C) Top 20 DE Genes (log2FC)"})
 save_svg(hm_svg, "figures/fig3_heatmap.svg")
 println("Saved figures/fig3_heatmap.svg")
 
@@ -171,11 +179,6 @@ println(f"Downregulated (padj<0.05, log2FC<-1): {down_count}")
 println(f"Not significant:                      {ns_count}")
 println("")
 
-let summary = [
-    {category: "Up", count: up_count},
-    {category: "Down", count: down_count},
-    {category: "NS", count: ns_count},
-]
-bar_chart(summary)
+bar_chart({Up: up_count, Down: down_count, NS: ns_count})
 
 println("\nDone. All figures saved to figures/")

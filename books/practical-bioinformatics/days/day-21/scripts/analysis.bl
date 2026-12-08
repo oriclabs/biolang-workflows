@@ -1,6 +1,32 @@
-let reads = read_fastq("data/sample.fastq")
+# Day 21: Performance and Parallel Processing
+# Times the same GC/length analysis three ways (serial, parallel, streaming)
+# and k-mer counting serially and in parallel.
+#
+# Timing uses timestamp_ms(): take a start time, then subtract it from a
+# later timestamp_ms() to get the elapsed milliseconds.
 
-let t_serial = timer_start()
+fn seconds_since(start_ms) {
+    (timestamp_ms() - start_ms) / 1000.0
+}
+
+fn speedup(slow, fast) {
+    if fast > 0 { round(slow / fast, 1) } else { 0.0 }
+}
+
+println("============================================================")
+println("Day 21: Performance and Parallel Processing")
+println("============================================================")
+println("")
+
+# par_map and par_filter take a list, so turn the table into records once.
+let reads = read_fastq("data/sample.fastq") |> to_records()
+println(f"Loaded {len(reads)} reads")
+
+# ── Serial ────────────────────────────────────────────
+println("")
+println("-- Serial GC Analysis --")
+println("")
+let t_serial = timestamp_ms()
 let serial_gc = reads |> map(|r| gc_content(r.seq))
 let serial_avg = serial_gc |> mean()
 let serial_high = reads |> filter(|r| gc_content(r.seq) > 0.5) |> len()
@@ -8,9 +34,19 @@ let serial_lengths = reads |> map(|r| len(r.seq))
 let serial_mean_len = serial_lengths |> mean()
 let serial_min_len = serial_lengths |> min()
 let serial_max_len = serial_lengths |> max()
-let serial_time = timer_elapsed(t_serial)
+let serial_time = seconds_since(t_serial)
 
-let t_parallel = timer_start()
+println(f"  Mean GC:    {round(serial_avg * 100, 1)}%")
+println(f"  High GC:    {serial_high} reads")
+println(f"  Mean len:   {round(serial_mean_len, 1)}")
+println(f"  Length range: {serial_min_len}-{serial_max_len}")
+println(f"  Time:       {round(serial_time, 3)}s")
+
+# ── Parallel ──────────────────────────────────────────
+println("")
+println("-- Parallel GC Analysis --")
+println("")
+let t_parallel = timestamp_ms()
 let par_gc = reads |> par_map(|r| gc_content(r.seq))
 let par_avg = par_gc |> mean()
 let par_high = reads |> par_filter(|r| gc_content(r.seq) > 0.5) |> len()
@@ -18,9 +54,20 @@ let par_lengths = reads |> par_map(|r| len(r.seq))
 let par_mean_len = par_lengths |> mean()
 let par_min_len = par_lengths |> min()
 let par_max_len = par_lengths |> max()
-let parallel_time = timer_elapsed(t_parallel)
+let parallel_time = seconds_since(t_parallel)
 
-let t_stream = timer_start()
+println(f"  Mean GC:    {round(par_avg * 100, 1)}%")
+println(f"  High GC:    {par_high} reads")
+println(f"  Mean len:   {round(par_mean_len, 1)}")
+println(f"  Length range: {par_min_len}-{par_max_len}")
+println(f"  Time:       {round(parallel_time, 3)}s")
+println(f"  Speedup:    {speedup(serial_time, parallel_time)}x")
+
+# ── Streaming ─────────────────────────────────────────
+println("")
+println("-- Streaming GC Analysis --")
+println("")
+let t_stream = timestamp_ms()
 let stream_gc_sum = 0.0
 let stream_len_sum = 0
 let stream_high = 0
@@ -28,7 +75,8 @@ let stream_count = 0
 let stream_min = 999999
 let stream_max = 0
 
-stream_fastq("data/sample.fastq", |r| {
+# fastq() is a stream: records are decoded one at a time and never held together.
+fastq("data/sample.fastq") |> each(|r| {
     let gc = gc_content(r.seq)
     let l = len(r.seq)
     stream_gc_sum = stream_gc_sum + gc
@@ -38,22 +86,61 @@ stream_fastq("data/sample.fastq", |r| {
     if l > stream_max { stream_max = l }
     stream_count = stream_count + 1
 })
-let stream_time = timer_elapsed(t_stream)
+let stream_time = seconds_since(t_stream)
 
-let seqs = read_fasta("data/sequences.fasta")
+println(f"  Mean GC:    {round(stream_gc_sum / stream_count * 100, 1)}%")
+println(f"  High GC:    {stream_high} reads")
+println(f"  Mean len:   {round(stream_len_sum / stream_count, 1)}")
+println(f"  Length range: {stream_min}-{stream_max}")
+println(f"  Time:       {round(stream_time, 3)}s")
+println("  Memory:     constant (one read at a time)")
 
-let t_kmer_serial = timer_start()
+# ── K-mer counting ────────────────────────────────────
+println("")
+println("-- K-mer Counting (FASTA, k=6) --")
+println("")
+let seqs = read_fasta("data/sequences.fasta") |> to_records()
+println(f"Loaded {len(seqs)} sequences")
+
+let t_kmer_serial = timestamp_ms()
 let kmer_serial = seqs |> map(|s| kmers(s.seq, 6) |> len())
-let kmer_serial_time = timer_elapsed(t_kmer_serial)
+let kmer_serial_time = seconds_since(t_kmer_serial)
 
-let t_kmer_par = timer_start()
+println("")
+println("Serial k-mer counting:")
+println(f"  Time: {round(kmer_serial_time, 3)}s")
+println(f"  Total k-mers: {sum(kmer_serial)}")
+
+let t_kmer_par = timestamp_ms()
 let kmer_par = seqs |> par_map(|s| kmers(s.seq, 6) |> len())
-let kmer_par_time = timer_elapsed(t_kmer_par)
+let kmer_par_time = seconds_since(t_kmer_par)
+
+println("")
+println("Parallel k-mer counting:")
+println(f"  Time: {round(kmer_par_time, 3)}s")
+println(f"  Total k-mers: {sum(kmer_par)}")
+println(f"  Speedup: {speedup(kmer_serial_time, kmer_par_time)}x")
+
+# ── Summary ───────────────────────────────────────────
+println("")
+println("============================================================")
+println("Summary")
+println("============================================================")
+println("")
 
 let results = [
-    {approach: "Serial", gc_time: serial_time, kmer_time: kmer_serial_time},
-    {approach: "Parallel", gc_time: parallel_time, kmer_time: kmer_par_time},
-    {approach: "Streaming", gc_time: stream_time, kmer_time: 0.0}
+    {approach: "Serial", gc_time: round(serial_time, 3), kmer_time: round(kmer_serial_time, 3)},
+    {approach: "Parallel", gc_time: round(parallel_time, 3), kmer_time: round(kmer_par_time, 3)},
+    {approach: "Streaming", gc_time: round(stream_time, 3), kmer_time: 0.0}
 ]
 let table = results |> to_table()
+println(table)
+
+mkdir("results")
 write_csv(table, "results/benchmark_results.csv")
+println("Saved results/benchmark_results.csv")
+
+println("")
+println("============================================================")
+println("Day 21 complete!")
+println("============================================================")

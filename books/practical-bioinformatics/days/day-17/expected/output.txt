@@ -1,90 +1,110 @@
 === Step 1: Protein Sequence Basics ===
 
-Length: 120 amino acids
+Length: 121 amino acids
 Type: Protein
 
 === Step 2: UniProt Lookup ===
 
 Protein: Cellular tumor antigen p53
-Gene: [TP53, P53]
-Organism: Homo sapiens (Human)
+Gene: [TP53]
+Organism: Homo sapiens
 Length: 393 aa
-Function: Acts as a tumor suppressor in many tumor types; induces growth arrest or apop...
+Function: Multifunctional transcription factor that induces cell cycle arrest, DNA repair ...
 
+Header: >sp|P04637|P53_HUMAN Cellular tumor antigen p53 OS=Homo sapiens OX=9606 GN=TP53 PE=1 SV=4
 First 60 residues: MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGP
 Full length: 393 aa
 
 === Step 3: Protein Features and Domains ===
 
-Total features: 68
-Feature types: {Chain: 1, Domain: 3, DNA binding: 1, Region: 4, ...}
-  Domain: Transactivation domain 1 (1..43)
-  Domain: Proline-rich region (63..97)
-  Domain: Tetramerization domain (323..356)
+Total features: 1520
+Feature types: {Alternative sequence: 6, Beta strand: 18, Binding site: 4, Chain: 1, Compositional bias: 3, Cross-link: 6, DNA binding: 1, Helix: 17, Modified residue: 30, Motif: 5, Mutagenesis: 38, Natural variant: 1363, Region: 20, Site: 1, Turn: 7}
+
+Functional regions:
+  DNA binding (102..292)
+  TADI (17..25)
+  TADII (48..56)
+  Bipartite nuclear localization signal (305..321)
+  Nuclear export signal (339..350)
+  [KR]-[STA]-K motif (370..372)
 
 Binding sites: 4
-  Zinc (176)
-  Zinc (179)
-  Zinc (238)
-  Zinc (242)
+  C176
+  H179
+  C238
+  C242
 
 === Step 4: GO Terms ===
 
-GO annotations: 142
-Biological Process: 98
-Molecular Function: 24
-Cellular Component: 20
+GO annotations: 116
+Biological Process: 67
+Molecular Function: 34
+Cellular Component: 15
 
 Molecular functions:
-  GO:0003700: DNA-binding transcription factor activity
-  GO:0003677: DNA binding
-  GO:0005515: protein binding
-  GO:0046982: protein heterodimerization activity
-  GO:0042802: identical protein binding
+  GO:0071889: 14-3-3 protein binding
+  GO:0036310: ATP-dependent DNA/DNA annealing activity
+  GO:0003682: chromatin binding
+  GO:0000987: cis-regulatory region sequence-specific DNA binding
+  GO:0005507: copper ion binding
 
 === Step 5: PDB Structures ===
 
-Title: CRYSTAL STRUCTURE OF THE TETRAMERIZATION DOMAIN OF THE TUMOR SUPPRESSOR P53
-Resolution: 1.7 angstrom
+Title: TUMOR SUPPRESSOR P53 COMPLEXED WITH DNA
+Resolution: 2.2 angstrom
 Method: X-RAY DIFFRACTION
-Release date: 1995-10-15
+Release date: 1995-07-11
 Organism: Homo sapiens
 
-TP53 structures in PDB: 385
-First 5 IDs: [1TUP, 1TSR, 1UOL, 2AC0, 2AHI]
+TP53 search hits returned: 25
+First 5 IDs: [9CKJ, 8SWJ, 8EOM, 8F0W, 6MXY]
+
+1TUP entities:
+  Entity 1: DNA, chains [E]
+  Entity 2: DNA, chains [F]
+  Entity 3: Protein, chains [A, B, C]
 
 PDB sequence type: Protein
-PDB sequence length: 60 residues
+PDB sequence length: 219 residues
 
 === Step 6: Amino Acid Composition ===
 
-Amino acid counts: {A: 2, D: 5, E: 4, F: 1, K: 1, L: 7, M: 2, N: 2, P: 7, Q: 3, S: 4, T: 1, V: 2, W: 1}
-Property distribution: {hydrophobic: 20, polar: 10, negative: 9, positive: 1}
-  hydrophobic: 20/48 (41.7%)
-  polar: 10/48 (20.8%)
-  negative: 9/48 (18.8%)
-  positive: 1/48 (2.1%)
+Amino acid counts: {A: 1, D: 6, E: 5, F: 1, K: 1, L: 8, M: 3, N: 2, P: 8, Q: 3, S: 7, T: 1, V: 2, W: 1}
+Property distribution: {hydrophobic: 24, negative: 11, polar: 13, positive: 1}
+  hydrophobic: 24/49 (49.0%)
+  polar: 13/49 (26.5%)
+  negative: 11/49 (22.4%)
+  positive: 1/49 (2.0%)
 
 === Step 7: K-mer Analysis ===
 
 Protein 3-mers: 24
 First 5 trimers: [MEE, EEP, EPQ, PQS, QSD]
 
-Dipeptide counts (top 10):
-EP: 2
-PL: 2
-PS: 2
-SD: 2
-SQ: 1
-...
+Distinct dipeptides: 23
+Dipeptide counts (top 5):
+Table: 5 rows x 2 cols
+ dipeptide | count
+ <str>     | <int>
+ ----------+------
+ EP        | 2
+ SD        | 2
+ DL        | 1
+ DP        | 1
+ EE        | 1
+
 
 === Step 8: Cross-Species Comparison ===
 
 TP53 Orthologs:
-species   accession  name                       organism                length
-Human     P04637     Cellular tumor antigen p53  Homo sapiens (Human)    393
-Chicken   Q00366     Cellular tumor antigen p53  Gallus gallus (Chicken) 367
-Mouse     O09185     Cellular tumor antigen p53  Mus musculus (Mouse)    387
+Table: 3 rows x 5 cols
+ species | accession | name                       | organism      | length
+ <str>   | <str>     | <str>                      | <str>         | <int>
+ --------+-----------+----------------------------+---------------+-------
+ Human   | P04637    | Cellular tumor antigen p53 | Homo sapiens  | 393
+ Mouse   | P02340    | Cellular tumor antigen p53 | Mus musculus  | 390
+ Chicken | P10360    | Cellular tumor antigen p53 | Gallus gallus | 367
+
 
 === Step 9: Mutation Impact ===
 
@@ -92,9 +112,11 @@ Position 16: Q -> R
 Property: polar -> positive
 WARNING: Property change detected --- likely functional impact
 
-EGFR variant VEP:
-Consequence: missense_variant
-Gene: EGFR
+EGFR L858R (7:g.55191822T>G) VEP:
+Alleles: T/G
+Most severe consequence: missense_variant
+Gene: ENSG00000146648
+Consequences: [missense_variant]
 Impact: MODERATE
 
 === Step 10: Complete Protein Reports ===
@@ -105,57 +127,51 @@ Protein Report: P04637
 ==================================================
 
 Name: Cellular tumor antigen p53
-Gene: [TP53, P53]
-Organism: Homo sapiens (Human)
+Gene: [TP53]
+Organism: Homo sapiens
 Length: 393 aa
 
 Composition:
-  hydrophobic: 35.4%
-  polar: 28.2%
-  negative: 10.7%
-  positive: 14.2%
+  hydrophobic: 39.2%
+  polar: 27.5%
+  negative: 12.7%
+  positive: 14.8%
 
-Domains (3):
-  Transactivation domain 1: 1..43
-  Proline-rich region: 63..97
-  Tetramerization domain: 323..356
+Domains (0):
 
-GO annotations: 142 total
-  Biological Process: 98
-  Molecular Function: 24
-  Cellular Component: 20
+GO annotations: 116 total
+  Biological Process: 67
+  Molecular Function: 34
+  Cellular Component: 15
 
-PDB structures: 385
-  Best: 1TUP - X-RAY DIFFRACTION, 1.7 angstrom
+PDB search hits: 25
+  Top hit: 9CKJ - X-RAY DIFFRACTION, 2.25 angstrom
 
 ==================================================
 Protein Report: P00533
 ==================================================
 
 Name: Epidermal growth factor receptor
-Gene: [EGFR, ERBB1, HER1]
-Organism: Homo sapiens (Human)
+Gene: [EGFR]
+Organism: Homo sapiens
 Length: 1210 aa
 
 Composition:
-  hydrophobic: 38.1%
-  polar: 24.5%
-  negative: 11.3%
-  positive: 13.8%
+  hydrophobic: 38.9%
+  polar: 29.7%
+  negative: 11.4%
+  positive: 13.0%
 
-Domains (4):
-  Furin-like cysteine rich domain: 177..338
-  Furin-like cysteine rich domain: 481..621
-  Protein kinase domain: 712..979
-  Receptor L domain: 57..167
+Domains (1):
+  Protein kinase: 712..979
 
-GO annotations: 96 total
-  Biological Process: 62
+GO annotations: 85 total
+  Biological Process: 41
   Molecular Function: 18
-  Cellular Component: 16
+  Cellular Component: 26
 
-PDB structures: 290
-  Best: 1NQL - X-RAY DIFFRACTION, 2.5 angstrom
+PDB search hits: 25
+  Top hit: 2XKN - X-RAY DIFFRACTION, 1.4 angstrom
 
 ==================================================
 Protein Report: P01116
@@ -163,23 +179,23 @@ Protein Report: P01116
 
 Name: GTPase KRas
 Gene: [KRAS]
-Organism: Homo sapiens (Human)
+Organism: Homo sapiens
 Length: 189 aa
 
 Composition:
-  hydrophobic: 34.9%
-  polar: 25.9%
-  negative: 14.8%
-  positive: 13.2%
+  hydrophobic: 36.0%
+  polar: 26.5%
+  negative: 15.3%
+  positive: 16.4%
 
 Domains (0):
 
-GO annotations: 78 total
-  Biological Process: 52
-  Molecular Function: 14
-  Cellular Component: 12
+GO annotations: 41 total
+  Biological Process: 20
+  Molecular Function: 8
+  Cellular Component: 13
 
-PDB structures: 620
-  Best: 4OBE - X-RAY DIFFRACTION, 1.2 angstrom
+PDB search hits: 25
+  Top hit: 6N65 - X-RAY DIFFRACTION, 1.6 angstrom
 
 === Done ===

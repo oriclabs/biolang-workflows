@@ -58,7 +58,7 @@ println("--- 4. Ensembl Protein Sequence ---")
 
 let protein = ensembl_sequence(ens.canonical_transcript, "protein")
 println(f"Protein length: {len(protein.seq)} amino acids")
-println(f"First 60 aa: {protein.seq |> take(60)}")
+println(f"First 60 aa: {substr(protein.seq, 0, 60)}")
 
 # Estimate molecular weight (~110 Da per amino acid average)
 let est_mw = len(protein.seq) * 110
@@ -77,7 +77,7 @@ println(f"Name: {entry.name}")
 println(f"Organism: {entry.organism}")
 println(f"Length: {entry.sequence_length} aa")
 println(f"Gene names: {entry.gene_names}")
-println(f"Function: {entry.function |> take(120)}...")
+println(f"Function: {substr(entry.function, 0, 120)}...")
 
 sleep(500)
 
@@ -138,9 +138,13 @@ println("")
 println("--- 9. STRING Interactions ---")
 
 let network = string_network(["BRCA1"], 9606)
-println(f"Interaction partners: {len(network)}")
+println(f"Interactions in the network: {len(network)}")
 
-let top = network
+# The network also links the partners to each other; keep BRCA1's own edges
+let direct = network |> filter(|n| n.protein_a == "BRCA1" or n.protein_b == "BRCA1")
+println(f"Interaction partners: {len(direct)}")
+
+let top = direct
     |> sort_by(|n| n.score)
     |> reverse()
     |> take(5)
@@ -202,12 +206,13 @@ fn gene_profile(symbol) {
     println(f"  Protein: {len(protein.seq)} aa")
 
     let network = string_network([symbol], 9606)
-    println(f"  STRING partners: {len(network)}")
+    let partners = network |> filter(|n| n.protein_a == symbol or n.protein_b == symbol)
+    println(f"  STRING partners: {len(partners)}")
 
     let pathways = reactome_pathways(symbol)
     println(f"  Reactome pathways: {len(pathways)}")
 
-    sleep(1)
+    sleep(1000)
 }
 
 let targets = ["TP53", "EGFR"]

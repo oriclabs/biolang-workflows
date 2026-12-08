@@ -42,6 +42,10 @@ jobs:
         env:
           BIOLANG_CLI: ${{ github.workspace }}/_core/target/debug/bl
         run: node scripts/check-msmb.mjs
+      - name: Check Practical Bioinformatics days
+        env:
+          BIOLANG_CLI: ${{ github.workspace }}/_core/target/debug/bl
+        run: node scripts/check-practical.mjs
       - name: Audit biostatistics code blocks
         shell: pwsh
         run: ./scripts/audit-biostatistics-book.ps1 -BioLangExe "${{ github.workspace }}/_core/target/debug/bl"

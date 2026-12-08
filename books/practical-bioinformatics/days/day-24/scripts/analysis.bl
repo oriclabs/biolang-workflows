@@ -1,5 +1,15 @@
+# Day 24: Programmatic Database Access
+# Requires: internet connection
+#
+# Annotates the pancreatic cancer genes in data/gene_list.csv from NCBI Gene,
+# Ensembl, UniProt, Reactome, and QuickGO, checks the Ensembl IDs in the gene
+# list against Ensembl, and asks STRING how the most significant genes interact.
+# Every call is wrapped in try/catch and followed by a short pause.
+
 let genes = read_csv("data/gene_list.csv")
 let symbols = genes |> map(|row| row.symbol)
+println(f"Annotating {len(symbols)} genes from data/gene_list.csv")
+println("")
 
 let annotate_gene = |symbol| {
     let ncbi = try { ncbi_gene(symbol) } catch err { nil }
@@ -8,66 +18,88 @@ let annotate_gene = |symbol| {
     let ensembl = try { ensembl_symbol("homo_sapiens", symbol) } catch err { nil }
     sleep(200)
 
-    let uniprot = try { uniprot_search(f"gene:{symbol} AND organism_id:9606") } catch err { nil }
+    # Reviewed (Swiss-Prot) entries for exactly this gene name
+    let uniprot = try { uniprot_search(f"gene_exact:{symbol} AND organism_id:9606 AND reviewed:true") } catch err { nil }
     sleep(200)
 
     let pathways = try { reactome_pathways(symbol) } catch err { nil }
     sleep(200)
 
-    let go = try { go_annotations(symbol) } catch err { nil }
+    # QuickGO looks proteins up by UniProt accession, not by gene symbol
+    let accession = if uniprot != nil and len(uniprot) > 0 { uniprot[0].accession } else { nil }
+    let go = if accession != nil { try { go_annotations(accession) } catch err { nil } } else { nil }
     sleep(200)
 
     {
         symbol: symbol,
         ncbi_found: ncbi != nil,
-        ensembl_id: if ensembl != nil { str(ensembl) } else { "N/A" },
-        uniprot_found: uniprot != nil,
+        ensembl_id: if ensembl != nil { ensembl.id } else { "N/A" },
+        uniprot_accession: if accession != nil { accession } else { "N/A" },
         pathway_count: if pathways != nil { len(pathways) } else { 0 },
-        go_term_count: if go != nil { len(go) } else { 0 }
+        go_term_count: if go != nil { len(go) } else { 0 },
+        pathways: if pathways != nil { pathways |> map(|p| p.name) } else { [] }
     }
 }
 
-let annotations = symbols |> map(|s| annotate_gene(s))
-
-let annotation_table = annotations |> to_table()
-
-write_tsv(annotation_table, "data/annotations.tsv")
-
-let up_genes = genes
-    |> filter(|row| row.direction == "up")
-    |> map(|row| row.symbol)
-
-let down_genes = genes
-    |> filter(|row| row.direction == "down")
-    |> map(|row| row.symbol)
-
-let get_pathways = |symbol| {
-    let p = try { reactome_pathways(symbol) } catch err { [] }
-    sleep(200)
-    p
-}
-
-let up_pathways = up_genes |> map(|g| get_pathways(g)) |> flatten()
-let down_pathways = down_genes |> map(|g| get_pathways(g)) |> flatten()
-
-let interaction_genes = symbols |> filter(|s| {
-    let row = genes |> filter(|r| r.symbol == s) |> map(|r| r)
-    len(row) > 0
+let annotations = symbols |> map(|s| {
+    let a = annotate_gene(s)
+    println(f"  {a.symbol}: ncbi={a.ncbi_found} ensembl={a.ensembl_id} uniprot={a.uniprot_accession} pathways={a.pathway_count} go={a.go_term_count}")
+    a
 })
 
-let top5 = interaction_genes |> sort(|a, b| a < b) |> map(|s| s)
-let top5_slice = [top5(0), top5(1), top5(2), top5(3), top5(4)]
+let annotation_table = annotations |> map(|a| {
+    symbol: a.symbol,
+    ncbi_found: a.ncbi_found,
+    ensembl_id: a.ensembl_id,
+    uniprot_accession: a.uniprot_accession,
+    pathway_count: a.pathway_count,
+    go_term_count: a.go_term_count
+}) |> to_table()
+write_tsv(annotation_table, "data/annotations.tsv")
+println("")
+println("Wrote data/annotations.tsv")
 
-let network = try { string_network(top5_slice, 9606) } catch err { nil }
+# ── Cross-check: does Ensembl agree with the IDs in the gene list? ──
+let listed_ids = genes |> map(|row| {symbol: row.symbol, ensembl_id: row.ensembl_id})
+let mismatches = listed_ids |> filter(|row| {
+    let found = annotations |> filter(|a| a.symbol == row.symbol) |> map(|a| a.ensembl_id)
+    len(found) == 0 or found[0] != row.ensembl_id
+}) |> map(|row| row.symbol)
+println(f"Ensembl IDs that differ from the gene list: {mismatches}")
+
+# ── Pathways by direction of change ──
+let up_genes = genes |> filter(|row| row.direction == "up") |> map(|row| row.symbol)
+let down_genes = genes |> filter(|row| row.direction == "down") |> map(|row| row.symbol)
+
+let pathways_of = |gene_list| {
+    annotations |> filter(|a| contains(gene_list, a.symbol)) |> map(|a| a.pathways) |> flatten()
+}
+let up_pathways = pathways_of(up_genes)
+let down_pathways = pathways_of(down_genes)
+let shared = unique(up_pathways) |> filter(|p| contains(down_pathways, p))
+println(f"Upregulated genes: {len(up_genes)}, Reactome pathway hits: {len(up_pathways)}")
+println(f"Downregulated genes: {len(down_genes)}, Reactome pathway hits: {len(down_pathways)}")
+println(f"Pathways containing both up- and downregulated genes: {len(shared)}")
+
+# ── STRING network of the five most significant genes ──
+let top5 = genes |> sort_by(|row| row.padj) |> take(5) |> map(|row| row.symbol)
+let network = try { string_network(top5, 9606) } catch err { nil }
+println(f"STRING network for {top5}: " +
+    (if network != nil { str(len(network)) + " interactions" } else { "unavailable" }))
+if network != nil {
+    network |> each(|edge| println(f"  {edge.protein_a} - {edge.protein_b}  score {edge.score}"))
+}
 
 let summary = {
     total_genes: len(symbols),
     upregulated: len(up_genes),
     downregulated: len(down_genes),
     annotations_complete: len(annotations),
+    ensembl_mismatches: mismatches,
     up_pathway_hits: len(up_pathways),
     down_pathway_hits: len(down_pathways),
+    shared_pathways: len(shared),
     network_found: network != nil
 }
-
-write_text("data/summary.json", json_encode(summary))
+write_text("data/summary.json", json_stringify(summary))
+println("Wrote data/summary.json")

@@ -1,10 +1,17 @@
 Pipeline fastq_qc v1.0.0 started
-  Input: data/sample_A.fastq → <sha256>
-  Input: data/sample_B.fastq → <sha256>
+Input checksums:
+  data/sample_A.fastq: 8de070ce81eb0950b85368c6e9646a8fac38813b9239c496a09b2ac0d94546b1
+  data/sample_B.fastq: ef63a2f09b3f1b9dcc5fa987b97619639a2bcaf6b4406e885a619349bd7030d2
 Processing: data/sample_A.fastq
-  387/500 reads passed (77%)
+  400/500 reads passed (80%)
 Processing: data/sample_B.fastq
-  392/500 reads passed (78%)
+  375/500 reads passed (75%)
 Summary written to: results/qc_summary.csv
-Provenance saved to: logs/provenance_<timestamp>.json
+K-mer analysis complete (5-mers)
+  data/sample_A.fastq: 354 unique 5-mers
+  data/sample_B.fastq: 253 unique 5-mers
+GC distribution (expected 0.35-0.55):
+  data/sample_A.fastq: GC mean=40.3%, 56 outlier reads
+  data/sample_B.fastq: GC mean=37.8%, 124 outlier reads
+Provenance saved to: logs/provenance_{{timestamp}}.json
 Pipeline completed successfully.

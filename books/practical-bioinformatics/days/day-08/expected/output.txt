@@ -3,58 +3,55 @@ Day 8: Processing Large Files — Streaming Analysis
 ============================================================
 
 --- 1. Eager vs Streaming ---
-Eager: loaded 500 reads (type: List)
+Eager: loaded 500 reads (type: Table)
 Stream type: Stream
 Stream count: 500
 
 --- 2. Constant-Memory Patterns ---
 Total reads: 500
-Passed Q20: 392
-Mean GC: 49.8%
+Passed Q20: 500
+Mean GC: 44.0%
 
 First 5 reads:
-  read_0001: 150 bp, Q=33.2
-  read_0002: 148 bp, Q=27.1
-  read_0003: 150 bp, Q=35.0
-  read_0004: 145 bp, Q=22.8
-  read_0005: 150 bp, Q=31.4
+  yeast_0001: 150 bp, Q=25.8
+  yeast_0002: 150 bp, Q=39.5
+  yeast_0003: 150 bp, Q=38.1
+  yeast_0004: 150 bp, Q=35.5
+  yeast_0005: 150 bp, Q=38.1
 
 --- 3. Lazy Pipeline ---
-High-quality reads (Q>=30): 170
+High-quality reads (Q>=30): 400
 
 --- 4. Chunked Processing ---
-  Batch 1: 100 reads, mean GC: 50.2%
-  Batch 2: 100 reads, mean GC: 49.5%
-  Batch 3: 100 reads, mean GC: 49.9%
-  Batch 4: 100 reads, mean GC: 50.1%
-  Batch 5: 100 reads, mean GC: 49.3%
+  Batch 1: 100 reads, mean GC: 47.3%
+  Batch 2: 100 reads, mean GC: 40.0%
+  Batch 3: 100 reads, mean GC: 47.9%
+  Batch 4: 100 reads, mean GC: 40.7%
+  Batch 5: 100 reads, mean GC: 44.2%
 
 --- 5. Streaming All Formats ---
-FASTA highest GC: ecoli_16s at 54.2%
-VCF PASS by chrom: {chr1: 3, chr17: 3, chrX: 2}
-BED total covered: 92500 bp
+FASTA highest GC: TRP1_YDR007W at 48.3%
+VCF PASS by chrom: {chrII: 2, chrIII: 1, chrIV: 1, chrV: 1, chrVI: 1, chrX: 1, chrXV: 1}
+BED total covered: 9572 bp
 
 --- 6. Tee Pattern ---
-  Checking: read_0001
-  Checking: read_0002
-  Checking: read_0003
-  Checking: read_0004
-  Checking: read_0005
-  Checking: read_0006
+  Checking: yeast_0001
+  Checking: yeast_0002
+  Checking: yeast_0003
+  Checking: yeast_0004
 Kept 3 reads with Q>=35
 
 --- 7. Streaming QC Report ---
 Total reads: 500
-Total bases: 73750
+Total bases: 75000
 Quality distribution:
-  excellent: 170
-  good: 222
-  poor: 108
-Length mean: 147.5
-Length min: 100, max: 150
+  excellent: 400
+  good: 100
+Length mean: 150.0
+Length min: 150, max: 150
 
 --- 8. Write Filtered Output ---
-Wrote 264 filtered reads to results/filtered.fastq
+Wrote 500 filtered reads to results/filtered.fastq
 
 ============================================================
 Day 8 complete! You can now process files of any size.
