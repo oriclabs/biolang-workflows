@@ -12,8 +12,8 @@
 #     real subsequences; quality scores simulate typical Illumina HiSeq 2500
 #     output (Q30-Q40 early, declining toward 3' end).
 
-print("Setting up Day 15: Publication-Quality Visualization")
-print("Generating data files...")
+println("Setting up Day 15: Publication-Quality Visualization")
+println("Generating data files...")
 
 # Create output directories
 mkdir("data")
@@ -87,7 +87,7 @@ for row in rows {
     content = content + "\n" + row
 }
 write_text("data/de_results.csv", content)
-print("  Created data/de_results.csv (50 genes, TCGA BRCA basal vs luminal A)")
+println("  Created data/de_results.csv (50 genes, TCGA BRCA basal vs luminal A)")
 
 # ── GWAS results for Day 15 visualization (reused from prior init) ─────
 # Kept for backward compat if scripts reference it
@@ -152,7 +152,7 @@ for row in gwas_rows {
     gwas_content = gwas_content + "\n" + row
 }
 write_text("data/gwas_results.csv", gwas_content)
-print("  Created data/gwas_results.csv (51 variants across chromosomes)")
+println("  Created data/gwas_results.csv (51 variants across chromosomes)")
 
 # ── Sample FASTQ: 25 reads from E. coli K-12 lacZ gene ────────────────
 # Source: E. coli K-12 substr. MG1655, GenBank U00096.3
@@ -264,6 +264,6 @@ let fastq_content = join([
 ], "\n") + "\n"
 
 write_text("data/sample.fastq", fastq_content)
-print("  Created data/sample.fastq (25 reads, E. coli K-12 lacZ gene)")
+println("  Created data/sample.fastq (25 reads, E. coli K-12 lacZ gene)")
 
-print("\nSetup complete. Run: bl scripts/visualization.bl")
+println("\nSetup complete. Run: bl scripts/visualization.bl")

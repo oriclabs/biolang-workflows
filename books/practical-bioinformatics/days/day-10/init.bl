@@ -7,8 +7,8 @@
 # Source: NCBI Gene database for gene coordinates and types.
 # Coordinates: GRCh38/hg38
 
-print("Setting up Day 10: Working with Tables")
-print("Generating data files with real gene expression data...")
+println("Setting up Day 10: Working with Tables")
+println("Generating data files with real gene expression data...")
 
 mkdir("data")
 
@@ -66,7 +66,7 @@ let expr_rows = [
 
 let expr_lines = [expr_header] + expr_rows
 write_lines("data/expression.csv", expr_lines)
-print(f"  Created data/expression.csv ({len(expr_rows)} genes x 6 tissues)")
+println(f"  Created data/expression.csv ({len(expr_rows)} genes x 6 tissues)")
 
 # ============================================================
 # 2. Gene info: annotations for the same 35 genes
@@ -114,8 +114,8 @@ let info_rows = [
 
 let info_lines = [info_header] + info_rows
 write_lines("data/gene_info.csv", info_lines)
-print(f"  Created data/gene_info.csv ({len(info_rows)} genes)")
+println(f"  Created data/gene_info.csv ({len(info_rows)} genes)")
 
-print("")
-print("Ready for Day 10 exercises!")
-print("Run: bl run scripts/analysis.bl")
+println("")
+println("Ready for Day 10 exercises!")
+println("Run: bl run scripts/analysis.bl")

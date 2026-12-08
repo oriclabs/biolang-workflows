@@ -12,8 +12,8 @@
 #   GFF annotations: Real gene/mRNA/exon/CDS features for TP53 and BRCA1
 #     from NCBI RefSeq GRCh38.p14 annotation (GCF_000001405.40).
 
-print("Setting up Day 18: Genomic Coordinates and Intervals")
-print("Generating data files...")
+println("Setting up Day 18: Genomic Coordinates and Intervals")
+println("Generating data files...")
 
 # Create output directories
 mkdir("data")
@@ -78,7 +78,7 @@ for i in range(0, len(bed_lines)) {
     }
 }
 write_text("data/exons.bed", bed_content)
-print("  Created data/exons.bed (37 exons: TP53, BRCA1, EGFR, KRAS)")
+println("  Created data/exons.bed (37 exons: TP53, BRCA1, EGFR, KRAS)")
 
 # ── Variants VCF: Real ClinVar pathogenic/likely-pathogenic variants ──
 
@@ -134,7 +134,7 @@ for i in range(0, len(vcf_variants)) {
     vcf_content = vcf_content + "\n" + vcf_variants[i]
 }
 write_text("data/variants.vcf", vcf_content)
-print("  Created data/variants.vcf (17 ClinVar variants across TP53, BRCA1, EGFR, KRAS)")
+println("  Created data/variants.vcf (17 ClinVar variants across TP53, BRCA1, EGFR, KRAS)")
 
 # ── GFF annotation: Real RefSeq features for TP53 and BRCA1 ──────────
 # Source: NCBI RefSeq GRCh38.p14 (GCF_000001405.40)
@@ -190,7 +190,7 @@ for i in range(0, len(gff_features)) {
     gff_content = gff_content + "\n" + gff_features[i]
 }
 write_text("data/annotations.gff", gff_content)
-print("  Created data/annotations.gff (TP53 + BRCA1 RefSeq features, GRCh38)")
+println("  Created data/annotations.gff (TP53 + BRCA1 RefSeq features, GRCh38)")
 
-print("\nSetup complete. Run the Day 18 scripts with:")
-print("  bl run scripts/intervals.bl")
+println("\nSetup complete. Run the Day 18 scripts with:")
+println("  bl run scripts/intervals.bl")

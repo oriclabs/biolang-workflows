@@ -128,4 +128,4 @@ let domain_lines = [
 ]
 write_lines("data/domain_annotations.tsv", domain_lines)
 
-print("Day 30 data initialized: TP53 orthologs from 8 species (UniProt), domain annotations, taxonomy")
+println("Day 30 data initialized: TP53 orthologs from 8 species (UniProt), domain annotations, taxonomy")

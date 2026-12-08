@@ -85,4 +85,4 @@ let fasta_content = [
 ]
 write_lines("data/sequences.fasta", fasta_content)
 
-print("Day 26 data initialized: Alzheimer's disease DE genes, ClinVar variants, UniProt sequences")
+println("Day 26 data initialized: Alzheimer's disease DE genes, ClinVar variants, UniProt sequences")

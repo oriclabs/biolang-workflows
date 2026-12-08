@@ -8,8 +8,8 @@
 # Coordinates: GRCh38/hg38
 # All positions, REF/ALT alleles, and rs numbers are from real database entries.
 
-print("Setting up Day 12: Finding Variants in Genomes")
-print("Generating data/variants.vcf with real ClinVar variants...")
+println("Setting up Day 12: Finding Variants in Genomes")
+println("Generating data/variants.vcf with real ClinVar variants...")
 
 mkdir("data")
 mkdir("results")
@@ -111,12 +111,12 @@ vcf_content = vcf_content + "\n"
 let vcf_lines = [vcf_content]
 write_lines("data/variants.vcf", vcf_lines)
 
-print(f"Generated data/variants.vcf with {len(rows)} variants")
-print("  Genes: TP53, BRCA1, BRCA2, KRAS, BRAF, EGFR, PIK3CA, IDH1, JAK2, PTEN, RB1, APC, VHL, HBB")
-print("  Includes pathogenic (ClinVar), benign, and uncertain significance variants")
-print("  Variant types: SNPs, insertions, deletions")
-print("  Filters: PASS, LowQual, LowDP")
-print("  Quality range: 9.7 to 99.0")
-print("")
-print("Day 12 is ready.")
-print("Run: bl run scripts/analysis.bl")
+println(f"Generated data/variants.vcf with {len(rows)} variants")
+println("  Genes: TP53, BRCA1, BRCA2, KRAS, BRAF, EGFR, PIK3CA, IDH1, JAK2, PTEN, RB1, APC, VHL, HBB")
+println("  Includes pathogenic (ClinVar), benign, and uncertain significance variants")
+println("  Variant types: SNPs, insertions, deletions")
+println("  Filters: PASS, LowQual, LowDP")
+println("  Quality range: 9.7 to 99.0")
+println("")
+println("Day 12 is ready.")
+println("Run: bl run scripts/analysis.bl")

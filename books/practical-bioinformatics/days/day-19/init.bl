@@ -15,8 +15,8 @@
 #     expression values (log2 TPM+1) for 40 genes across 8 tissues,
 #     reflecting real tissue-specificity patterns from the GTEx portal.
 
-print("Setting up Day 19: Biological Data Visualization")
-print("Generating data files...")
+println("Setting up Day 19: Biological Data Visualization")
+println("Generating data files...")
 
 # Create output directories
 mkdir("data")
@@ -171,7 +171,7 @@ for i in range(0, len(gwas_rows)) {
     gwas_content = gwas_content + "\n" + gwas_rows[i]
 }
 write_text("data/gwas.csv", gwas_content)
-print("  Created data/gwas.csv (120 GWAS loci from NHGRI-EBI Catalog, 8 traits)")
+println("  Created data/gwas.csv (120 GWAS loci from NHGRI-EBI Catalog, 8 traits)")
 
 # ── Expression matrix: GTEx-based tissue profiles ────────────────────
 # 40 genes x 8 tissues, values are log2(TPM+1) representative of GTEx v8
@@ -236,7 +236,7 @@ for i in range(0, len(expr_rows)) {
     expr_content = expr_content + "\n" + expr_rows[i]
 }
 write_text("data/expression_matrix.csv", expr_content)
-print("  Created data/expression_matrix.csv (40 genes x 8 tissues, GTEx-based)")
+println("  Created data/expression_matrix.csv (40 genes x 8 tissues, GTEx-based)")
 
-print("\nSetup complete. Run the Day 19 scripts with:")
-print("  bl run scripts/bio_viz.bl")
+println("\nSetup complete. Run the Day 19 scripts with:")
+println("  bl run scripts/bio_viz.bl")

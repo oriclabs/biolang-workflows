@@ -12,8 +12,8 @@
 #     exact values representative.
 #   Ranked genes: Derived from DE results, score = -log10(pvalue) * sign(log2FC)
 
-print("Setting up Day 16: Pathway and Enrichment Analysis")
-print("Generating data files...")
+println("Setting up Day 16: Pathway and Enrichment Analysis")
+println("Generating data files...")
 
 # Create output directories
 mkdir("data")
@@ -45,7 +45,7 @@ for i in range(0, len(gmt_lines)) {
     }
 }
 write_text("data/hallmark.gmt", gmt_content)
-print("  Created data/hallmark.gmt (10 real MSigDB Hallmark gene sets)")
+println("  Created data/hallmark.gmt (10 real MSigDB Hallmark gene sets)")
 
 # ── DE results: LPS-stimulated macrophages (4h) vs unstimulated ──────
 # 50 genes: inflammatory/immune genes upregulated, OXPHOS/cell cycle
@@ -115,7 +115,7 @@ for row in rows {
     content = content + "\n" + row
 }
 write_text("data/de_results.csv", content)
-print("  Created data/de_results.csv (50 genes, LPS-stimulated macrophages)")
+println("  Created data/de_results.csv (50 genes, LPS-stimulated macrophages)")
 
 # ── Ranked genes: score = -log10(pvalue) * sign(log2FC) ──────────────
 # Sorted from most upregulated to most downregulated
@@ -182,6 +182,6 @@ for row in ranked_rows {
     ranked_content = ranked_content + "\n" + row
 }
 write_text("data/ranked_genes.csv", ranked_content)
-print("  Created data/ranked_genes.csv (50 genes, ranked by -log10(p)*sign(FC))")
+println("  Created data/ranked_genes.csv (50 genes, ranked by -log10(p)*sign(FC))")
 
-print("\nSetup complete. Run: bl scripts/enrichment.bl")
+println("\nSetup complete. Run: bl scripts/enrichment.bl")

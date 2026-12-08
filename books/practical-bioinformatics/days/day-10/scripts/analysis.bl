@@ -10,20 +10,20 @@
 let expr = csv("data/expression.csv")
 let gene_info = csv("data/gene_info.csv")
 
-print(f"Expression data: {nrow(expr)} genes x {ncol(expr)} columns")
-print(f"Columns: {colnames(expr)}")
-print(f"Gene info: {nrow(gene_info)} annotations")
-print("")
+println(f"Expression data: {nrow(expr)} genes x {ncol(expr)} columns")
+println(f"Columns: {colnames(expr)}")
+println(f"Gene info: {nrow(gene_info)} annotations")
+println("")
 
 # ── Step 2: Explore ─────────────────────────────────────────────────
 
-print("=== First 5 rows ===")
-print(expr |> head(5))
-print("")
+println("=== First 5 rows ===")
+println(expr |> head(5))
+println("")
 
-print("=== Summary statistics ===")
-print(expr |> describe())
-print("")
+println("=== Summary statistics ===")
+println(expr |> describe())
+println("")
 
 # ── Step 3: Add derived columns ─────────────────────────────────────
 
@@ -32,36 +32,36 @@ let analyzed = expr
     |> mutate("direction", |r| if r.log2fc > 0 { "up" } else { "down" })
     |> mutate("neg_log_p", |r| -1.0 * log10(r.pval))
 
-print("=== With derived columns (first 5) ===")
-print(analyzed |> head(5))
-print("")
+println("=== With derived columns (first 5) ===")
+println(analyzed |> head(5))
+println("")
 
 # ── Step 4: Filter significant genes ────────────────────────────────
 
 let sig_genes = analyzed |> filter(|r| r.significant)
-print(f"Significant genes: {nrow(sig_genes)} of {nrow(analyzed)}")
+println(f"Significant genes: {nrow(sig_genes)} of {nrow(analyzed)}")
 
 let sig_up = analyzed |> filter(|r| r.significant and r.direction == "up")
 let sig_down = analyzed |> filter(|r| r.significant and r.direction == "down")
-print(f"  Upregulated: {nrow(sig_up)}")
-print(f"  Downregulated: {nrow(sig_down)}")
-print("")
+println(f"  Upregulated: {nrow(sig_up)}")
+println(f"  Downregulated: {nrow(sig_down)}")
+println("")
 
 # ── Step 5: Count by category ──────────────────────────────────────
 
-print("=== Genes per chromosome ===")
+println("=== Genes per chromosome ===")
 let chr_counts = analyzed |> count_by("chr")
-print(chr_counts)
-print("")
+println(chr_counts)
+println("")
 
-print("=== Genes by biotype ===")
+println("=== Genes by biotype ===")
 let biotype_counts = analyzed |> count_by("biotype")
-print(biotype_counts)
-print("")
+println(biotype_counts)
+println("")
 
 # ── Step 6: Group and summarize ─────────────────────────────────────
 
-print("=== Significant genes by direction ===")
+println("=== Significant genes by direction ===")
 let direction_summary = sig_genes
     |> group_by("direction")
     |> summarize(|key, subtable| {
@@ -70,33 +70,33 @@ let direction_summary = sig_genes
         mean_fc: col_mean(subtable, "log2fc"),
         min_padj: col_min(subtable, "padj")
     })
-print(direction_summary)
-print("")
+println(direction_summary)
+println("")
 
 # ── Step 7: Join with annotations ───────────────────────────────────
 
 let annotated = left_join(analyzed, gene_info, "gene")
-print(f"Annotated table: {nrow(annotated)} rows x {ncol(annotated)} columns")
+println(f"Annotated table: {nrow(annotated)} rows x {ncol(annotated)} columns")
 
 # Check for missing annotations
 let missing = anti_join(analyzed, gene_info, "gene")
-print(f"Genes without annotations: {nrow(missing)}")
-print("")
+println(f"Genes without annotations: {nrow(missing)}")
+println("")
 
 # ── Step 8: Top 10 most significant ─────────────────────────────────
 
-print("=== Top 10 most significant genes ===")
+println("=== Top 10 most significant genes ===")
 let top10 = annotated
     |> filter(|r| r.significant)
     |> arrange("padj")
     |> head(10)
     |> select("gene", "log2fc", "padj", "direction", "pathway")
-print(top10)
-print("")
+println(top10)
+println("")
 
 # ── Step 9: Pathway summary ─────────────────────────────────────────
 
-print("=== Pathway summary (significant genes only) ===")
+println("=== Pathway summary (significant genes only) ===")
 let pathway_summary = annotated
     |> filter(|r| r.significant)
     |> group_by("pathway")
@@ -105,12 +105,12 @@ let pathway_summary = annotated
         n_genes: nrow(subtable),
         mean_fc: col_mean(subtable, "log2fc")
     })
-print(pathway_summary)
-print("")
+println(pathway_summary)
+println("")
 
 # ── Step 10: Pivot demonstration ────────────────────────────────────
 
-print("=== Pivot: long to wide ===")
+println("=== Pivot: long to wide ===")
 let long_data = [
     {gene: "BRCA1", sample: "Control", expression: 5.2},
     {gene: "BRCA1", sample: "Treated", expression: 8.1},
@@ -120,31 +120,31 @@ let long_data = [
     {gene: "EGFR", sample: "Treated", expression: 9.3},
 ] |> to_table()
 
-print("Long format:")
-print(long_data)
+println("Long format:")
+println(long_data)
 
 let wide_data = long_data |> pivot_wider("sample", "expression")
-print("Wide format:")
-print(wide_data)
+println("Wide format:")
+println(wide_data)
 
 let back_to_long = wide_data |> pivot_longer(["Control", "Treated"], "sample", "expression")
-print("Back to long:")
-print(back_to_long)
-print("")
+println("Back to long:")
+println(back_to_long)
+println("")
 
 # ── Step 11: Window functions ───────────────────────────────────────
 
-print("=== Ranked by significance ===")
+println("=== Ranked by significance ===")
 let ranked = sig_genes
     |> arrange("padj")
     |> row_number()
     |> select("gene", "log2fc", "padj", "row_number")
     |> head(5)
-print(ranked)
-print("")
+println(ranked)
+println("")
 
 # ── Step 12: Export results ─────────────────────────────────────────
 
 write_csv(annotated, "results/annotated_results.csv")
-print("Saved: results/annotated_results.csv")
-print("Done!")
+println("Saved: results/annotated_results.csv")
+println("Done!")

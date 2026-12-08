@@ -11,7 +11,7 @@
 #     ClinVar accession numbers and HGVS notation verified against
 #     NCBI ClinVar database (https://www.ncbi.nlm.nih.gov/clinvar/)
 
-print("Setting up Day 24: Programmatic Database Access")
+println("Setting up Day 24: Programmatic Database Access")
 
 mkdir("data")
 mkdir("data/cache")
@@ -58,7 +58,7 @@ gene_rows |> each(|row| {
     gene_content = gene_content + "\n" + row
 })
 write_text("data/gene_list.csv", gene_content)
-print(f"Created data/gene_list.csv with {len(gene_rows)} genes")
+println(f"Created data/gene_list.csv with {len(gene_rows)} genes")
 
 # ── Real clinical variants from ClinVar ──
 # Each variant verified in ClinVar with accession number
@@ -82,15 +82,15 @@ var_rows |> each(|row| {
     var_content = var_content + "\n" + row
 })
 write_text("data/variants.csv", var_content)
-print(f"Created data/variants.csv with {len(var_rows)} variants")
+println(f"Created data/variants.csv with {len(var_rows)} variants")
 
-print("")
-print("Data sources:")
-print("  Gene list: TCGA-PAAD + Badea et al. 2008 (PMID:18506897)")
-print("  Ensembl IDs: Ensembl release 111 (GRCh38.p14)")
-print("  Variants: ClinVar database (NCBI), reviewed by expert panel")
-print("")
-print("Created data/cache/ directory")
-print("")
-print("Setup complete. Run scripts/analysis.bl next.")
-print("NOTE: analysis.bl requires internet access for API calls.")
+println("")
+println("Data sources:")
+println("  Gene list: TCGA-PAAD + Badea et al. 2008 (PMID:18506897)")
+println("  Ensembl IDs: Ensembl release 111 (GRCh38.p14)")
+println("  Variants: ClinVar database (NCBI), reviewed by expert panel")
+println("")
+println("Created data/cache/ directory")
+println("")
+println("Setup complete. Run scripts/analysis.bl next.")
+println("NOTE: analysis.bl requires internet access for API calls.")

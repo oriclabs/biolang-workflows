@@ -9,8 +9,8 @@
 # Gene selection: well-characterized breast cancer biomarkers with known
 #         expression changes in ER+ luminal breast tumors.
 
-print("Setting up Day 14: Statistics for Bioinformatics")
-print("Generating data files with real tumor vs normal expression data...")
+println("Setting up Day 14: Statistics for Bioinformatics")
+println("Generating data files with real tumor vs normal expression data...")
 
 mkdir("data")
 mkdir("results")
@@ -78,12 +78,12 @@ let rows = [
 
 let lines = [header] + rows
 write_lines("data/experiment.csv", lines)
-print(f"  Created data/experiment.csv ({len(rows)} genes x 6 samples)")
+println(f"  Created data/experiment.csv ({len(rows)} genes x 6 samples)")
 
-print("")
-print("Experiment: TCGA-style ER+ luminal breast cancer (tumor vs matched normal)")
-print("  Samples: 3 normal breast tissue, 3 paired ER+ luminal tumor")
-print("  Values: log2(normalized counts + 1)")
-print("  Includes significantly DE genes, borderline, and stable housekeeping genes")
-print("")
-print("Setup complete. Run: bl run scripts/analysis.bl")
+println("")
+println("Experiment: TCGA-style ER+ luminal breast cancer (tumor vs matched normal)")
+println("  Samples: 3 normal breast tissue, 3 paired ER+ luminal tumor")
+println("  Values: log2(normalized counts + 1)")
+println("  Includes significantly DE genes, borderline, and stable housekeeping genes")
+println("")
+println("Setup complete. Run: bl run scripts/analysis.bl")

@@ -189,4 +189,4 @@ let qc_module = [
 ]
 write_lines("lib/qc.bl", qc_module)
 
-print("Day 27 data initialized: RefSeq CDS sequences for 10 cancer genes, lib modules")
+println("Day 27 data initialized: RefSeq CDS sequences for 10 cancer genes, lib modules")

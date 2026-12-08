@@ -7,31 +7,31 @@
 
 # ── Step 1: Load and Explore VCF ────────────────────────────────────────
 
-print("=== Step 1: Loading VCF ===")
+println("=== Step 1: Loading VCF ===")
 
 let variants = read_vcf("data/variants.vcf")
-print(f"Total variants loaded: {len(variants)}")
+println(f"Total variants loaded: {len(variants)}")
 
 # Examine the first variant
 let v = first(variants)
-print(f"First variant:")
-print(f"  Chrom: {v.chrom}")
-print(f"  Position: {v.pos}")
-print(f"  ID: {v.id}")
-print(f"  Ref: {v.ref}, Alt: {v.alt}")
-print(f"  Quality: {v.qual}")
-print(f"  Filter: {v.filter}")
-print("")
+println(f"First variant:")
+println(f"  Chrom: {v.chrom}")
+println(f"  Position: {v.pos}")
+println(f"  ID: {v.id}")
+println(f"  Ref: {v.ref}, Alt: {v.alt}")
+println(f"  Quality: {v.qual}")
+println(f"  Filter: {v.filter}")
+println("")
 
 # ── Step 2: Variant Classification ──────────────────────────────────────
 
-print("=== Step 2: Variant Classification ===")
+println("=== Step 2: Variant Classification ===")
 
 # Use built-in variant_type property
 let snps = variants |> filter(|v| v.is_snp) |> collect()
 let indels = variants |> filter(|v| v.is_indel) |> collect()
-print(f"SNPs: {len(snps)}")
-print(f"Indels: {len(indels)}")
+println(f"SNPs: {len(snps)}")
+println(f"Indels: {len(indels)}")
 
 # Show types for first 10 variants
 let first_ten = variants |> take(10) |> map(|v| {
@@ -39,125 +39,125 @@ let first_ten = variants |> take(10) |> map(|v| {
     ref: v.ref, alt: v.alt,
     type: v.variant_type
 })
-print("First 10 variants with types:")
+println("First 10 variants with types:")
 for item in first_ten {
-    print(f"  {item.chrom}:{item.pos} {item.ref}>{item.alt} ({item.type})")
+    println(f"  {item.chrom}:{item.pos} {item.ref}>{item.alt} ({item.type})")
 }
-print("")
+println("")
 
 # ── Step 3: Transition/Transversion Ratio ───────────────────────────────
 
-print("=== Step 3: Ts/Tv Ratio ===")
+println("=== Step 3: Ts/Tv Ratio ===")
 
 let ratio = tstv_ratio(variants)
-print(f"Ts/Tv ratio: {round(ratio, 2)}")
-print("Expected ~2.0 for whole genome sequencing")
+println(f"Ts/Tv ratio: {round(ratio, 2)}")
+println("Expected ~2.0 for whole genome sequencing")
 
 # Count transitions and transversions manually
 let ts_count = variants |> filter(|v| v.is_snp and v.is_transition) |> count()
 let tv_count = variants |> filter(|v| v.is_snp and v.is_transversion) |> count()
-print(f"Transitions: {ts_count}")
-print(f"Transversions: {tv_count}")
-print("")
+println(f"Transitions: {ts_count}")
+println(f"Transversions: {tv_count}")
+println("")
 
 # ── Step 4: Quality Filtering ───────────────────────────────────────────
 
-print("=== Step 4: Quality Filtering ===")
+println("=== Step 4: Quality Filtering ===")
 
 # Filter by PASS status
 let passed = variants |> filter(|v| v.filter == "PASS") |> collect()
-print(f"PASS variants: {len(passed)} / {len(variants)}")
+println(f"PASS variants: {len(passed)} / {len(variants)}")
 
 # Filter by quality score
 let high_qual = variants
     |> filter(|v| v.filter == "PASS")
     |> filter(|v| v.qual >= 30)
     |> collect()
-print(f"PASS + quality >= 30: {len(high_qual)}")
+println(f"PASS + quality >= 30: {len(high_qual)}")
 
 # Show removed variants
 let low_qual = variants |> filter(|v| v.filter != "PASS") |> collect()
-print(f"Filtered out (non-PASS): {len(low_qual)}")
+println(f"Filtered out (non-PASS): {len(low_qual)}")
 for lq in low_qual {
-    print(f"  {lq.chrom}:{lq.pos} {lq.ref}>{lq.alt} qual={lq.qual} filter={lq.filter}")
+    println(f"  {lq.chrom}:{lq.pos} {lq.ref}>{lq.alt} qual={lq.qual} filter={lq.filter}")
 }
-print("")
+println("")
 
 # ── Step 5: Variant Summary ────────────────────────────────────────────
 
-print("=== Step 5: Variant Summary ===")
+println("=== Step 5: Variant Summary ===")
 
 let summary = variant_summary(variants)
-print(f"Total alleles: {summary.total}")
-print(f"  SNPs: {summary.snp}")
-print(f"  Indels: {summary.indel}")
-print(f"  MNPs: {summary.mnp}")
-print(f"  Transitions: {summary.transitions}")
-print(f"  Transversions: {summary.transversions}")
-print(f"  Ts/Tv ratio: {round(summary.ts_tv_ratio, 2)}")
-print(f"  Multiallelic: {summary.multiallelic}")
-print("")
+println(f"Total alleles: {summary.total}")
+println(f"  SNPs: {summary.snp}")
+println(f"  Indels: {summary.indel}")
+println(f"  MNPs: {summary.mnp}")
+println(f"  Transitions: {summary.transitions}")
+println(f"  Transversions: {summary.transversions}")
+println(f"  Ts/Tv ratio: {round(summary.ts_tv_ratio, 2)}")
+println(f"  Multiallelic: {summary.multiallelic}")
+println("")
 
 # ── Step 6: Chromosome Distribution ────────────────────────────────────
 
-print("=== Step 6: Chromosome Distribution ===")
+println("=== Step 6: Chromosome Distribution ===")
 
 let by_chrom = variants
     |> map(|v| {chrom: v.chrom, type: v.variant_type})
     |> to_table()
     |> group_by("chrom")
     |> summarize(|chrom, rows| {chrom: chrom, count: len(rows)})
-print(by_chrom)
-print("")
+println(by_chrom)
+println("")
 
 # ── Step 7: Het/Hom Ratio ──────────────────────────────────────────────
 
-print("=== Step 7: Het/Hom Ratio ===")
+println("=== Step 7: Het/Hom Ratio ===")
 
 let hh_ratio = het_hom_ratio(variants)
-print(f"Het/Hom ratio: {round(hh_ratio, 2)}")
-print("Expected ~1.5-2.0 for diploid organisms")
+println(f"Het/Hom ratio: {round(hh_ratio, 2)}")
+println("Expected ~1.5-2.0 for diploid organisms")
 
 # Count het and hom variants manually
 let het_count = variants |> filter(|v| v.is_het) |> count()
 let hom_count = variants |> filter(|v| v.is_hom_alt) |> count()
-print(f"Heterozygous: {het_count}")
-print(f"Homozygous alt: {hom_count}")
-print("")
+println(f"Heterozygous: {het_count}")
+println(f"Homozygous alt: {hom_count}")
+println("")
 
 # ── Step 8: Annotation with Ensembl VEP ────────────────────────────────
 
-print("=== Step 8: VEP Annotation (requires internet) ===")
+println("=== Step 8: VEP Annotation (requires internet) ===")
 
 # Annotate a known TP53 region variant
 let tp53_variant = "17:7577120:G:A"
-print(f"Annotating: {tp53_variant}")
+println(f"Annotating: {tp53_variant}")
 let annotation = try {
     ensembl_vep(tp53_variant)
 } catch e {
-    print(f"  VEP unavailable (offline?): {e}")
+    println(f"  VEP unavailable (offline?): {e}")
     nil
 }
 
 if annotation != nil {
     let result = first(annotation)
-    print(f"  Allele string: {result.allele_string}")
-    print(f"  Most severe consequence: {result.most_severe_consequence}")
+    println(f"  Allele string: {result.allele_string}")
+    println(f"  Most severe consequence: {result.most_severe_consequence}")
     let tcs = result.transcript_consequences
     if len(tcs) > 0 {
         let tc = first(tcs)
-        print(f"  Gene: {tc.gene_id}")
-        print(f"  Impact: {tc.impact}")
-        print(f"  Consequences: {tc.consequences}")
+        println(f"  Gene: {tc.gene_id}")
+        println(f"  Impact: {tc.impact}")
+        println(f"  Consequences: {tc.consequences}")
     }
 } else {
-    print("  Skipping VEP annotation (no internet connection)")
+    println("  Skipping VEP annotation (no internet connection)")
 }
-print("")
+println("")
 
 # ── Step 9: Complete Filtering Pipeline ─────────────────────────────────
 
-print("=== Step 9: Complete Filtering Pipeline ===")
+println("=== Step 9: Complete Filtering Pipeline ===")
 
 let pipeline_results = variants
     |> filter(|v| v.filter == "PASS")
@@ -173,18 +173,18 @@ let pipeline_results = variants
     })
     |> collect()
 
-print(f"Variants after filtering: {len(pipeline_results)}")
+println(f"Variants after filtering: {len(pipeline_results)}")
 
 # Type breakdown of filtered variants
 let filtered_snps = pipeline_results |> filter(|v| v.type == "Snp") |> count()
 let filtered_indels = pipeline_results |> filter(|v| v.type == "Indel") |> count()
-print(f"  Filtered SNPs: {filtered_snps}")
-print(f"  Filtered Indels: {filtered_indels}")
+println(f"  Filtered SNPs: {filtered_snps}")
+println(f"  Filtered Indels: {filtered_indels}")
 
 # Export to CSV
 let results_table = pipeline_results |> to_table()
 write_csv(results_table, "results/classified_variants.csv")
-print(f"Results saved to results/classified_variants.csv")
-print("")
+println(f"Results saved to results/classified_variants.csv")
+println("")
 
-print("=== Analysis Complete ===")
+println("=== Analysis Complete ===")

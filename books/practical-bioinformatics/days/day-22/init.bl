@@ -6,7 +6,7 @@
 #   Genes: spoIIE, sigB, spo0A, comK, sigF, spoIIGA, kinA, abrB
 #   All subsequences from NCBI Gene database entries
 
-print("Setting up Day 22: Reproducible Pipelines")
+println("Setting up Day 22: Reproducible Pipelines")
 
 mkdir("data")
 mkdir("results")
@@ -41,7 +41,7 @@ let num_templates = len(templates)
 let qual_good = "IIIIIIIIIIIIIIIIIIIIHHHHHHHHHHHHHHHHHHGGGGGGGGGGGGGGGFFFFFFFFFFFFFFEEEEEEEEEEEEEEDDDDDDDDDDDDDCCCCCCCCCCCCBBBBBBBBBBBBAAAAAAAAA999999998888888877777777"
 
 # ── Generate sample_A.fastq: 500 reads (sporulation genes) ──
-print("Generating sample_A.fastq (500 reads, sporulation gene templates)...")
+println("Generating sample_A.fastq (500 reads, sporulation gene templates)...")
 let lines_a = []
 for i in range(0, 500) {
     let tmpl_idx = i % 4  # spoIIE, sigB, spo0A, comK
@@ -60,10 +60,10 @@ for i in range(0, 500) {
     let lines_a = push(lines_a, qual)
 }
 write_lines("data/sample_A.fastq", lines_a)
-print("  Created data/sample_A.fastq (500 reads)")
+println("  Created data/sample_A.fastq (500 reads)")
 
 # ── Generate sample_B.fastq: 500 reads (competence/regulation genes) ──
-print("Generating sample_B.fastq (500 reads, competence gene templates)...")
+println("Generating sample_B.fastq (500 reads, competence gene templates)...")
 let lines_b = []
 for i in range(0, 500) {
     let tmpl_idx = 4 + (i % 4)  # sigF, spoIIGA, kinA, abrB
@@ -82,18 +82,18 @@ for i in range(0, 500) {
     let lines_b = push(lines_b, qual)
 }
 write_lines("data/sample_B.fastq", lines_b)
-print("  Created data/sample_B.fastq (500 reads)")
+println("  Created data/sample_B.fastq (500 reads)")
 
 # ── Write pipeline configuration ──
 let config_text = "{\"pipeline_name\":\"fastq_qc\",\"version\":\"1.0.0\",\"input_files\":[\"data/sample_A.fastq\",\"data/sample_B.fastq\"],\"output_dir\":\"results\",\"log_dir\":\"logs\",\"min_quality\":20,\"min_length\":50,\"gc_low\":0.35,\"gc_high\":0.55,\"kmer_size\":5,\"organism\":\"Bacillus_subtilis_168\",\"genome_accession\":\"AL009126.3\"}"
 write_lines("config.json", [config_text])
-print("  Created config.json")
+println("  Created config.json")
 
-print("")
-print("Data sources:")
-print("  Bacillus subtilis 168 genome: GenBank AL009126.3")
-print("  Sporulation genes: spoIIE, sigB, spo0A, comK")
-print("  Competence genes: sigF, spoIIGA, kinA, abrB")
-print("")
-print("Setup complete.")
-print("Run: bl run scripts/analysis.bl")
+println("")
+println("Data sources:")
+println("  Bacillus subtilis 168 genome: GenBank AL009126.3")
+println("  Sporulation genes: spoIIE, sigB, spo0A, comK")
+println("  Competence genes: sigF, spoIIGA, kinA, abrB")
+println("")
+println("Setup complete.")
+println("Run: bl run scripts/analysis.bl")

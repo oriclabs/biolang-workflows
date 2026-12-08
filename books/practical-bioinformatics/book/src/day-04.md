@@ -174,9 +174,9 @@ Without a loop, you would write:
 
 ```bio
 # Without loops — painful and error-prone
-# print("Analyzing BRCA1...")
-# print("Analyzing TP53...")
-# print("Analyzing EGFR...")
+# println("Analyzing BRCA1...")
+# println("Analyzing TP53...")
+# println("Analyzing EGFR...")
 # ... what if you have 500 genes?
 ```
 
@@ -454,7 +454,7 @@ Every programmer makes these mistakes. They are not signs that you are doing it 
 ```bio
 # Wrong — x is not defined
 # x = 42
-# print(x)
+# println(x)
 
 # Right — use let to create a variable
 let x = 42

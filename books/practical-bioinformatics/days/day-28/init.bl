@@ -257,4 +257,4 @@ let patient_lines = [
 ]
 write_lines("data/patient_info.tsv", patient_lines)
 
-print("Day 28 data initialized: clinical VCF (25 ClinVar variants), gene/ClinVar DBs, MSK-IMPACT panel, ACMG SF v3.2")
+println("Day 28 data initialized: clinical VCF (25 ClinVar variants), gene/ClinVar DBs, MSK-IMPACT panel, ACMG SF v3.2")

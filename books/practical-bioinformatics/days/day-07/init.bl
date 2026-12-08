@@ -8,9 +8,9 @@
 #   GFF:   BRCA1 gene annotation from NCBI (chr17, GRCh38)
 #   VCF:   ClinVar pathogenic variants for TP53
 
-print("Day 7: Bioinformatics File Formats")
-print("====================================")
-print("Generating data files with real biological sequences...")
+println("Day 7: Bioinformatics File Formats")
+println("====================================")
+println("Generating data files with real biological sequences...")
 
 mkdir("data")
 mkdir("results")
@@ -56,7 +56,7 @@ let fasta_content = ">NM_000207.3 Homo sapiens insulin (INS), mRNA\n" +
 "GCCCTCTCCCCGGCGCCGCGCCAGCCCCAAATGGCGCCGGCGGCCCCGCGCTCCCCCGACGC\n"
 
 write_text("data/sequences.fasta", fasta_content)
-print("  Created data/sequences.fasta (5 real gene sequences)")
+println("  Created data/sequences.fasta (5 real gene sequences)")
 
 # ============================================================
 # 2. VCF — Real ClinVar pathogenic variants for TP53
@@ -83,7 +83,7 @@ let vcf_content = "##fileformat=VCFv4.3\n" +
 "chr17\t7673779\trs483352695\tCT\tC\t65\tPASS\tDP=48;CLNSIG=Pathogenic\n"
 
 write_text("data/variants.vcf", vcf_content)
-print("  Created data/variants.vcf (10 real ClinVar TP53 variants)")
+println("  Created data/variants.vcf (10 real ClinVar TP53 variants)")
 
 # ============================================================
 # 3. BED — Real TP53 exon coordinates on chr17 (GRCh38)
@@ -103,7 +103,7 @@ let bed_content = "chr17\t7687376\t7687550\tTP53_exon1\t0\t-\n" +
 "chr17\t7668402\t7669690\tTP53_exon11\t0\t-\n"
 
 write_text("data/regions.bed", bed_content)
-print("  Created data/regions.bed (10 TP53 exon regions, GRCh38)")
+println("  Created data/regions.bed (10 TP53 exon regions, GRCh38)")
 
 # ============================================================
 # 4. GFF — Real BRCA1 gene annotation (chr17, GRCh38)
@@ -130,7 +130,7 @@ let gff_content = "##gff-version 3\n" +
 "chr17\tRefSeq\tCDS\t7674859\t7675093\t.\t-\t0\tParent=gene-TP53;gene_name \"TP53\"\n"
 
 write_text("data/annotations.gff", gff_content)
-print("  Created data/annotations.gff (15 features: 2 genes, BRCA1 + TP53)")
+println("  Created data/annotations.gff (15 features: 2 genes, BRCA1 + TP53)")
 
 # ============================================================
 # 5. BAM — alignment data (20 reads mapped to TP53 region)
@@ -184,7 +184,7 @@ sam_records = sam_records + f"unmapped_002\t4\t*\t0\t0\t*\t*\t0\t0\t{tp53_seq2}\
 sam_records = sam_records + f"unmapped_003\t4\t*\t0\t0\t*\t*\t0\t0\t{tp53_seq3}\t222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222\n"
 
 write_text("data/alignments.sam", sam_header + sam_records)
-print("  Created data/alignments.sam (20 alignments: 17 mapped, 3 unmapped)")
+println("  Created data/alignments.sam (20 alignments: 17 mapped, 3 unmapped)")
 
 # ============================================================
 # 6. Manifest
@@ -204,9 +204,9 @@ let manifest = "{\n" +
 "}\n"
 
 write_text("data/manifest.json", manifest)
-print("  Created data/manifest.json")
+println("  Created data/manifest.json")
 
-print("")
-print("All data files created in data/ directory.")
-print("Data sources: NCBI RefSeq, ClinVar, GRCh38 assembly")
-print("Run: bl run scripts/analysis.bl")
+println("")
+println("All data files created in data/ directory.")
+println("Data sources: NCBI RefSeq, ClinVar, GRCh38 assembly")
+println("Run: bl run scripts/analysis.bl")
