@@ -40,7 +40,9 @@ let tumor = [8.1, 7.9, 8.5, 7.6, 8.3]
 let result = ttest(normal, tumor, {variance: "welch"})
 println(f"Two-sample t-test:")
 println(f"  t-statistic: {round(result.statistic, 3)}")
-println(f"  p-value: {result.pvalue}")
+# p-values are printed to 7 significant digits: past that the last digits
+# differ between BioLang, SciPy and R, which says nothing about the analysis.
+println(f"  p-value: {result.pvalue:.6e}")
 println(f"  Significant: {result.pvalue < 0.05}")
 println("")
 
@@ -49,13 +51,13 @@ let before = [10.2, 8.5, 12.1, 9.8, 11.3]
 let after = [7.1, 6.2, 8.5, 7.0, 8.8]
 
 let result = ttest_paired(before, after)
-println(f"Paired t-test p-value: {result.pvalue}")
+println(f"Paired t-test p-value: {result.pvalue:.6e}")
 println("")
 
 # One-sample t-test
 let observed = [2.1, 1.9, 2.3, 2.0, 2.2]
 let result = ttest_one(observed, 2.0)
-println(f"One-sample t-test p-value: {result.pvalue}")
+println(f"One-sample t-test p-value: {result.pvalue:.6e}")
 println("")
 
 # ── Step 3: Non-parametric Test ─────────────────────────────────────────────
@@ -79,7 +81,7 @@ let high_dose = [9.2, 8.8, 9.5, 9.0]
 
 let result = anova([ctrl, low_dose, high_dose])
 println(f"ANOVA F-statistic: {round(result.statistic, 2)}")
-println(f"ANOVA p-value: {result.pvalue}")
+println(f"ANOVA p-value: {result.pvalue:.6e}")
 println("")
 
 # Follow-up pairwise comparisons
@@ -126,7 +128,7 @@ let model = lm(x, y)
 println(f"Slope: {round(model.slope, 3)}")
 println(f"Intercept: {round(model.intercept, 3)}")
 println(f"R-squared: {round(model.r_squared, 3)}")
-println(f"p-value: {model.pvalue}")
+println(f"p-value: {model.pvalue:.6e}")
 println("")
 
 # ── Step 7: Multiple Testing Correction ────────────────────────────────────
@@ -154,11 +156,11 @@ let observed = [30, 15, 25, 10]
 let expected = [20, 20, 20, 20]
 let result = chi_square(observed, expected)
 println(f"Chi-square statistic: {round(result.statistic, 2)}")
-println(f"Chi-square p-value: {result.pvalue}")
+println(f"Chi-square p-value: {result.pvalue:.6e}")
 
 # 2x2 table: mutated 8 responded / 2 did not; wild-type 1 / 9
 let result = fisher_exact(8, 2, 1, 9)
-println(f"Fisher's exact p-value: {result.pvalue}")
+println(f"Fisher's exact p-value: {result.pvalue:.6e}")
 println("")
 
 # ── Step 9: Complete Experiment Analysis ───────────────────────────────────

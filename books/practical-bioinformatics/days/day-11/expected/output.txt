@@ -11,8 +11,8 @@ Sequence: DNA(ATCGATCGATCG)
  kmer  | count
  <str> | <int>
  ------+------
- CGA   | 5
  ATC   | 5
+ CGA   | 5
 
 
 === K-mer Similarity (Jaccard) ===

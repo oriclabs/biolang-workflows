@@ -16,8 +16,11 @@ is_oncogene = False
 seq = Seq("ATGCGATCG")
 
 print(f"Gene: {name}, Length: {length}, GC: {gc}")
-print(f"Types: name={type(name).__name__}, length={type(length).__name__}, "
-      f"gc={type(gc).__name__}, seq={type(seq).__name__}")
+# BioLang's type names; Python's are str, int, float and Seq
+biolang_types = {"str": "Str", "int": "Int", "float": "Float", "Seq": "DNA"}
+print(f"Types: name={biolang_types[type(name).__name__]}, "
+      f"length={biolang_types[type(length).__name__]}, "
+      f"gc={biolang_types[type(gc).__name__]}, seq={biolang_types[type(seq).__name__]}")
 
 # --- The Pipe Operator ---
 print()
@@ -51,7 +54,7 @@ print()
 print("=== Lists and Records ===")
 
 genes = ["BRCA1", "TP53", "EGFR", "KRAS"]
-print(f"Genes: {genes}")
+print(f"Genes: [{', '.join(genes)}]")  # BioLang lists strings without quotes
 print(f"Count: {len(genes)}")
 print(f"First: {genes[0]}")
 print(f"Last:  {genes[-1]}")
@@ -71,8 +74,9 @@ print("=== Functions ===")
 def gc_rich(seq):
     return gc_fraction(seq) > 0.6
 
-print(f"GCGCGCGCATGC is GC-rich: {gc_rich(Seq('GCGCGCGCATGC'))}")
-print(f"AAAATTTT is GC-rich: {gc_rich(Seq('AAAATTTT'))}")
+# str(True).lower(): BioLang writes booleans as true/false
+print(f"GCGCGCGCATGC is GC-rich: {str(gc_rich(Seq('GCGCGCGCATGC'))).lower()}")
+print(f"AAAATTTT is GC-rich: {str(gc_rich(Seq('AAAATTTT'))).lower()}")
 
 # Lambdas
 double = lambda x: x * 2
@@ -137,7 +141,7 @@ fragments = [
 
 # Find GC-rich exons
 gc_rich_exons = [f["name"] for f in fragments if gc_fraction(f["seq"]) > 0.5]
-print(f"GC-rich exons: {gc_rich_exons}")
+print(f"GC-rich exons: [{', '.join(gc_rich_exons)}]")
 
 # Summary statistics
 import statistics
@@ -165,4 +169,4 @@ seqs = [Seq("ATCGATCG"), Seq("GCGCGCGC"), Seq("ATATATAT")]
 for s in seqs:
     gc = gc_fraction(s)
     if gc > 0.5:
-        print(f"{s}: {round(gc, 3)}")
+        print(f"DNA({s}): {round(gc, 3)}")

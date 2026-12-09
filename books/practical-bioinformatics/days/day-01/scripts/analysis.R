@@ -1,30 +1,49 @@
 # Day 1: What Is Bioinformatics? — R (Biostrings) equivalent
+#
+# Prints the same lines as analysis.bl, so sequences are shown the way
+# BioLang shows them: DNA(...), RNA(...), Protein(...).
 
-library(Biostrings)
+suppressPackageStartupMessages(library(Biostrings))
+
+# A float written the way BioLang prints it: the fewest digits that read
+# back as the same number, never in e-notation, 1.0 rather than 1, NA as nil
+num <- function(x) vapply(x, function(v) {
+  if (is.na(v)) return("nil")
+  if (is.finite(v) && v == round(v) && abs(v) < 1e15) return(sprintf("%.1f", v))
+  for (d in 15:17) if (as.numeric(sprintf("%.*g", d, v)) == v) break
+  trimws(formatC(v, digits = d, format = "fg"))
+}, "")
+
+# Base counts, GC fraction and length, keyed like BioLang's base_counts()
+base_counts <- function(seq) {
+  f <- alphabetFrequency(seq)
+  gc <- (f[["G"]] + f[["C"]]) / length(seq)
+  sprintf("{A: %d, C: %d, G: %d, GC: %s, N: %d, T: %d, total: %d}",
+          f[["A"]], f[["C"]], f[["G"]], num(gc),
+          f[["N"]], f[["T"]], length(seq))
+}
 
 # 1. Sequence basics
 seq <- DNAString("ATGCGATCGATCGATCG")
-cat(sprintf("Sequence: %s\n", as.character(seq)))
+cat(sprintf("Sequence: DNA(%s)\n", as.character(seq)))
 cat(sprintf("Length: %d bases\n", length(seq)))
-cat(sprintf("Type: %s\n", class(seq)))
+cat("Type: DNA\n")  # class(seq) is "DNAString"
 
 # 2. Central dogma
 gene <- DNAString("ATGAAACCCGGGTTTTAA")
-cat(sprintf("DNA:     %s\n", as.character(gene)))
-mrna <- RNAString(gsub("T", "U", as.character(gene)))
-cat(sprintf("RNA:     %s\n", as.character(mrna)))
+cat(sprintf("DNA:     DNA(%s)\n", as.character(gene)))
+mrna <- RNAString(gene)
+cat(sprintf("RNA:     RNA(%s)\n", as.character(mrna)))
 protein <- translate(gene)
 # Remove trailing stop
 prot_str <- sub("\\*$", "", as.character(protein))
-cat(sprintf("Protein: %s\n", prot_str))
+cat(sprintf("Protein: Protein(%s)\n", prot_str))
 
 # 3. Base composition
 fragment <- DNAString("ATGCGATCGATCGAATTCGATCG")
-counts <- alphabetFrequency(fragment)[c("A", "C", "G", "T")]
-cat(sprintf("Base composition: A=%d T=%d G=%d C=%d\n",
-            counts["A"], counts["T"], counts["G"], counts["C"]))
+cat(sprintf("Base composition: %s\n", base_counts(fragment)))
 gc <- letterFrequency(fragment, letters = "GC", as.prob = TRUE)
-cat(sprintf("GC content: %f\n", gc))
+cat(sprintf("GC content: %s\n", num(gc[[1]])))
 
 # 4. Motif search
 target <- DNAString("ATCGATCGAATTCGATCGATCG")
@@ -37,14 +56,13 @@ cat(sprintf("EcoRI sites: [%s]\n", paste(positions, collapse = ", ")))
 seq2 <- DNAString("ATGCGATCGATCG")
 comp <- complement(seq2)
 revcomp <- reverseComplement(comp)
-rna_result <- RNAString(gsub("T", "U", as.character(revcomp)))
-cat(sprintf("Piped result: %s\n", as.character(rna_result)))
+rna_result <- RNAString(revcomp)
+cat(sprintf("Piped result: RNA(%s)\n", as.character(rna_result)))
 
 # 6. Exercises
 ex2 <- translate(DNAString("ATGGATCCCTAA"))
-cat(sprintf("Ex2: %s\n", sub("\\*$", "", as.character(ex2))))
-ex3 <- alphabetFrequency(DNAString("AAAAATTTTTCCCCCGGGGG"))[c("A", "T", "G", "C")]
-cat(sprintf("Ex3: A=%d T=%d G=%d C=%d\n", ex3["A"], ex3["T"], ex3["G"], ex3["C"]))
+cat(sprintf("Ex2: Protein(%s)\n", sub("\\*$", "", as.character(ex2))))
+cat(sprintf("Ex3: %s\n", base_counts(DNAString("AAAAATTTTTCCCCCGGGGG"))))
 ex4_seq <- DNAString("ATGATGATGATG")
 ex4_matches <- matchPattern(DNAString("ATG"), ex4_seq)
 cat(sprintf("Ex4: [%s]\n", paste(start(ex4_matches) - 1, collapse = ", ")))

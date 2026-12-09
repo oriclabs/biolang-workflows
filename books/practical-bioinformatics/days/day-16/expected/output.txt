@@ -43,9 +43,9 @@ Table: 3 rows x 5 cols
  term                   | es     | nes    | p_value | fdr
  <str>                  | <dbl>  | <dbl>  | <dbl>   | <dbl>
  -----------------------+--------+--------+---------+------
- HALLMARK_CELL_CYCLE    | 0.871  | 1.976  | 0.001   | 0.004
- HALLMARK_RAS_SIGNALING | 0.791  | 1.786  | 0.001   | 0.004
- HALLMARK_P53_PATHWAY   | -0.658 | -1.484 | 0.003   | 0.008
+ HALLMARK_CELL_CYCLE    | 0.871  | 1.898  | 0.001   | 0.004
+ HALLMARK_RAS_SIGNALING | 0.791  | 1.709  | 0.001   | 0.004
+ HALLMARK_P53_PATHWAY   | -0.658 | -1.624 | 0.003   | 0.008
 
 Leading edge (the genes that drive each score):
   HALLMARK_CELL_CYCLE: TOP2A,PLK1,CCNB1,MKI67,CDK1,E2F1,CCNA2,AURKA,CDK2,MCM2,CDC20,CCNE1,BUB1,PCNA,MCM3

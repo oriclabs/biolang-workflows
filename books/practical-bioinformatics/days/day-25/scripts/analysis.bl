@@ -35,6 +35,27 @@ let save_error_log = |log, path| {
     }
 }
 
+# FASTQ read by hand, four lines a record, as the Python and R versions do.
+# read_fastq() refuses a whole file when any record's sequence and quality
+# differ in length; this lesson checks each record on its own instead.
+fn parse_fastq_lines(lines) {
+    lines
+      |> filter(|line| len(trim(line)) > 0)
+      |> chunk(4)
+      |> map(|rec| {
+          if not starts_with(rec[0], "@") {
+              error(f"FASTQ parse error: expected @, got {rec[0]}")
+          }
+          if len(rec) < 4 {
+              error("FASTQ parse error: truncated record")
+          }
+          if not starts_with(rec[2], "+") {
+              error(f"FASTQ parse error: expected +, got {rec[2]}")
+          }
+          {id: rec[0][1:], seq: rec[1], quality: rec[3]}
+      })
+}
+
 let ensure_dir = |path| {
     try {
         mkdir(path)
@@ -111,7 +132,7 @@ files |> each(|file| {
             errors = log_error(errors, ts, file, "WARN", "Empty file, skipping")
             println(f"  {file}: skipped (empty file)")
         } else {
-            let records = try { read_fastq(path) } catch err {
+            let records = try { parse_fastq_lines(lines) } catch err {
                 errors = log_error(errors, ts, file, "ERROR", f"FASTQ parse failed: {err}")
                 println(f"  {file}: failed (not valid FASTQ)")
                 nil
@@ -136,7 +157,7 @@ files |> each(|file| {
                     passed_qc: len(filtered),
                     pct_passed: if len(valid) > 0 { (len(filtered) * 100) / len(valid) } else { 0 },
                     mean_gc: if len(filtered) > 0 {
-                        filtered |> map(|r| gc_content(r.seq)) |> mean()
+                        filtered |> map(|r| gc_content(dna(r.seq))) |> mean()
                     } else { 0.0 }
                 }
 

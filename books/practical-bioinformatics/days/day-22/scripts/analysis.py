@@ -11,16 +11,15 @@ import csv
 import os
 import time
 import logging
+import sys
+from collections import Counter
 from datetime import datetime
-from pathlib import Path
 from statistics import mean, stdev, median
 from typing import Any
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
+# Progress goes to stdout as plain lines, as BioLang's println() writes it;
+# the provenance JSON keeps the timestamps.
+logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
 log = logging.getLogger("fastq_qc")
 
 
@@ -117,6 +116,29 @@ def process_sample(file_path: str, config: dict) -> dict:
     }
 
 
+def kmer_profile(reads: list[dict], k: int) -> list[tuple[str, int]]:
+    counts = Counter(r["seq"][i:i + k] for r in reads for i in range(len(r["seq"]) - k + 1))
+    return counts.most_common()
+
+
+def gc_distribution(reads: list[dict], gc_low: float, gc_high: float) -> dict:
+    gc_values = [gc_content(r["seq"]) for r in reads]
+    in_range = [gc for gc in gc_values if gc_low <= gc <= gc_high]
+    return {
+        "mean": mean(gc_values),
+        "median": median(gc_values),
+        "stdev": stdev(gc_values),
+        "in_range_pct": len(in_range) / len(gc_values),
+        "outliers": len(gc_values) - len(in_range),
+    }
+
+
+def bl_round(x: float, places: int) -> float:
+    """Round half away from zero, as BioLang does (Python rounds half to even)."""
+    whole = int(abs(x) * 10 ** places + 0.5)
+    return (whole if x >= 0 else -whole) / 10 ** places
+
+
 def create_provenance(config: dict) -> dict:
     return {
         "pipeline": config["pipeline_name"],
@@ -148,7 +170,7 @@ def finish_provenance(prov: dict, status: str) -> dict:
 
 def save_provenance(prov: dict, log_dir: str) -> str:
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = os.path.join(log_dir, f"provenance_{ts}.json")
+    filename = f"{log_dir}/provenance_{ts}.json"
     with open(filename, "w") as f:
         json.dump(prov, f, indent=2)
     return filename
@@ -172,8 +194,9 @@ def main():
     input_checksums = checksum_files(config["input_files"])
     prov["input_checksums"] = input_checksums
     log_step(prov, "checksum_inputs", {"file_count": len(input_checksums)})
+    log.info("Input checksums:")
     for c in input_checksums:
-        log.info("  Input: %s -> %s", c["file"], c["sha256"])
+        log.info("  %s: %s", c["file"], c["sha256"])
 
     results = []
     for f in config["input_files"]:
@@ -193,7 +216,7 @@ def main():
         "total_passed": sum(r["passed_reads"] for r in results),
     })
 
-    output_path = os.path.join(config["output_dir"], "qc_summary.csv")
+    output_path = config["output_dir"] + "/qc_summary.csv"
     fieldnames = [
         "file", "total_reads", "passed_reads", "pass_rate",
         "gc_mean", "length_mean", "quality_mean",
@@ -206,6 +229,29 @@ def main():
 
     log.info("Summary written to: %s", output_path)
     log_step(prov, "write_results", {"output_file": output_path})
+
+    kmer_size = config["kmer_size"]
+    kmer_results = []
+    for f in config["input_files"]:
+        reads = [r for r in parse_fastq(f) if mean(r["qual"]) >= config["min_quality"]]
+        profile = kmer_profile(reads, kmer_size)
+        kmer_results.append({"file": f, "top_kmers": profile[:10], "unique_kmers": len(profile)})
+    log_step(prov, "kmer_analysis", {"kmer_size": kmer_size,
+                                     "samples_analyzed": len(kmer_results)})
+    log.info("K-mer analysis complete (%d-mers)", kmer_size)
+    for r in kmer_results:
+        log.info("  %s: %d unique %d-mers", r["file"], r["unique_kmers"], kmer_size)
+
+    log.info("GC distribution (expected %s-%s):", config["gc_low"], config["gc_high"])
+    gc_results = []
+    for f in config["input_files"]:
+        reads = [r for r in parse_fastq(f) if mean(r["qual"]) >= config["min_quality"]]
+        gc = gc_distribution(reads, config["gc_low"], config["gc_high"])
+        log.info("  %s: GC mean=%s%%, %d outlier reads", f, bl_round(gc["mean"] * 100, 1),
+                 gc["outliers"])
+        gc_results.append({"file": f, "gc": gc})
+    log_step(prov, "gc_distribution", {"gc_range": [config["gc_low"], config["gc_high"]],
+                                       "samples_analyzed": len(gc_results)})
 
     output_checksums = checksum_files([output_path])
     prov["output_checksums"] = output_checksums

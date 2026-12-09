@@ -10,8 +10,40 @@ suppressPackageStartupMessages({
   library(rtracklayer)
 })
 
+# A float written the way BioLang prints it: the fewest digits that read
+# back as the same number, never in e-notation, 1.0 rather than 1, NA as nil
+num <- function(x) vapply(x, function(v) {
+  if (is.na(v)) return("nil")
+  if (is.finite(v) && v == round(v) && abs(v) < 1e15) return(sprintf("%.1f", v))
+  for (d in 15:17) if (as.numeric(sprintf("%.*g", d, v)) == v) break
+  trimws(formatC(v, digits = d, format = "fg"))
+}, "")
+
+# Print a data frame the way BioLang prints a table
+print_table <- function(df) {
+  df <- as.data.frame(df)
+  tag <- function(x) {
+    if (is.logical(x)) "<bool>" else if (is.integer(x)) "<int>"
+    else if (is.numeric(x)) "<dbl>" else "<str>"
+  }
+  show <- function(x) {
+    if (is.logical(x)) tolower(x) else if (is.double(x)) num(x) else as.character(x)
+  }
+  header <- names(df)
+  types <- vapply(df, tag, "")
+  cells <- lapply(df, show)
+  widths <- pmax(nchar(header), nchar(types), vapply(cells, function(x) max(0L, nchar(x)), 0L))
+  line <- function(v) sub(" +$", "", paste(sprintf(" %-*s ", widths, v), collapse = "|"))
+  cat(sprintf("Table: %d rows x %d cols\n", nrow(df), ncol(df)))
+  cat(line(header), "\n", line(types), "\n", sep = "")
+  rule <- paste(strrep("-", widths + 2), collapse = "+")
+  cat(" ", substr(rule, 2, nchar(rule) - 1), "\n", sep = "")
+  for (i in seq_len(nrow(df))) cat(line(vapply(cells, `[`, "", i)), "\n", sep = "")
+  cat("\n")
+}
+
 cat(strrep("=", 60), "\n")
-cat("Day 7: Bioinformatics File Formats (R)\n")
+cat("Day 7: Bioinformatics File Formats\n")
 cat(strrep("=", 60), "\n")
 
 # ============================================================
@@ -24,8 +56,9 @@ cat(sprintf("Sequences: %d\n", length(seqs)))
 
 for (i in seq_along(seqs)) {
   gc <- letterFrequency(seqs[[i]], letters = c("G", "C"))
-  gc_pct <- sum(gc) / width(seqs[[i]]) * 100
-  cat(sprintf("  %s: %d bp, GC=%.1f%%\n", names(seqs)[i], width(seqs[[i]]), gc_pct))
+  gc_pct <- sum(gc) / length(seqs[[i]]) * 100
+  id <- sub(" .*", "", names(seqs)[i])  # the name up to the first space, as BioLang's id
+  cat(sprintf("  %s: %d bp, GC=%.1f%%\n", id, length(seqs[[i]]), gc_pct))
 }
 
 total_bases <- sum(width(seqs))
@@ -72,10 +105,7 @@ cat(sprintf("SNPs: %d\n", nrow(snps)))
 cat(sprintf("Indels: %d\n", nrow(indels)))
 
 chrom_counts <- table(passed$chrom)
-cat("\n chrom | count\n")
-for (ch in sort(names(chrom_counts))) {
-  cat(sprintf(" %-5s | %d\n", ch, chrom_counts[ch]))
-}
+print_table(data.frame(chrom = names(chrom_counts), count = as.integer(chrom_counts)))
 
 cat(sprintf("SNPs (streaming): %d\n", nrow(snps)))
 
@@ -149,10 +179,8 @@ gene_names <- genes$gene_name[!is.na(genes$gene_name)]
 cat(sprintf("Gene names: [%s]\n", paste(gene_names, collapse = ", ")))
 
 type_counts <- table(features$type)
-cat("\n type | count\n")
-for (tp in sort(names(type_counts))) {
-  cat(sprintf(" %-4s | %d\n", tp, type_counts[tp]))
-}
+types <- sort(names(type_counts), method = "radix")  # byte order, as BioLang sorts
+print_table(data.frame(type = types, count = as.integer(type_counts[types])))
 
 cat(sprintf("Exons (streaming): %d\n", nrow(exons)))
 
@@ -241,16 +269,12 @@ summary_data <- data.frame(
   metric = c("Reference sequences", "Total ref bases", "Total variants",
              "PASS variants", "SNPs", "Indels", "BED regions", "Target bases",
              "GFF features", "Genes", "Total alignments", "Mapped reads"),
-  value = c(length(seqs), total_bases, nrow(variants),
+  value = as.integer(c(length(seqs), total_bases, nrow(variants),
             nrow(passed), nrow(snps), nrow(indels), nrow(bed), total_covered,
-            nrow(features), nrow(genes), nrow(alignments), nrow(mapped))
+            nrow(features), nrow(genes), nrow(alignments), nrow(mapped)))
 )
 
-cat(sprintf(" %-22s | value\n", "metric"))
-for (i in seq_len(nrow(summary_data))) {
-  cat(sprintf(" %-22s | %d\n", summary_data$metric[i], summary_data$value[i]))
-}
-
+print_table(summary_data)
 cat("\n")
 cat(strrep("=", 60), "\n")
 cat("Day 7 complete! You can now read every major bio format.\n")

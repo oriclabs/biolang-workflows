@@ -4,11 +4,19 @@
 # filtering, computes summary statistics, writes CSV output and a provenance
 # JSON log with SHA-256 checksums for all inputs and outputs.
 
-library(jsonlite)
-library(digest)
-library(logging)
+suppressPackageStartupMessages({
+  library(jsonlite)
+  library(digest)
+})
 
-basicConfig(level = "INFO")
+# Progress lines go to stdout as plain text, as BioLang's println() writes
+# them; the provenance JSON keeps the timestamps. (The logging package's
+# loginfo() adds a timestamp and strips leading spaces from the message.)
+loginfo <- function(fmt, ...) cat(sprintf(fmt, ...), "\n", sep = "")
+logwarn <- function(fmt, ...) message(sprintf(fmt, ...))
+
+# Round half away from zero, as BioLang does (R's round() rounds half to even)
+bl_round <- function(x, places) sign(x) * floor(abs(x) * 10^places + 0.5) / 10^places
 
 load_config <- function(path) {
   fromJSON(path)
@@ -107,6 +115,21 @@ process_sample <- function(file_path, config) {
   )
 }
 
+kmer_profile <- function(reads, k) {
+  kmers <- unlist(lapply(reads, function(r) {
+    n <- nchar(r$seq)
+    if (n < k) character(0) else substring(r$seq, 1:(n - k + 1), k:n)
+  }))
+  sort(table(kmers), decreasing = TRUE)
+}
+
+gc_distribution <- function(reads, gc_low, gc_high) {
+  gc_values <- vapply(reads, function(r) gc_content(r$seq), 0)
+  in_range <- gc_values >= gc_low & gc_values <= gc_high
+  list(mean = mean(gc_values), median = median(gc_values), stdev = sd(gc_values),
+       in_range_pct = mean(in_range), outliers = sum(!in_range))
+}
+
 create_provenance <- function(config) {
   list(
     pipeline = config$pipeline_name,
@@ -163,8 +186,9 @@ main <- function() {
   input_checksums <- checksum_files(config$input_files)
   prov$input_checksums <- input_checksums
   prov <- log_step(prov, "checksum_inputs", list(file_count = length(input_checksums)))
+  loginfo("Input checksums:")
   for (c in input_checksums) {
-    loginfo("  Input: %s -> %s", c$file, c$sha256)
+    loginfo("  %s: %s", c$file, c$sha256)
   }
 
   results <- list()
@@ -197,6 +221,27 @@ main <- function() {
   write.csv(summary_df, output_path, row.names = FALSE)
   loginfo("Summary written to: %s", output_path)
   prov <- log_step(prov, "write_results", list(output_file = output_path))
+
+  k <- config$kmer_size
+  passing <- function(f) Filter(function(r) mean(r$qual) >= config$min_quality, parse_fastq(f))
+  kmer_results <- lapply(config$input_files, function(f) {
+    profile <- kmer_profile(passing(f), k)
+    list(file = f, top_kmers = head(profile, 10), unique_kmers = length(profile))
+  })
+  prov <- log_step(prov, "kmer_analysis", list(kmer_size = k,
+                                               samples_analyzed = length(kmer_results)))
+  loginfo("K-mer analysis complete (%d-mers)", k)
+  for (r in kmer_results) loginfo("  %s: %d unique %d-mers", r$file, r$unique_kmers, k)
+
+  loginfo("GC distribution (expected %s-%s):", config$gc_low, config$gc_high)
+  gc_results <- lapply(config$input_files, function(f) {
+    gc <- gc_distribution(passing(f), config$gc_low, config$gc_high)
+    loginfo("  %s: GC mean=%s%%, %d outlier reads", f, format(bl_round(gc$mean * 100, 1), nsmall = 1),
+            gc$outliers)
+    list(file = f, gc = gc)
+  })
+  prov <- log_step(prov, "gc_distribution", list(gc_range = c(config$gc_low, config$gc_high),
+                                                 samples_analyzed = length(gc_results)))
 
   output_checksums <- checksum_files(c(output_path))
   prov$output_checksums <- output_checksums

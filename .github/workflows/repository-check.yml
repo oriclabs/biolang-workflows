@@ -46,6 +46,12 @@ jobs:
         env:
           BIOLANG_CLI: ${{ github.workspace }}/_core/target/debug/bl
         run: node scripts/check-practical.mjs
+      # The book serves each day's input data beside its page, so the Run
+      # buttons work in a browser; it must be what init.bl writes now.
+      - name: Check the published Practical Bioinformatics data
+        env:
+          BIOLANG_CLI: ${{ github.workspace }}/_core/target/debug/bl
+        run: node scripts/publish-practical-data.mjs --check
       - name: Audit biostatistics code blocks
         shell: pwsh
         run: ./scripts/audit-biostatistics-book.ps1 -BioLangExe "${{ github.workspace }}/_core/target/debug/bl"

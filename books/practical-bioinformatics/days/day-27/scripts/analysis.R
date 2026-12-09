@@ -140,7 +140,7 @@ format_qc_report <- function(summary) {
 # --- I/O ---
 
 read_fasta <- function(path) {
-  lines <- readLines(path)
+  lines <- readLines(path, warn = FALSE)
   sequences <- list()
   current_id <- NULL
   current_seq <- ""
@@ -149,7 +149,7 @@ read_fasta <- function(path) {
       if (!is.null(current_id)) {
         sequences[[length(sequences) + 1]] <- list(id = current_id, sequence = current_seq)
       }
-      current_id <- sub("^>", "", line)
+      current_id <- sub("^>(\\S+).*", "\\1", line)  # the ID ends at the first space
       current_seq <- ""
     } else {
       current_seq <- paste0(current_seq, line)
@@ -180,46 +180,40 @@ main <- function() {
   passing_ids <- sapply(flagged[sapply(flagged, function(f) f$pass)], function(f) f$id)
   failing <- flagged[sapply(flagged, function(f) !f$pass)]
 
-  passing_seqs <- sequences[sapply(qc_reads, function(s) s$id %in% passing_ids)]
+  passing_seqs <- qc_reads[sapply(qc_reads, function(s) s$id %in% passing_ids)]
   passing_classified <- batch_gc(passing_seqs)
 
   dir.create("data/output", showWarnings = FALSE, recursive = TRUE)
 
-  out <- file("data/output/report.txt", "w")
-  writeLines("# Module-Based Analysis Report", out)
-  writeLines("", out)
-  writeLines("## Sequence Summary (seq_utils module)", out)
-  writeLines(sprintf("Total sequences: %d", summary$total), out)
-  writeLines(sprintf("High GC: %d", summary$high_gc), out)
-  writeLines(sprintf("Low GC: %d", summary$low_gc), out)
-  writeLines(sprintf("Moderate GC: %d", summary$moderate_gc), out)
-  writeLines(sprintf("Mean GC: %.4f", summary$mean_gc), out)
-  writeLines(sprintf("GC stdev: %.4f", summary$stdev_gc), out)
-  writeLines("", out)
-  writeLines("## GC Classification", out)
-  for (c in classified) {
-    writeLines(sprintf("  %s: %s (GC=%.4f)", c$id, c$class, c$gc), out)
-  }
-  writeLines("", out)
-  writeLines("## Motif Search", out)
-  writeLines(sprintf("TATAAA hits: %d", sum(sapply(tata_hits, function(h) h$count))), out)
-  writeLines(sprintf("GAATTC (EcoRI) hits: %d", sum(sapply(ecori_hits, function(h) h$count))), out)
-  writeLines("", out)
-  writeLines("## QC Report (qc module)", out)
-  for (line in qc_report) {
-    writeLines(line, out)
-  }
-  writeLines("", out)
-  writeLines("## Failing Sequences", out)
-  for (f in failing) {
-    writeLines(sprintf("  %s: flags=%s", f$id, paste(f$flags, collapse = ", ")), out)
-  }
-  writeLines("", out)
-  writeLines("## Passing Sequences - GC Classification", out)
-  for (c in passing_classified) {
-    writeLines(sprintf("  %s: %s (GC=%.4f)", c$id, c$class, c$gc), out)
-  }
-  close(out)
+  gc_line <- function(c) sprintf("  %s: %s (GC=%.4f)", c$id, c$class, c$gc)
+  lines <- c(
+    "# Module-Based Analysis Report",
+    "",
+    "## Sequence Summary (seq_utils module)",
+    sprintf("Total sequences: %d", summary$total),
+    sprintf("High GC: %d", summary$high_gc),
+    sprintf("Low GC: %d", summary$low_gc),
+    sprintf("Moderate GC: %d", summary$moderate_gc),
+    sprintf("Mean GC: %.4f", summary$mean_gc),
+    sprintf("GC stdev: %.4f", summary$stdev_gc),
+    "",
+    "## GC Classification",
+    vapply(classified, gc_line, ""),
+    "",
+    "## Motif Search",
+    sprintf("TATAAA hits: %d", sum(sapply(tata_hits, function(h) h$count))),
+    sprintf("GAATTC (EcoRI) hits: %d", sum(sapply(ecori_hits, function(h) h$count))),
+    "",
+    "## QC Report (qc module)",
+    qc_report,
+    "",
+    "## Failing Sequences",
+    vapply(failing, function(f) sprintf("  %s: flags=%s", f$id, paste(f$flags, collapse = ", ")), ""),
+    "",
+    "## Passing Sequences - GC Classification",
+    vapply(passing_classified, gc_line, "")
+  )
+  writeLines(lines, "data/output/report.txt")
 
   classified_df <- do.call(rbind, lapply(classified, function(c) {
     data.frame(id = c$id, length = c$length, gc = c$gc, class = c$class, label = c$label,
@@ -227,7 +221,8 @@ main <- function() {
   }))
   write.csv(classified_df, "data/output/gc_classification.csv", row.names = FALSE)
 
-  cat("Report written to data/output/report.txt\n")
+  cat(lines, sep = "\n")
+  cat("\nWrote data/output/report.txt and data/output/gc_classification.csv\n")
 }
 
 main()

@@ -314,7 +314,7 @@ Dotplots compare two sequences by marking positions where they match. Diagonal l
 ```bio
 let seq1 = dna"ATCGATCGATCG"
 let seq2 = dna"ATCGTTGATCG"
-dotplot(seq1, seq2, {window: 3, title: "Pairwise Comparison"})
+dotplot(seq1, seq2, {window: 3})
 ```
 
 Expected output:

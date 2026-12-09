@@ -1,0 +1,26 @@
+gene	chrom	start	end	strand	function	omim	gene_disease
+TP53	chr17	7668402	7687550	-	Tumor suppressor, cell cycle regulation, apoptosis	191170	definitive
+BRCA1	chr17	43044295	43125483	-	DNA repair, homologous recombination	113705	definitive
+BRCA2	chr13	32315086	32400266	+	DNA repair, homologous recombination	600185	definitive
+KRAS	chr12	25204789	25250936	-	GTPase, RAS/MAPK signaling	190070	definitive
+BRAF	chr7	140719327	140924929	-	Serine/threonine kinase, MAPK signaling	164757	definitive
+PIK3CA	chr3	179148114	179240093	+	PI3-kinase catalytic subunit alpha	171834	definitive
+EGFR	chr7	55019017	55211628	+	Receptor tyrosine kinase, cell proliferation	131550	definitive
+PTEN	chr10	87862625	87971930	+	Phosphatase, tumor suppressor, PI3K antagonist	601728	definitive
+APC	chr5	112043195	112181936	+	Wnt signaling regulator, tumor suppressor	611731	definitive
+MSH2	chr2	47403067	47709834	+	DNA mismatch repair	609309	definitive
+ATM	chr11	108222484	108369102	+	DNA damage response serine/threonine kinase	607585	definitive
+CHEK2	chr22	28687743	28742422	-	Cell cycle checkpoint kinase	604373	moderate
+CDH1	chr16	68737292	68835960	+	E-cadherin, cell adhesion	192090	definitive
+CDKN2A	chr9	21967751	21995301	+	Cyclin-dependent kinase inhibitor p16	600160	definitive
+VHL	chr3	10141597	10153670	+	Ubiquitin ligase, hypoxia response	608537	definitive
+MUTYH	chr1	45794835	45806142	-	Base excision repair glycosylase	604933	definitive
+SMAD4	chr18	51028394	51085042	+	TGF-beta/BMP signaling mediator	600993	definitive
+PALB2	chr16	23603160	23641310	-	BRCA2 partner, DNA repair	610355	definitive
+RB1	chr13	48303747	48481890	+	Retinoblastoma protein, cell cycle regulation	614041	definitive
+NF1	chr17	31094927	31377677	+	Neurofibromin, RAS-GAP tumor suppressor	162200	definitive
+WT1	chr11	32387775	32435358	-	Transcription factor, Wilms tumor	607102	definitive
+MLH1	chr3	36993271	37050918	+	DNA mismatch repair	120436	definitive
+STK11	chr19	1189272	1228580	+	Serine/threonine kinase, LKB1 tumor suppressor	602216	definitive
+RAD51C	chr17	58692373	58735611	-	Homologous recombination repair	602774	moderate
+NBN	chr8	89933278	89984750	+	DNA double-strand break repair, MRN complex	602667	moderate

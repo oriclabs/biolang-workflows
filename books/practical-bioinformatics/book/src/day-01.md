@@ -419,16 +419,19 @@ Each day in this book includes equivalent scripts in Python and R alongside the 
 **Python** (run in a terminal):
 
 ```bash
-pip install biopython scipy pandas matplotlib requests openai
+pip install biopython scipy pandas matplotlib requests openai tenacity \
+    statsmodels seaborn scikit-learn lifelines pyranges logomaker
 ```
 
 **R** (run in an R console):
 
 ```r
-install.packages(c("dplyr", "jsonlite", "httr2", "digest", "logging", "ggplot2"))
+install.packages(c("dplyr", "tidyr", "jsonlite", "httr", "httr2", "rentrez", "digest",
+                   "futile.logger", "ggplot2", "pheatmap", "survival", "survminer",
+                   "pROC", "ape", "ggseqlogo"))
 # For Bioconductor packages (optional, used in later chapters):
 # if (!require("BiocManager")) install.packages("BiocManager")
-# BiocManager::install(c("Biostrings", "GenomicRanges"))
+# BiocManager::install(c("Biostrings", "ShortRead", "GenomicRanges", "rtracklayer"))
 ```
 
 > **Note:** You do not need Python or R to follow this book — all examples work in BioLang alone. The comparison scripts are provided so you can see how the same analysis looks across languages. See [Appendix A](appendix-setup.md) for detailed setup instructions.

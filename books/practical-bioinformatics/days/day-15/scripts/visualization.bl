@@ -118,7 +118,7 @@ println("")
 let seq1 = dna"ATCGATCGATCG"
 let seq2 = dna"ATCGTTGATCG"
 println("--- Dotplot ---")
-dotplot(seq1, seq2, {window: 3, title: "Pairwise Comparison"})
+dotplot(seq1, seq2, {window: 3})
 println("")
 
 # Quality plot

@@ -1,0 +1,26 @@
+variant_key	clinvar_id	clinvar_class	clinvar_stars	last_reviewed	condition
+chr17:7674220:G:A	VCV000012356	pathogenic	4	2024-09-15	Li-Fraumeni syndrome
+chr17:43071077:TG:T	VCV000017661	pathogenic	3	2024-07-22	Hereditary breast/ovarian cancer
+chr12:25245350:C:A	VCV000012582	pathogenic	4	2024-08-10	Non-small cell lung cancer
+chr7:140753336:A:T	VCV000013961	pathogenic	4	2024-10-01	Melanoma; colorectal cancer
+chr3:179234297:A:G	VCV000017690	pathogenic	3	2024-06-18	Breast cancer; ovarian cancer
+chr7:55259515:T:G	VCV000016609	pathogenic	4	2024-09-05	Non-small cell lung cancer
+chr10:87957915:C:T	VCV000012568	pathogenic	4	2024-08-28	Cowden syndrome; PTEN hamartoma
+chr13:32340300:CTTAA:C	VCV000038064	pathogenic	3	2024-05-14	Hereditary breast/ovarian cancer
+chr17:7675088:G:A	VCV000012347	pathogenic	4	2024-09-20	Li-Fraumeni syndrome
+chr5:112175770:G:A	VCV000012983	pathogenic	4	2024-07-30	Familial adenomatous polyposis
+chr2:47702277:G:T	VCV000036596	likely_pathogenic	2	2024-03-12	Lynch syndrome
+chr11:108236086:C:G	VCV000127369	benign	3	2024-01-20	Breast cancer susceptibility
+chr17:43093220:A:G	VCV000037616	benign	4	2024-08-15	Hereditary breast/ovarian cancer
+chr22:28695868:A:G	VCV000128041	uncertain	2	2024-04-10	Breast cancer susceptibility
+chr13:32356462:C:T	VCV000051065	benign	4	2024-06-01	Not specified
+chr17:7676154:G:C	VCV000012351	benign	4	2024-09-12	Li-Fraumeni syndrome
+chr9:21971137:G:A	VCV000017600	likely_pathogenic	2	2024-02-28	Familial melanoma
+chr16:68842399:G:T	VCV000217478	pathogenic	3	2024-07-05	Hereditary diffuse gastric cancer
+chr3:10088388:G:C	VCV000265979	uncertain	1	2023-11-15	Von Hippel-Lindau syndrome
+chr1:45797505:G:A	VCV000004309	pathogenic	3	2024-05-20	MUTYH-associated polyposis
+chr18:51065520:T:C	VCV000432181	benign	2	2024-01-05	Not specified
+chr16:23603524:G:A	VCV000128137	uncertain	1	2023-09-30	Breast cancer susceptibility
+chr13:48367556:C:T	VCV000012424	pathogenic	4	2024-08-22	Retinoblastoma
+chr17:31344811:C:T	VCV000360913	uncertain	1	2023-12-10	Neurofibromatosis type 1
+chr11:32417913:A:G	VCV000012539	likely_pathogenic	2	2024-04-18	Wilms tumor

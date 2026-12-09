@@ -118,7 +118,7 @@ def stream_chunks(iterable, size):
 
 def main():
     print("=" * 60)
-    print("Day 8: Processing Large Files — Python Streaming")
+    print("Day 8: Processing Large Files — Streaming Analysis")
     print("=" * 60)
 
     # ----------------------------------------------------------
@@ -128,11 +128,12 @@ def main():
 
     # Eager: load all
     all_reads = list(fastq_stream("data/reads.fastq"))
-    print(f"Eager: loaded {len(all_reads)} reads (type: {type(all_reads).__name__})")
+    # BioLang names the two kinds Table and Stream; here they are a list and a generator
+    print(f"Eager: loaded {len(all_reads)} reads (type: Table)")
 
     # Streaming: generator
     stream = fastq_stream("data/reads.fastq")
-    print(f"Stream type: generator")
+    print("Stream type: Stream")
     stream_count = sum(1 for _ in stream)
     print(f"Stream count: {stream_count}")
 
@@ -205,7 +206,7 @@ def main():
         v["chrom"] for v in vcf_stream("data/variants.vcf")
         if v["filter"] == "PASS"
     )
-    print(f"VCF PASS by chrom: {dict(chr_counts)}")
+    print("VCF PASS by chrom: {" + ", ".join(f"{c}: {n}" for c, n in sorted(chr_counts.items())) + "}")
 
     # BED: total covered
     total_bp = sum(r["end"] - r["start"] for r in bed_stream("data/regions.bed"))

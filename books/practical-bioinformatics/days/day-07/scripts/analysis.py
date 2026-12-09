@@ -11,8 +11,32 @@ import csv
 import os
 from collections import Counter
 
+
+def print_table(columns, rows):
+    """Print rows the way BioLang prints a table."""
+    def tag(value):
+        if isinstance(value, bool):
+            return "<bool>"
+        return "<int>" if isinstance(value, int) else "<dbl>" if isinstance(value, float) else "<str>"
+    types = [tag(v) for v in rows[0]]
+    cells = [[str(v) for v in row] for row in rows]
+    widths = [max(len(h), len(t), *(len(r[i]) for r in cells))
+              for i, (h, t) in enumerate(zip(columns, types))]
+
+    def line(values):
+        return "|".join(f" {v:<{w}} " for v, w in zip(values, widths)).rstrip()
+
+    print(f"Table: {len(rows)} rows x {len(columns)} cols")
+    print(line(columns))
+    print(line(types))
+    print(" " + "+".join("-" * (w + 2) for w in widths)[1:-1])
+    for row in cells:
+        print(line(row))
+    print()
+
+
 print("=" * 60)
-print("Day 7: Bioinformatics File Formats (Python)")
+print("Day 7: Bioinformatics File Formats")
 print("=" * 60)
 
 # ============================================================
@@ -73,10 +97,7 @@ print(f"Indels: {len(indels)}")
 
 # Count by chromosome
 chrom_counts = Counter(v["chrom"] for v in passed)
-print()
-print(" chrom | count")
-for chrom, count in sorted(chrom_counts.items()):
-    print(f" {chrom:<5} | {count}")
+print_table(["chrom", "count"], sorted(chrom_counts.items()))
 
 snp_count_stream = sum(1 for v in variants if len(v["ref"]) == 1 and len(v["alt"]) == 1)
 print(f"SNPs (streaming): {snp_count_stream}")
@@ -154,13 +175,10 @@ print(f"Exons: {len(exons)}")
 print(f"CDS:   {len(cds)}")
 
 gene_names = [g["attributes"].get("gene_name", "?") for g in genes]
-print(f"Gene names: {gene_names}")
+print(f"Gene names: [{', '.join(gene_names)}]")  # BioLang lists strings without quotes
 
 type_counts = Counter(f["type"] for f in features)
-print()
-print(" type | count")
-for t, c in sorted(type_counts.items()):
-    print(f" {t:<4} | {c}")
+print_table(["type", "count"], sorted(type_counts.items()))
 
 exon_count_stream = sum(1 for f in features if f["type"] == "exon")
 print(f"Exons (streaming): {exon_count_stream}")
@@ -277,10 +295,7 @@ summary = [
     ("Mapped reads", len(mapped)),
 ]
 
-print(f" {'metric':<22} | value")
-for metric, value in summary:
-    print(f" {metric:<22} | {value}")
-
+print_table(["metric", "value"], summary)
 print()
 print("=" * 60)
 print("Day 7 complete! You can now read every major bio format.")

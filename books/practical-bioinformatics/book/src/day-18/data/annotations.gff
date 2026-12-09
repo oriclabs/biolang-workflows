@@ -1,0 +1,26 @@
+##gff-version 3
+##sequence-region chr17 1 83257441
+chr17	BestRefSeq	gene	7668402	7687550	.	+	.	ID=gene-TP53;Name=TP53;Description=tumor protein p53;gene_biotype=protein_coding;Dbxref=GeneID:7157,HGNC:HGNC:11998,MIM:191170
+chr17	BestRefSeq	mRNA	7668402	7687550	.	+	.	ID=rna-NM_000546.6;Parent=gene-TP53;Name=NM_000546.6;transcript_id=NM_000546.6
+chr17	BestRefSeq	exon	7668402	7668639	.	+	.	ID=exon-NM_000546.6-1;Parent=rna-NM_000546.6;Name=TP53_exon1
+chr17	BestRefSeq	exon	7670609	7670715	.	+	.	ID=exon-NM_000546.6-2;Parent=rna-NM_000546.6;Name=TP53_exon2
+chr17	BestRefSeq	exon	7673534	7673608	.	+	.	ID=exon-NM_000546.6-3;Parent=rna-NM_000546.6;Name=TP53_exon3
+chr17	BestRefSeq	exon	7674180	7674290	.	+	.	ID=exon-NM_000546.6-4;Parent=rna-NM_000546.6;Name=TP53_exon4
+chr17	BestRefSeq	exon	7674858	7674970	.	+	.	ID=exon-NM_000546.6-5;Parent=rna-NM_000546.6;Name=TP53_exon5
+chr17	BestRefSeq	exon	7675052	7675236	.	+	.	ID=exon-NM_000546.6-6;Parent=rna-NM_000546.6;Name=TP53_exon6
+chr17	BestRefSeq	exon	7675993	7676272	.	+	.	ID=exon-NM_000546.6-7;Parent=rna-NM_000546.6;Name=TP53_exon7
+chr17	BestRefSeq	exon	7676381	7676403	.	+	.	ID=exon-NM_000546.6-8;Parent=rna-NM_000546.6;Name=TP53_exon8
+chr17	BestRefSeq	exon	7676520	7676622	.	+	.	ID=exon-NM_000546.6-9;Parent=rna-NM_000546.6;Name=TP53_exon9
+chr17	BestRefSeq	exon	7679700	7679836	.	+	.	ID=exon-NM_000546.6-10;Parent=rna-NM_000546.6;Name=TP53_exon10
+chr17	BestRefSeq	exon	7687376	7687550	.	+	.	ID=exon-NM_000546.6-11;Parent=rna-NM_000546.6;Name=TP53_exon11
+chr17	BestRefSeq	CDS	7669609	7669689	.	+	0	ID=cds-NP_000537.3;Parent=rna-NM_000546.6;Name=NP_000537.3;protein_id=NP_000537.3
+chr17	BestRefSeq	gene	43044295	43170245	.	-	.	ID=gene-BRCA1;Name=BRCA1;Description=BRCA1 DNA repair associated;gene_biotype=protein_coding;Dbxref=GeneID:672,HGNC:HGNC:1100,MIM:113705
+chr17	BestRefSeq	mRNA	43044295	43170245	.	-	.	ID=rna-NM_007294.4;Parent=gene-BRCA1;Name=NM_007294.4;transcript_id=NM_007294.4
+chr17	BestRefSeq	exon	43044295	43044693	.	-	.	ID=exon-NM_007294.4-24;Parent=rna-NM_007294.4;Name=BRCA1_exon24
+chr17	BestRefSeq	exon	43045677	43045802	.	-	.	ID=exon-NM_007294.4-23;Parent=rna-NM_007294.4;Name=BRCA1_exon23
+chr17	BestRefSeq	exon	43047643	43047703	.	-	.	ID=exon-NM_007294.4-22;Parent=rna-NM_007294.4;Name=BRCA1_exon22
+chr17	BestRefSeq	exon	43049120	43049194	.	-	.	ID=exon-NM_007294.4-21;Parent=rna-NM_007294.4;Name=BRCA1_exon21
+chr17	BestRefSeq	exon	43051063	43051117	.	-	.	ID=exon-NM_007294.4-20;Parent=rna-NM_007294.4;Name=BRCA1_exon20
+chr17	BestRefSeq	exon	43063332	43063873	.	-	.	ID=exon-NM_007294.4-16;Parent=rna-NM_007294.4;Name=BRCA1_exon16
+chr17	BestRefSeq	exon	43091435	43094860	.	-	.	ID=exon-NM_007294.4-10;Parent=rna-NM_007294.4;Name=BRCA1_exon10
+chr17	BestRefSeq	CDS	43044295	43044693	.	-	2	ID=cds-NP_009225.1;Parent=rna-NM_007294.4;Name=NP_009225.1;protein_id=NP_009225.1

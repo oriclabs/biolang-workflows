@@ -20,7 +20,7 @@ bases_sequenced <- 3200000
 
 cat(sprintf("Sample: %s\n", sample_name))
 cat(sprintf("Concentration: %s ng/uL\n", concentration))
-cat(sprintf("Clean: %s\n", !is_contaminated))
+cat(sprintf("Clean: %s\n", tolower(!is_contaminated)))  # BioLang writes true/false
 cat(sprintf("Bases: %d\n", bases_sequenced))
 
 # ── Section 2: Lists (vectors) ───────────────────────────────
@@ -33,8 +33,8 @@ cat(sprintf("First sample: %s\n", samples[1]))
 
 updated <- c(samples, "Treated_3")
 cat(sprintf("After adding: %d samples\n", length(updated)))
-cat(sprintf("Contains Control_1: %s\n", "Control_1" %in% samples))
-cat(sprintf("Contains Control_9: %s\n", "Control_9" %in% samples))
+cat(sprintf("Contains Control_1: %s\n", tolower("Control_1" %in% samples)))
+cat(sprintf("Contains Control_9: %s\n", tolower("Control_9" %in% samples)))
 
 # ── Section 3: Records (named lists) ─────────────────────────
 
@@ -73,7 +73,8 @@ sequences <- c("ATCGATCG", "GCGCGCGC", "AATTAATT")
 for (seq in sequences) {
   gc <- gc_content(seq)
   gc_pct <- round(gc * 100.0, 1)
-  cat(sprintf("  %s -> GC: %s%%\n", seq, gc_pct))
+  # %.1f: BioLang prints a float with its decimal point (50.0, not 50)
+  cat(sprintf("  DNA(%s) -> GC: %.1f%%\n", seq, gc_pct))
 }
 
 # ── Section 5: Conditions ────────────────────────────────────
@@ -92,7 +93,7 @@ for (i in seq_len(nrow(qc_samples))) {
   if (s$reads < 1000000) {
     cat(sprintf("  %s: FAIL (too few reads: %d)\n", s$name, s$reads))
   } else if (s$quality < 25.0) {
-    cat(sprintf("  %s: FAIL (low quality: %s)\n", s$name, s$quality))
+    cat(sprintf("  %s: FAIL (low quality: %.1f)\n", s$name, s$quality))
   } else {
     cat(sprintf("  %s: PASS\n", s$name))
   }

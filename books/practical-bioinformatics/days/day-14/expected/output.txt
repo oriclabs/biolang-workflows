@@ -28,12 +28,12 @@ Table: 7 rows x 8 cols
 
 Two-sample t-test:
   t-statistic: -16.625
-  p-value: 0.0000014184663736543579
+  p-value: 1.418466e-06
   Significant: true
 
-Paired t-test p-value: 0.00023782949349334222
+Paired t-test p-value: 2.378295e-04
 
-One-sample t-test p-value: 0.23019964108048815
+One-sample t-test p-value: 2.301996e-01
 
 === Step 3: Wilcoxon Rank-Sum Test ===
 
@@ -42,7 +42,7 @@ Wilcoxon p-value: 0.007936507936507936
 === Step 4: ANOVA ===
 
 ANOVA F-statistic: 216.87
-ANOVA p-value: 0.00000002434470169898617
+ANOVA p-value: 2.434470e-08
 
 Pairwise comparisons (BH-adjusted):
   control vs low: p = 0.0006
@@ -60,7 +60,7 @@ Kendall tau: 1.0
 Slope: 2.034
 Intercept: -0.053
 R-squared: 0.998
-p-value: 0.000001662693618304874
+p-value: 1.662694e-06
 
 === Step 7: Multiple Testing Correction ===
 
@@ -80,8 +80,8 @@ Raw       | BH        | Bonferroni
 === Step 8: Categorical Tests ===
 
 Chi-square statistic: 12.5
-Chi-square p-value: 0.005852662593326766
-Fisher's exact p-value: 0.005477494641581345
+Chi-square p-value: 5.852663e-03
+Fisher's exact p-value: 5.477495e-03
 
 === Step 9: Complete Experiment Analysis ===
 

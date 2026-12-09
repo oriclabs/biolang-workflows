@@ -1,0 +1,50 @@
+gene	syndrome	inheritance	panel_source
+BRCA1	Hereditary breast/ovarian cancer	AD	NCCN/MSK-IMPACT
+BRCA2	Hereditary breast/ovarian cancer	AD	NCCN/MSK-IMPACT
+TP53	Li-Fraumeni syndrome	AD	NCCN/MSK-IMPACT
+MLH1	Lynch syndrome	AD	NCCN/MSK-IMPACT
+MSH2	Lynch syndrome	AD	NCCN/MSK-IMPACT
+MSH6	Lynch syndrome	AD	NCCN/MSK-IMPACT
+PMS2	Lynch syndrome	AD	NCCN/MSK-IMPACT
+EPCAM	Lynch syndrome (MSH2 silencing)	AD	NCCN
+APC	Familial adenomatous polyposis	AD	NCCN/MSK-IMPACT
+MUTYH	MUTYH-associated polyposis	AR	NCCN/MSK-IMPACT
+CDH1	Hereditary diffuse gastric cancer	AD	NCCN/MSK-IMPACT
+PTEN	Cowden syndrome / PHTS	AD	NCCN/MSK-IMPACT
+STK11	Peutz-Jeghers syndrome	AD	NCCN/MSK-IMPACT
+SMAD4	Juvenile polyposis syndrome	AD	NCCN/MSK-IMPACT
+CDKN2A	Familial melanoma / pancreatic cancer	AD	NCCN/MSK-IMPACT
+ATM	Breast cancer susceptibility	AD	NCCN/MSK-IMPACT
+CHEK2	Breast cancer susceptibility	AD	NCCN/MSK-IMPACT
+PALB2	Breast/pancreatic cancer susceptibility	AD	NCCN/MSK-IMPACT
+RAD51C	Breast/ovarian cancer susceptibility	AD	NCCN
+RAD51D	Ovarian cancer susceptibility	AD	NCCN
+BARD1	Breast cancer susceptibility	AD	NCCN
+NBN	Breast cancer susceptibility / Nijmegen breakage	AR	NCCN
+NF1	Neurofibromatosis type 1	AD	NCCN/MSK-IMPACT
+NF2	Neurofibromatosis type 2	AD	NCCN/MSK-IMPACT
+VHL	Von Hippel-Lindau syndrome	AD	NCCN/MSK-IMPACT
+RB1	Retinoblastoma	AD	NCCN/MSK-IMPACT
+WT1	Wilms tumor	AD	NCCN/MSK-IMPACT
+RET	MEN2 / medullary thyroid cancer	AD	NCCN/MSK-IMPACT
+MEN1	Multiple endocrine neoplasia type 1	AD	NCCN/MSK-IMPACT
+KRAS	RAS-MAPK pathway	somatic	MSK-IMPACT
+BRAF	RAS-MAPK pathway	somatic	MSK-IMPACT
+PIK3CA	PI3K-AKT pathway	somatic	MSK-IMPACT
+EGFR	Receptor tyrosine kinase	somatic	MSK-IMPACT
+ERBB2	Receptor tyrosine kinase (HER2)	somatic	MSK-IMPACT
+ALK	Receptor tyrosine kinase	somatic	MSK-IMPACT
+ROS1	Receptor tyrosine kinase	somatic	MSK-IMPACT
+MET	Receptor tyrosine kinase	somatic	MSK-IMPACT
+FGFR1	FGF receptor tyrosine kinase	somatic	MSK-IMPACT
+FGFR2	FGF receptor tyrosine kinase	somatic	MSK-IMPACT
+FGFR3	FGF receptor tyrosine kinase	somatic	MSK-IMPACT
+KIT	Receptor tyrosine kinase	somatic	MSK-IMPACT
+PDGFRA	Receptor tyrosine kinase	somatic	MSK-IMPACT
+IDH1	Isocitrate dehydrogenase	somatic	MSK-IMPACT
+IDH2	Isocitrate dehydrogenase	somatic	MSK-IMPACT
+ARID1A	Chromatin remodeling (SWI/SNF)	somatic	MSK-IMPACT
+SMARCA4	Chromatin remodeling (SWI/SNF)	somatic	MSK-IMPACT
+CTNNB1	Wnt/beta-catenin signaling	somatic	MSK-IMPACT
+TERT	Telomerase reverse transcriptase	somatic	MSK-IMPACT
+MTOR	PI3K-mTOR signaling	somatic	MSK-IMPACT

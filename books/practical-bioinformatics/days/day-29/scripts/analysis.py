@@ -4,6 +4,10 @@ import csv
 import math
 import os
 from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 from scipy import stats
 
 
@@ -65,7 +69,8 @@ def main():
         log2fc = math.log2((treat_mean + pseudocount) / (ctrl_mean + pseudocount))
 
         try:
-            _, pval = stats.ttest_ind(ctrl_vals, treat_vals)
+            # Welch's t-test (unequal variances), as BioLang's ttest()
+            _, pval = stats.ttest_ind(ctrl_vals, treat_vals, equal_var=False)
         except Exception:
             pval = 1.0
 
@@ -129,6 +134,33 @@ def main():
 
     os.makedirs("data/output", exist_ok=True)
 
+    fig, ax = plt.subplots(figsize=(8, 6))
+    sig_genes = {r["gene"] for r in significant}
+    ax.scatter([v["log2fc"] for v in volcano_data], [v["neg_log10_padj"] for v in volcano_data],
+               c=["red" if v["gene"] in sig_genes else "grey" for v in volcano_data], s=12)
+    ax.axhline(-math.log10(fdr_threshold), ls="--", color="grey")
+    ax.axvline(fc_threshold, ls="--", color="grey")
+    ax.axvline(-fc_threshold, ls="--", color="grey")
+    ax.set(xlabel="log2 fold change", ylabel="-log10(padj)", title="Drug Treatment: Volcano Plot")
+    fig.tight_layout()
+    fig.savefig("data/output/volcano.svg", format="svg")
+    plt.close(fig)
+
+    # The 20 most significant genes (stable sort, so ties keep table order),
+    # drawn in count-matrix order
+    top_names = {r["gene"] for r in sorted(significant, key=lambda r: r["padj"])[:20]}
+    top_rows = [row for row in cpm if row["gene"] in top_names]
+    fig, ax = plt.subplots(figsize=(8, 8))
+    image = ax.imshow([[row[sid] for sid in sample_ids] for row in top_rows], aspect="auto",
+                      cmap="viridis")
+    ax.set_xticks(range(len(sample_ids)), sample_ids, rotation=45, ha="right")
+    ax.set_yticks(range(len(top_rows)), [row["gene"] for row in top_rows])
+    ax.set_title("Top DE Genes: Expression Heatmap")
+    fig.colorbar(image)
+    fig.tight_layout()
+    fig.savefig("data/output/heatmap.svg", format="svg")
+    plt.close(fig)
+
     write_tsv(significant, "data/output/de_genes.tsv")
 
     fc_values = [abs(g["log2fc"]) for g in significant]
@@ -147,7 +179,8 @@ def main():
         "",
         "Output files:",
         "  data/output/de_genes.tsv       - Significant DE gene table",
-        "  data/output/volcano.svg        - Volcano plot (not generated in Python version)",
+        "  data/output/volcano.svg        - Volcano plot",
+        "  data/output/heatmap.svg        - Top gene heatmap",
         "  data/output/summary.txt        - This summary",
     ]
 

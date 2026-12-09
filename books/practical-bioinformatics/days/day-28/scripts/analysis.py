@@ -2,8 +2,6 @@
 
 import csv
 import os
-import sys
-from pathlib import Path
 
 
 def read_vcf(path):
@@ -102,8 +100,9 @@ def frequency_score(af):
 def impact_score(impact):
     scores = {
         "frameshift": 2,
-        "nonsense": 2,
-        "splice": 2,
+        "stop_gained": 2,
+        "splice_donor": 2,
+        "splice_acceptor": 2,
         "missense": 1,
         "synonymous": -1,
     }
@@ -140,6 +139,7 @@ def score_variant(row):
     return {
         "variant_key": row.get("variant_key", ""),
         "gene": row.get("gene", ""),
+        "hgvs": extract_info_field(row.get("info", ""), "HGVS"),
         "chrom": row["chrom"],
         "pos": row["pos"],
         "ref_allele": row["ref"],
@@ -172,6 +172,12 @@ def annotate_variants(variants, gene_db, clinvar_db):
     return result
 
 
+def bl_round(x, places):
+    """Round half away from zero, as BioLang does (Python rounds half to even)."""
+    whole = int(abs(x) * 10 ** places + 0.5)
+    return (whole if x >= 0 else -whole) / 10 ** places
+
+
 def compute_qc_stats(all_variants, qc_passed, rare, panel_matched):
     quals = [float(v.get("qual", "0")) for v in all_variants]
     depths = []
@@ -183,14 +189,14 @@ def compute_qc_stats(all_variants, qc_passed, rare, panel_matched):
         "passed_qc": len(qc_passed),
         "rare_count": len(rare),
         "panel_count": len(panel_matched),
-        "mean_qual": sum(quals) / len(quals) if quals else 0,
-        "mean_dp": sum(depths) / len(depths) if depths else 0,
+        "mean_qual": bl_round(sum(quals) / len(quals), 1) if quals else 0.0,
+        "mean_dp": bl_round(sum(depths) / len(depths), 1) if depths else 0.0,
     }
 
 
 def format_variant_line(v):
     return (
-        f"  {v['gene']} | {v['chrom']}:{v['pos']} | "
+        f"  {v['gene']} {v['hgvs']} | {v['chrom']}:{v['pos']} | "
         f"{v['ref_allele']}>{v['alt_allele']} | {v['impact']} | "
         f"{v['clinvar']} | Score:{v['score']}"
     )
@@ -298,6 +304,10 @@ def main():
             writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter="\t")
             writer.writeheader()
             writer.writerows(classified)
+
+    print("\n".join(report_lines))
+    print()
+    print("Wrote data/output/clinical_report.txt and data/output/classified_variants.tsv")
 
 
 if __name__ == "__main__":

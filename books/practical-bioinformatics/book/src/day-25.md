@@ -627,7 +627,30 @@ Let us put all the pieces together. This section builds a production-grade FASTQ
 
 ### The Complete Pipeline
 
+Each file is read by hand, four lines a record, rather than with
+`read_fastq()`. `read_fastq()` refuses the whole file when any record's
+sequence and quality differ in length, and this pipeline wants to check
+each record on its own:
+
 ```bio
+fn parse_fastq_lines(lines) {
+    lines
+      |> filter(|line| len(trim(line)) > 0)
+      |> chunk(4)
+      |> map(|rec| {
+          if not starts_with(rec[0], "@") {
+              error(f"FASTQ parse error: expected @, got {rec[0]}")
+          }
+          if len(rec) < 4 {
+              error("FASTQ parse error: truncated record")
+          }
+          if not starts_with(rec[2], "+") {
+              error(f"FASTQ parse error: expected +, got {rec[2]}")
+          }
+          {id: rec[0][1:], seq: rec[1], quality: rec[3]}
+      })
+}
+
 let run_pipeline = |input_dir, output_dir| {
     ensure_dir(output_dir)
 
@@ -654,7 +677,7 @@ let run_pipeline = |input_dir, output_dir| {
         let ts = date_format(now(), "%Y-%m-%d %H:%M:%S")
 
         try {
-            let records = read_fastq(path)
+            let records = parse_fastq_lines(read_lines(path))
 
             if len(records) == 0 {
                 errors = log_error(errors, ts, file, "WARN",
@@ -679,7 +702,7 @@ let run_pipeline = |input_dir, output_dir| {
                     } else { 0 },
                     mean_gc: if len(filtered) > 0 {
                         filtered
-                            |> map(|r| gc_content(r.seq))
+                            |> map(|r| gc_content(dna(r.seq)))
                             |> mean()
                     } else { 0.0 }
                 }

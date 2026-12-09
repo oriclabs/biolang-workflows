@@ -116,8 +116,8 @@ Expected output:
  kmer  | count
  <str> | <int>
  ------+------
- CGA   | 5
  ATC   | 5
+ CGA   | 5
 ```
 
 The table has two rows, not four: GAT is the reverse complement of ATC, so ATC's 5 is its own 3 plus GAT's 2, and CGA's 5 is CGA's 2 plus TCG's 3. To count each k-mer as written on one strand, count the list from `kmers()` instead.

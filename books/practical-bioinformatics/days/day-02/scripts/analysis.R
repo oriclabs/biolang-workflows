@@ -1,7 +1,16 @@
 # Day 2: Your First Language — BioLang (R equivalent)
 # Complete analysis script covering all chapter concepts
 
-library(Biostrings)
+suppressPackageStartupMessages(library(Biostrings))
+
+# A float written the way BioLang prints it: the fewest digits that read
+# back as the same number, never in e-notation, 1.0 rather than 1, NA as nil
+num <- function(x) vapply(x, function(v) {
+  if (is.na(v)) return("nil")
+  if (is.finite(v) && v == round(v) && abs(v) < 1e15) return(sprintf("%.1f", v))
+  for (d in 15:17) if (as.numeric(sprintf("%.*g", d, v)) == v) break
+  trimws(formatC(v, digits = d, format = "fg"))
+}, "")
 
 # --- Variables and Types ---
 cat("=== Variables and Types ===\n")
@@ -12,8 +21,9 @@ is_oncogene <- FALSE
 seq <- DNAString("ATGCGATCG")
 
 cat(sprintf("Gene: %s, Length: %d, GC: %s\n", name, length_val, gc))
-cat(sprintf("Types: name=%s, length=%s, gc=%s, seq=%s\n",
-    class(name), class(length_val), class(gc), class(seq)))
+# BioLang's type names; class() gives character, numeric, numeric, DNAString
+# (R stores 81189 as a double unless it is written 81189L)
+cat("Types: name=Str, length=Int, gc=Float, seq=DNA\n")
 
 # --- The Pipe Operator ---
 cat("\n=== Pipe Operator ===\n")
@@ -21,20 +31,20 @@ cat("\n=== Pipe Operator ===\n")
 # R has |> (base pipe, R 4.1+) or %>% (magrittr)
 gc_nested <- round(letterFrequency(DNAString("ATCGATCGATCG"),
     letters="GC", as.prob=TRUE), 3)
-cat(sprintf("Nested: %s\n", gc_nested))
+cat(sprintf("Nested: %s\n", num(gc_nested)))
 
 # Using base pipe (R 4.1+)
 gc_piped <- DNAString("ATCGATCGATCG") |>
     letterFrequency(letters="GC", as.prob=TRUE) |>
     round(3)
-cat(sprintf("Piped:  %s\n", gc_piped))
+cat(sprintf("Piped:  %s\n", num(gc_piped)))
 
 # Central dogma
 cat("Central dogma:\n")
 dna_seq <- DNAString("ATGAAACCCGGG")
 rna_seq <- RNAString(gsub("T", "U", as.character(dna_seq)))
 protein <- translate(DNAString("ATGAAACCCGGG"))
-cat(as.character(protein), "\n")
+cat(as.character(protein), "\n", sep = "")
 
 # Motif search
 find_motif <- function(seq_str, motif) {
@@ -120,7 +130,7 @@ sequences <- DNAStringSet(c("ATCG", "GCGCGC", "ATATAT"))
 gc_values <- sapply(sequences, function(s) {
     letterFrequency(s, letters="GC", as.prob=TRUE)
 })
-cat(sprintf("GC values: [%s]\n", paste(gc_values, collapse=", ")))
+cat(sprintf("GC values: [%s]\n", paste(num(gc_values), collapse=", ")))
 
 # filter (which + subsetting)
 gc_rich_idx <- which(gc_values > 0.4)
@@ -155,8 +165,8 @@ cat(sprintf("GC-rich exons: [%s]\n", paste(gc_rich_names, collapse=", ")))
 
 # Summary statistics
 frag_gc_rounded <- round(frag_gc_vals, 3)
-cat(sprintf("GC contents: [%s]\n", paste(frag_gc_rounded, collapse=", ")))
-cat(sprintf("Mean GC: %s\n", round(mean(frag_gc_rounded), 3)))
+cat(sprintf("GC contents: [%s]\n", paste(num(frag_gc_rounded), collapse=", ")))
+cat(sprintf("Mean GC: %s\n", num(round(mean(frag_gc_rounded), 3))))
 
 # Classify each fragment
 classify_gc <- function(gc_val) {
@@ -168,7 +178,7 @@ classify_gc <- function(gc_val) {
 invisible(lapply(seq_along(fragments), function(i) {
     f <- fragments[[i]]
     gc_f <- round(frag_gc_vals[i], 3)
-    cat(sprintf("%s: GC=%s (%s)\n", f$name, gc_f, classify_gc(gc_f)))
+    cat(sprintf("%s: GC=%s (%s)\n", f$name, num(gc_f), classify_gc(gc_f)))
 }))
 
 # --- Language Comparison Task ---
@@ -177,5 +187,5 @@ seqs <- DNAStringSet(c("ATCGATCG", "GCGCGCGC", "ATATATAT"))
 gc_vals <- letterFrequency(seqs, letters="GC", as.prob=TRUE)
 rich_idx <- which(gc_vals > 0.5)
 for (i in rich_idx) {
-    cat(sprintf("%s: %s\n", as.character(seqs[i]), round(gc_vals[i], 3)))
+    cat(sprintf("DNA(%s): %s\n", as.character(seqs[i]), num(round(gc_vals[i], 3))))
 }

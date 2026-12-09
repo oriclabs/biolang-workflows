@@ -1,7 +1,10 @@
-library(dplyr)
+suppressPackageStartupMessages(library(dplyr))
+
+# Round half away from zero, as BioLang does (R's round() rounds half to even)
+bl_round <- function(x, places) sign(x) * floor(abs(x) * 10^places + 0.5) / 10^places
 
 read_vcf <- function(path) {
-  lines <- readLines(path)
+  lines <- readLines(path, warn = FALSE)
   lines <- lines[!grepl("^##", lines)]
   header_line <- lines[grepl("^#CHROM", lines)]
   headers <- tolower(strsplit(sub("^#", "", header_line), "\t")[[1]])
@@ -76,7 +79,7 @@ frequency_score <- function(af) {
 }
 
 impact_score <- function(impact) {
-  scores <- c(frameshift = 2, nonsense = 2, splice = 2,
+  scores <- c(frameshift = 2, stop_gained = 2, splice_donor = 2, splice_acceptor = 2,
               missense = 1, synonymous = -1)
   ifelse(impact %in% names(scores), scores[impact], 0)
 }
@@ -112,13 +115,13 @@ score_variants <- function(variants) {
       score = s1 + s2 + s3 + s4,
       classification = classify_variant(score)
     ) %>%
-    select(variant_key, gene, chrom, pos, ref, alt, impact,
+    select(variant_key, gene, hgvs, chrom, pos, ref, alt, impact,
            clinvar_class, af, score, classification)
 }
 
 format_variant_line <- function(row) {
-  sprintf("  %s | %s:%s | %s>%s | %s | %s | Score:%d",
-          row$gene, row$chrom, row$pos, row$ref, row$alt,
+  sprintf("  %s %s | %s:%s | %s>%s | %s | %s | Score:%d",
+          row$gene, row$hgvs, row$chrom, row$pos, row$ref, row$alt,
           row$impact, row$clinvar_class, row$score)
 }
 
@@ -133,8 +136,8 @@ compute_qc_stats <- function(all_variants, qc_passed, rare, panel_matched) {
     passed_qc = nrow(qc_passed),
     rare_count = nrow(rare),
     panel_count = nrow(panel_matched),
-    mean_qual = mean(quals),
-    mean_dp = mean(depths)
+    mean_qual = bl_round(mean(quals), 1),
+    mean_dp = bl_round(mean(depths), 1)
   )
 }
 
@@ -200,8 +203,8 @@ build_report <- function(patient_info, classified, qc_stats) {
 
   report <- c(report,
     "--- QUALITY METRICS ---",
-    sprintf("Mean QUAL score: %s", qc_stats$mean_qual),
-    sprintf("Mean depth: %s", qc_stats$mean_dp),
+    sprintf("Mean QUAL score: %.1f", qc_stats$mean_qual),
+    sprintf("Mean depth: %.1f", qc_stats$mean_dp),
     sprintf("Variants filtered (low quality): %d",
             qc_stats$total_input - qc_stats$passed_qc),
     "",
@@ -218,13 +221,18 @@ build_report <- function(patient_info, classified, qc_stats) {
 
 # --- Main pipeline ---
 variants <- read_vcf("data/patient.vcf")
-gene_db <- read.delim("data/gene_db.tsv", stringsAsFactors = FALSE)
-clinvar_db <- read.delim("data/clinvar_db.tsv", stringsAsFactors = FALSE)
-cancer_panel <- read.delim("data/cancer_panel.tsv", stringsAsFactors = FALSE)
-patient_meta <- read.delim("data/patient_info.tsv", stringsAsFactors = FALSE)
+# Column names kept as written ("function" is not renamed to "function.");
+# some files have no newline after their last row
+read_tsv <- function(path) {
+  read.delim(text = readLines(path, warn = FALSE), check.names = FALSE)
+}
+gene_db <- read_tsv("data/gene_db.tsv")
+clinvar_db <- read_tsv("data/clinvar_db.tsv")
+cancer_panel <- read_tsv("data/cancer_panel.tsv")
+patient_meta <- read_tsv("data/patient_info.tsv")
 patient_info <- patient_meta[1, ]
 
-validate_vcf(variants)
+invisible(validate_vcf(variants))
 
 qc_passed <- quality_filter(variants, 30.0, 10)
 
@@ -232,11 +240,13 @@ qc_passed <- qc_passed %>%
   mutate(
     variant_key = make_variant_key(chrom, pos, ref, alt),
     gene = sapply(info, function(x) extract_info_field(x, "GENE")),
-    impact = sapply(info, function(x) extract_info_field(x, "IMPACT"))
+    impact = sapply(info, function(x) extract_info_field(x, "IMPACT")),
+    hgvs = sapply(info, function(x) extract_info_field(x, "HGVS"))
   )
 
 annotated <- qc_passed %>%
-  left_join(gene_db, by = "gene") %>%
+  # gene_db has its own chrom/start/end; join only the annotation columns
+  left_join(gene_db[, c("gene", "function", "omim", "gene_disease")], by = "gene") %>%
   left_join(clinvar_db, by = "variant_key")
 
 rare_variants <- frequency_filter(annotated, 0.01)
@@ -253,3 +263,6 @@ dir.create("data/output", recursive = TRUE, showWarnings = FALSE)
 writeLines(report_lines, "data/output/clinical_report.txt")
 write.table(classified, "data/output/classified_variants.tsv",
             sep = "\t", row.names = FALSE, quote = FALSE)
+
+cat(report_lines, sep = "\n")
+cat("\nWrote data/output/clinical_report.txt and data/output/classified_variants.tsv\n")

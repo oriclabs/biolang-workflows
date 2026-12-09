@@ -7,6 +7,33 @@
 library(jsonlite)
 library(parallel)
 
+# Round half away from zero, as BioLang does (R's round() rounds half to even)
+bl_round <- function(x, places) sign(x) * floor(abs(x) * 10^places + 0.5) / 10^places
+
+# A float the way BioLang prints it: 50.0 rather than 50, else the shortest digits
+num <- function(x) vapply(x, function(v) {
+  if (v == round(v)) return(sprintf("%.1f", v))
+  for (d in 15:17) if (as.numeric(sprintf("%.*g", d, v)) == v) break
+  sprintf("%.*g", d, v)
+}, "")
+
+show_list <- function(x) paste0("[", paste(x, collapse = ", "), "]")
+
+# Print a data frame the way BioLang prints a table
+print_table <- function(df) {
+  types <- ifelse(vapply(df, is.integer, TRUE), "<int>",
+                  ifelse(vapply(df, is.numeric, TRUE), "<dbl>", "<str>"))
+  cells <- lapply(df, function(x) if (is.double(x)) num(x) else as.character(x))
+  widths <- pmax(nchar(names(df)), nchar(types), vapply(cells, function(x) max(nchar(x)), 0L))
+  line <- function(v) sub(" +$", "", paste(sprintf(" %-*s ", widths, v), collapse = "|"))
+  cat(sprintf("Table: %d rows x %d cols\n", nrow(df), ncol(df)))
+  cat(line(names(df)), "\n", line(types), "\n", sep = "")
+  rule <- paste(strrep("-", widths + 2), collapse = "+")
+  cat(" ", substr(rule, 2, nchar(rule) - 1), "\n", sep = "")
+  for (i in seq_len(nrow(df))) cat(line(vapply(cells, `[`, "", i)), "\n", sep = "")
+  cat("\n")
+}
+
 load_config <- function(path) {
   fromJSON(path)
 }
@@ -18,7 +45,7 @@ parse_sample_sheet <- function(path) {
       id = df$sample_id[i],
       fastq = df$fastq_file[i],
       tissue = df$tissue[i],
-      group = df$group[i]
+      group = df$sample_type[i]
     )
   })
 }
@@ -114,7 +141,7 @@ flag_outliers <- function(results, field) {
     v <- r[[field]]
     v < lower || v > upper
   }, ok_results)
-  sapply(flagged, `[[`, "sample_id")
+  vapply(flagged, `[[`, "", "sample_id")
 }
 
 summarize_by_group <- function(results) {
@@ -125,8 +152,8 @@ summarize_by_group <- function(results) {
     list(
       group = g,
       n_samples = length(gr),
-      mean_pass_rate = mean(sapply(gr, `[[`, "pass_rate")),
-      mean_gc = mean(sapply(gr, `[[`, "gc_mean")),
+      mean_pass_rate = bl_round(mean(sapply(gr, `[[`, "pass_rate")), 4),
+      mean_gc = bl_round(mean(sapply(gr, `[[`, "gc_mean")), 4),
       mean_reads = mean(sapply(gr, `[[`, "total_reads"))
     )
   })
@@ -144,18 +171,35 @@ main <- function() {
   dir.create(config$output_dir, showWarnings = FALSE, recursive = TRUE)
   dir.create(config$log_dir, showWarnings = FALSE, recursive = TRUE)
 
+  cat(sprintf("Batch QC: %d samples (min_quality %d, min_length %d)\n",
+              length(samples), config$min_quality, config$min_length))
   t0 <- proc.time()["elapsed"]
 
-  n_cores <- min(detectCores(), length(samples))
-  if (.Platform$OS.type == "windows") {
+  # Samples run in parallel five at a time, so progress can be reported
+  # after every fifth sample
+  chunk_size <- 5
+  n_cores <- min(detectCores(), chunk_size)
+  run_chunk <- if (.Platform$OS.type == "windows") {
     cl <- makeCluster(n_cores)
+    on.exit(stopCluster(cl))
     clusterExport(cl, c("parse_fastq", "gc_content", "process_sample", "config"),
                   envir = environment())
-    all_results <- parLapply(cl, samples, function(s) process_sample(s, config))
-    stopCluster(cl)
+    function(chunk) parLapply(cl, chunk, function(s) process_sample(s, config))
   } else {
-    all_results <- mclapply(samples, function(s) process_sample(s, config),
-                            mc.cores = n_cores)
+    function(chunk) mclapply(chunk, function(s) process_sample(s, config), mc.cores = n_cores)
+  }
+  all_results <- list()
+  for (chunk in split(samples, ceiling(seq_along(samples) / chunk_size))) {
+    for (r in run_chunk(chunk)) {
+      all_results <- c(all_results, list(r))
+      if (r$status == "error") cat(sprintf("WARN: %s failed: %s\n", r$sample_id, r$error_msg))
+    }
+    idx <- length(all_results)
+    if (idx %% 5 == 0) {
+      rate <- idx / max(as.numeric(proc.time()["elapsed"] - t0), 0.001)
+      cat(sprintf("[%d/%d] %ds remaining\n", idx, length(samples),
+                  as.integer((length(samples) - idx) / rate)))
+    }
   }
 
   total_time <- as.numeric(proc.time()["elapsed"] - t0)
@@ -178,18 +222,37 @@ main <- function() {
     length_mean = sapply(results, `[[`, "length_mean"),
     stringsAsFactors = FALSE
   )
+  cat(sprintf("Batch complete: %d/%d succeeded in %ss\n",
+              length(results), length(samples), num(bl_round(total_time, 2))))
   summary_path <- file.path(config$output_dir, "batch_summary.csv")
   write.csv(summary_df, summary_path, row.names = FALSE)
+  cat(sprintf("Summary: %s\n", summary_path))
 
   # Group summary
   group_stats <- summarize_by_group(all_results)
   group_df <- do.call(rbind, lapply(group_stats, as.data.frame))
   group_path <- file.path(config$output_dir, "group_summary.csv")
   write.csv(group_df, group_path, row.names = FALSE)
+  cat(sprintf("Groups:  %s\n", group_path))
+  print_table(group_df)
 
   # Outlier detection
   gc_outliers <- flag_outliers(all_results, "gc_mean")
   rate_outliers <- flag_outliers(all_results, "pass_rate")
+  cat(sprintf("GC outliers (beyond 2 SD): %s\n", show_list(gc_outliers)))
+  cat(sprintf("Pass-rate outliers (beyond 2 SD): %s\n", show_list(rate_outliers)))
+
+  log_path <- file.path(config$log_dir, "batch.log")
+  log_lines <- c(sprintf("Batch completed at: %s", format(Sys.time(), "%Y-%m-%d %H:%M:%S")),
+                 sprintf("Total time: %s seconds", total_time),
+                 sprintf("Succeeded: %d", length(results)),
+                 sprintf("Failed: %d", length(errors)), "")
+  if (length(errors) > 0) {
+    log_lines <- c(log_lines, "Failed samples:",
+                   vapply(errors, function(e) sprintf("  %s: %s", e$sample_id, e$error), ""))
+  }
+  writeLines(log_lines, log_path)
+  cat(sprintf("Log:     %s\n", log_path))
 
   # Batch report
   report <- list(
@@ -205,9 +268,6 @@ main <- function() {
   report_path <- file.path(config$log_dir, "batch_report.json")
   writeLines(toJSON(report, auto_unbox = TRUE, pretty = TRUE), report_path)
 
-  cat(sprintf("Batch complete: %d/%d succeeded in %.1fs\n",
-              length(results), length(samples), total_time))
-  cat(sprintf("Summary: %s\n", summary_path))
   cat(sprintf("Report:  %s\n", report_path))
 }
 

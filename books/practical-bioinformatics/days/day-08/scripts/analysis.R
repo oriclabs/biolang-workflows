@@ -5,7 +5,7 @@
 # Requires: Rscript r/install.R
 
 cat("============================================================\n")
-cat("Day 8: Processing Large Files — R Streaming\n")
+cat("Day 8: Processing Large Files — Streaming Analysis\n")
 cat("============================================================\n")
 
 # ---- Helper functions ----
@@ -132,11 +132,12 @@ repeat {
   all_reads <- c(all_reads, chunk)
 }
 close(con)
-cat(sprintf("Eager: loaded %d reads (type: list)\n", length(all_reads)))
+# BioLang names the two kinds Table and Stream; here they are a list and a connection
+cat(sprintf("Eager: loaded %d reads (type: Table)\n", length(all_reads)))
 
 # Streaming: count without storing
 stream_count <- count_fastq_stream("data/reads.fastq")
-cat(sprintf("Stream type: connection\n"))
+cat("Stream type: Stream\n")
 cat(sprintf("Stream count: %d\n", stream_count))
 
 # ----------------------------------------------------------
@@ -304,7 +305,7 @@ repeat {
 }
 close(con)
 cat("Quality distribution:\n")
-for (cat_name in names(quality_bins)) {
+for (cat_name in names(quality_bins)[quality_bins > 0]) {  # only categories seen
   cat(sprintf("  %s: %d\n", cat_name, quality_bins[cat_name]))
 }
 

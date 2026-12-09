@@ -11,11 +11,8 @@ import os
 import time
 from collections import defaultdict
 from datetime import datetime
-from glob import glob
 from multiprocessing import Pool, cpu_count
-from pathlib import Path
 from statistics import mean, stdev
-from typing import Any
 
 
 def load_config(path: str) -> dict:
@@ -32,7 +29,7 @@ def parse_sample_sheet(path: str) -> list[dict]:
                 "id": row["sample_id"],
                 "fastq": row["fastq_file"],
                 "tissue": row["tissue"],
-                "group": row["group"],
+                "group": row["sample_type"],
             })
     return samples
 
@@ -145,11 +142,47 @@ def summarize_by_group(results: list[dict]) -> list[dict]:
         summaries.append({
             "group": group_name,
             "n_samples": len(group_results),
-            "mean_pass_rate": mean(r["pass_rate"] for r in group_results),
-            "mean_gc": mean(r["gc_mean"] for r in group_results),
-            "mean_reads": mean(r["total_reads"] for r in group_results),
+            "mean_pass_rate": bl_round(mean(r["pass_rate"] for r in group_results), 4),
+            "mean_gc": bl_round(mean(r["gc_mean"] for r in group_results), 4),
+            "mean_reads": float(mean(r["total_reads"] for r in group_results)),
         })
     return summaries
+
+
+def bl_round(x: float, places: int) -> float:
+    """Round half away from zero, as BioLang does (Python rounds half to even)."""
+    whole = int(abs(x) * 10 ** places + 0.5)
+    return (whole if x >= 0 else -whole) / 10 ** places
+
+
+def fmt(value) -> str:
+    """A value the way BioLang prints it: 50.0 rather than 50, lists unquoted."""
+    if isinstance(value, list):
+        return "[" + ", ".join(fmt(v) for v in value) + "]"
+    if isinstance(value, float) and value == int(value):
+        return f"{value:.1f}"
+    return str(value)
+
+
+def print_table(rows: list[dict]) -> None:
+    """Print records the way BioLang prints a table."""
+    columns = list(rows[0])
+    types = ["<str>" if isinstance(rows[0][c], str) else
+             "<int>" if isinstance(rows[0][c], int) else "<dbl>" for c in columns]
+    cells = [[fmt(r[c]) for c in columns] for r in rows]
+    widths = [max(len(h), len(t), *(len(r[i]) for r in cells))
+              for i, (h, t) in enumerate(zip(columns, types))]
+
+    def line(values):
+        return "|".join(f" {v:<{w}} " for v, w in zip(values, widths)).rstrip()
+
+    print(f"Table: {len(rows)} rows x {len(columns)} cols")
+    print(line(columns))
+    print(line(types))
+    print(" " + "+".join("-" * (w + 2) for w in widths)[1:-1])
+    for row in cells:
+        print(line(row))
+    print()
 
 
 def main():
@@ -163,11 +196,22 @@ def main():
     os.makedirs(config["output_dir"], exist_ok=True)
     os.makedirs(config["log_dir"], exist_ok=True)
 
+    print(f"Batch QC: {len(samples)} samples (min_quality {config['min_quality']}, "
+          f"min_length {config['min_length']})")
     t0 = time.time()
     args_list = [(s, config) for s in samples]
 
+    # imap hands results back in sample order as they finish, so progress
+    # can be reported every 5 samples
+    all_results = []
     with Pool(processes=min(cpu_count(), len(samples))) as pool:
-        all_results = pool.map(process_sample, args_list)
+        for idx, result in enumerate(pool.imap(process_sample, args_list), start=1):
+            all_results.append(result)
+            if result["status"] == "error":
+                print(f"WARN: {result['sample_id']} failed: {result['error']}")
+            elif idx % 5 == 0:
+                rate = idx / max(time.time() - t0, 0.001)
+                print(f"[{idx}/{len(samples)}] {int((len(samples) - idx) / rate)}s remaining")
 
     total_time = time.time() - t0
 
@@ -179,7 +223,9 @@ def main():
     ]
 
     # Per-sample summary
-    summary_path = os.path.join(config["output_dir"], "batch_summary.csv")
+    print(f"Batch complete: {len(results)}/{len(samples)} succeeded in "
+          f"{bl_round(total_time, 2)}s")
+    summary_path = config["output_dir"] + "/batch_summary.csv"
     fieldnames = [
         "sample_id", "tissue", "group", "total_reads",
         "passed_reads", "pass_rate", "gc_mean", "length_mean",
@@ -192,17 +238,33 @@ def main():
 
     # Group summary
     group_stats = summarize_by_group(all_results)
-    group_path = os.path.join(config["output_dir"], "group_summary.csv")
+    group_path = config["output_dir"] + "/group_summary.csv"
     group_fields = ["group", "n_samples", "mean_pass_rate", "mean_gc", "mean_reads"]
     with open(group_path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=group_fields)
         writer.writeheader()
         for g in group_stats:
             writer.writerow(g)
+    print(f"Summary: {summary_path}")
+    print(f"Groups:  {group_path}")
+    print_table(group_stats)
 
     # Outlier detection
     gc_outliers = flag_outliers(results, "gc_mean")
     rate_outliers = flag_outliers(results, "pass_rate")
+    print(f"GC outliers (beyond 2 SD): {fmt(gc_outliers)}")
+    print(f"Pass-rate outliers (beyond 2 SD): {fmt(rate_outliers)}")
+
+    log_path = config["log_dir"] + "/batch.log"
+    with open(log_path, "w") as f:
+        f.write(f"Batch completed at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+        f.write(f"Total time: {total_time} seconds\n")
+        f.write(f"Succeeded: {len(results)}\nFailed: {len(errors)}\n\n")
+        if errors:
+            f.write("Failed samples:\n")
+            for e in errors:
+                f.write(f"  {e['sample_id']}: {e['error']}\n")
+    print(f"Log:     {log_path}")
 
     # Batch report
     report = {
@@ -215,12 +277,10 @@ def main():
         "rate_outliers": rate_outliers,
         "errors": errors,
     }
-    report_path = os.path.join(config["log_dir"], "batch_report.json")
+    report_path = config["log_dir"] + "/batch_report.json"
     with open(report_path, "w") as f:
         json.dump(report, f, indent=2)
 
-    print(f"Batch complete: {len(results)}/{len(samples)} succeeded in {total_time:.1f}s")
-    print(f"Summary: {summary_path}")
     print(f"Report:  {report_path}")
 
 

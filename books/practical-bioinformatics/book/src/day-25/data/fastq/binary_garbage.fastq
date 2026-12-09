@@ -1,0 +1,7 @@
+PKCORRUPT_BINARY_HEADER_NOT_FASTQ
+This is not a valid FASTQ file.
+It might be a truncated .gz or wrong file type.
+@fake_read_after_garbage
+ATCG
++
+IIII
