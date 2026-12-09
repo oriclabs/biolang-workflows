@@ -55,13 +55,11 @@ read_fasta <- function(path) { ... }  # 20 lines
 ### K-mer Similarity
 
 ```
-# BioLang --- uses built-in kmers() and pipe operators
+# BioLang --- uses built-in kmers(), unique() and contains()
 fn kmer_similarity(seq_a, seq_b, k) {
-    let kmers_a = kmers(seq_a, k)
-    let kmers_b = kmers(seq_b, k)
-    let set_a = kmers_a |> sort() |> filter(|x| true)
-    let set_b = kmers_b |> sort() |> filter(|x| true)
-    let shared = set_a |> filter(|kmer| set_b |> filter(|b| b == kmer) |> len() > 0) |> len()
+    let set_a = unique(kmers(seq_a, k))
+    let set_b = unique(kmers(seq_b, k))
+    let shared = set_a |> filter(|kmer| contains(set_b, kmer)) |> len()
     let total = len(set_a) + len(set_b) - shared
     round(float(shared) / float(total), 4)
 }
@@ -87,8 +85,9 @@ kmer_similarity <- function(seq_a, seq_b, k) {
 ### Phylogenetic Tree
 
 ```
-# BioLang --- built-in (one line produces SVG)
-phylo_tree(labels, matrix, "data/output/phylo_tree.svg")
+# BioLang --- built-in: draws a Newick tree as SVG (it does not build the tree)
+let tree_svg = phylo_tree(tree_newick, {format: "svg", title: "TP53 family"})
+save_plot(tree_svg, "data/output/phylo_tree.svg")
 
 # Python --- requires BioPython or scipy for neighbor-joining
 # Not included in stdlib analysis
@@ -101,9 +100,9 @@ phylo_tree(labels, matrix, "data/output/phylo_tree.svg")
 
 ```
 # BioLang --- built-in visualization (no imports needed)
-dotplot(seq_a, seq_b, "output.svg")
-line(table, "x", "y", "output.svg")
-scatter(table, "x", "y", "output.svg")
+save_plot(dotplot(seq_a, seq_b, {format: "svg"}), "dotplot.svg")
+save_plot(plot(table, {type: "line", x: "x", y: "y"}), "line.svg")
+save_plot(plot(table, {type: "scatter", x: "x", y: "y"}), "scatter.svg")
 
 # Python --- requires matplotlib (not in stdlib)
 # import matplotlib.pyplot as plt; plt.scatter(...); plt.savefig(...)
@@ -118,7 +117,7 @@ scatter(table, "x", "y", "output.svg")
 
 2. **BioLang advantage: built-in visualization.** Dotplots, line plots, scatter plots, and phylogenetic trees are built-in. Python and R require external packages (matplotlib, ggplot2, ape).
 
-3. **Python advantage: set operations.** Python's native set type (`&`, `|`) makes k-mer similarity computation cleaner than BioLang's filter-based approach.
+3. **Python advantage: set operations.** Python's native set type (`&`, `|`) makes k-mer similarity computation cleaner than BioLang's `unique()` plus `filter`/`contains()` approach.
 
 4. **R advantage: vectorized operations.** R's vectorized comparisons (`ref_chars[positions] != other_chars[positions]`) make position-by-position divergence computation more concise.
 

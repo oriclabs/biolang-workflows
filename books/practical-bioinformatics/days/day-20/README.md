@@ -20,30 +20,24 @@
 
 | File | Description |
 |------|-------------|
-| `init.bl` | Creates output directories (no data generation; this day is API-based) |
 | `scripts/multi_species.bl` | Complete BioLang multi-species comparison pipeline |
 | `scripts/multi_species.py` | Python equivalent (Biopython, requests) |
 | `scripts/multi_species.R` | R equivalent (biomaRt, Biostrings) |
-| `python/requirements.txt` | Python dependencies |
-| `r/install.R` | R package installation |
 | `compare.md` | Language comparison (BioLang vs Python vs R) |
 | `expected/output.txt` | Expected console output |
 
 ## Quick Start
 
-```bash
-# Create output directories
-bl run init.bl
+There is no data to generate: every sequence comes from the Ensembl REST API, so all three versions need an internet connection. The BioLang script creates `results/` itself.
 
-# Run the BioLang version (requires internet)
+```bash
+# Run the BioLang version
 bl run scripts/multi_species.bl
 
 # Run the Python version
-pip install -r python/requirements.txt
 python scripts/multi_species.py
 
 # Run the R version
-Rscript r/install.R
 Rscript scripts/multi_species.R
 ```
 
@@ -55,3 +49,4 @@ After running:
 |------|-------------|
 | `results/species_comparison.csv` | Cross-species comparison table |
 | `results/brca1_orthologs.fasta` | BRCA1 protein sequences for external alignment |
+| `results/phylo_tree.svg` | The species tree drawn from a Newick string |

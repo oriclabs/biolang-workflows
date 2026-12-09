@@ -1,114 +1,149 @@
 === Step 1: Loading Count Matrix ===
 Genes: 20
-Columns: ["gene", "normal_1", "normal_2", "normal_3", "tumor_1", "tumor_2", "tumor_3"]
-gene    normal_1  normal_2  normal_3  tumor_1  tumor_2  tumor_3
-BRCA1   120       135       128       340      380      355
-TP53    450       420       440       890      920      850
-GAPDH   5000      5200      4800      5100     4900     5300
-MYC     80        75        85        450      480      420
-ACTB    3000      3100      2900      3050     2950     3100
+Columns: [gene, normal_1, normal_2, normal_3, tumor_1, tumor_2, tumor_3]
+Table: 5 rows x 7 cols
+ gene  | normal_1 | normal_2 | normal_3 | tumor_1 | tumor_2 | tumor_3
+ <str> | <int>    | <int>    | <int>    | <int>   | <int>   | <int>  
+ ------+----------+----------+----------+---------+---------+--------
+ BRCA1 | 120      | 135      | 128      | 340     | 380     | 355    
+ TP53  | 450      | 420      | 440      | 890     | 920     | 850    
+ GAPDH | 5000     | 5200     | 4800     | 5100    | 4900    | 5300   
+ MYC   | 80       | 75       | 85       | 450     | 480     | 420    
+ ACTB  | 3000     | 3100     | 2900     | 3050    | 2950    | 3100   
+
 
 === Step 2: Library Sizes ===
-sample    total
-normal_1  20813
-normal_2  21389
-normal_3  20958
-tumor_1   23486
-tumor_2   23497
-tumor_3   23376
+Table: 6 rows x 2 cols
+ sample   | total
+ <str>    | <int>
+ ---------+------
+ normal_1 | 11483
+ normal_2 | 12129
+ normal_3 | 11351
+ tumor_1  | 14171
+ tumor_2  | 14606
+ tumor_3  | 14628
+
 
 === Step 3: CPM Normalization ===
 CPM normalized (first 5 genes):
-gene    normal_1    normal_2    normal_3    tumor_1    tumor_2    tumor_3
-BRCA1   5765.2      6311.5      6111.5      14475.9    16174.9    15191.3
-TP53    21619.5     19630.3     21002.4     37889.0    39163.5    36369.3
-GAPDH   240217.1    243034.7    229095.5    217107.5   208617.1   226786.8
-MYC     3843.3      3505.5      4057.6      19156.6    20432.3    17972.8
-ACTB    144130.2    144875.9    138431.6    129848.3   125558.6   132638.9
+Table: 5 rows x 7 cols
+ gene  | normal_1 | normal_2 | normal_3 | tumor_1  | tumor_2  | tumor_3 
+ <str> | <dbl>    | <dbl>    | <dbl>    | <dbl>    | <dbl>    | <dbl>   
+ ------+----------+----------+----------+----------+----------+---------
+ BRCA1 | 10450.2  | 11130.3  | 11276.5  | 23992.7  | 26016.7  | 24268.5 
+ TP53  | 39188.4  | 34627.8  | 38763.1  | 62804.3  | 62987.8  | 58107.7 
+ GAPDH | 435426.3 | 428724.5 | 422870.2 | 359889.9 | 335478.6 | 362318.8
+ MYC   | 6966.8   | 6183.5   | 7488.3   | 31755.0  | 32863.2  | 28712.1 
+ ACTB  | 261255.8 | 255585.8 | 255484.1 | 215228.3 | 201971.8 | 211922.3
+
+cpm() for BRCA1 in normal_1: 10450.2
 
 === Step 4: TPM Normalization ===
 TPM normalized (first 5 genes):
-gene    normal_1    normal_2    normal_3    tumor_1    tumor_2    tumor_3
-BRCA1   3214.8      3518.9      3401.5      8150.2     9116.3     8550.1
-TP53    26971.3     24483.4     26179.1     47620.3    48967.0    45584.2
-GAPDH   238641.5    241543.0    226895.7    216413.8   207590.7   225700.3
-MYC     9607.1      8759.6      10130.4     48220.9    51524.5    45301.2
-ACTB    143201.7    143969.6    137264.8    129348.5   124933.4   131946.3
+Table: 5 rows x 7 cols
+ gene  | normal_1 | normal_2 | normal_3 | tumor_1  | tumor_2  | tumor_3 
+ <str> | <dbl>    | <dbl>    | <dbl>    | <dbl>    | <dbl>    | <dbl>   
+ ------+----------+----------+----------+----------+----------+---------
+ BRCA1 | 2061.5   | 2197.0   | 2232.8   | 4879.2   | 5326.6   | 4937.9  
+ TP53  | 36572.7  | 32336.7  | 36310.8  | 60423.8  | 61010.7  | 55934.7 
+ GAPDH | 476509.0 | 469468.4 | 464495.5 | 406017.9 | 381040.4 | 408973.5
+ MYC   | 5822.1   | 5170.7   | 6281.2   | 27357.4  | 28503.8  | 24748.9 
+ ACTB  | 255489.9 | 250101.4 | 250778.2 | 216983.3 | 204997.4 | 213762.9
+
 
 === Step 5: Mean Expression per Condition ===
-gene      normal_mean  tumor_mean
-BRCA1     127.7        358.3
-TP53      436.7        886.7
-GAPDH     5000.0       5100.0
-MYC       80.0         450.0
-ACTB      3000.0       3033.3
-VEGFA     200.0        620.0
-EGFR      310.0        780.0
-CDH1      520.0        155.0
-RB1       380.0        115.0
-PTEN      290.0        90.0
-APC       150.0        50.0
-KRAS      95.0         420.0
-HER2      60.0         540.0
-BCL2      340.0        120.0
-CDKN2A    260.0        70.0
-MDM2      180.0        500.0
-PIK3CA    110.0        370.0
-TERT      15.0         310.0
-IL6       45.0         380.0
-TNF       55.0         120.0
+Table: 20 rows x 3 cols
+ gene   | normal_mean | tumor_mean
+ <str>  | <dbl>       | <dbl>     
+ -------+-------------+-----------
+ BRCA1  | 127.7       | 358.3     
+ TP53   | 436.7       | 886.7     
+ GAPDH  | 5000.0      | 5100.0    
+ MYC    | 80.0        | 450.0     
+ ACTB   | 3000.0      | 3033.3    
+ VEGFA  | 200.0       | 620.0     
+ EGFR   | 310.0       | 780.0     
+ CDH1   | 520.0       | 155.0     
+ RB1    | 380.0       | 115.0     
+ PTEN   | 290.0       | 90.0      
+ APC    | 150.0       | 50.0      
+ KRAS   | 95.0        | 420.0     
+ HER2   | 60.0        | 540.0     
+ BCL2   | 340.0       | 120.0     
+ CDKN2A | 260.0       | 70.0      
+ MDM2   | 180.0       | 500.0     
+ PIK3CA | 110.0       | 370.0     
+ TERT   | 15.0        | 310.0     
+ IL6    | 45.0        | 380.0     
+ TNF    | 55.0        | 120.0     
+
 
 === Step 6: Fold Change ===
 Fold changes (first 10):
-gene    normal_mean  tumor_mean  log2fc
-BRCA1   127.7        358.3       1.49
-TP53    436.7        886.7       1.02
-GAPDH   5000.0       5100.0      0.03
-MYC     80.0         450.0       2.49
-ACTB    3000.0       3033.3      0.02
-VEGFA   200.0        620.0       1.63
-EGFR    310.0        780.0       1.33
-CDH1    520.0        155.0       -1.75
-RB1     380.0        115.0       -1.72
-PTEN    290.0        90.0        -1.69
+Table: 10 rows x 4 cols
+ gene  | normal_mean | tumor_mean | log2fc
+ <str> | <dbl>       | <dbl>      | <dbl> 
+ ------+-------------+------------+-------
+ BRCA1 | 127.7       | 358.3      | 1.49  
+ TP53  | 436.7       | 886.7      | 1.02  
+ GAPDH | 5000.0      | 5100.0     | 0.03  
+ MYC   | 80.0        | 450.0      | 2.49  
+ ACTB  | 3000.0      | 3033.3     | 0.02  
+ VEGFA | 200.0       | 620.0      | 1.63  
+ EGFR  | 310.0       | 780.0      | 1.33  
+ CDH1  | 520.0       | 155.0      | -1.75 
+ RB1   | 380.0       | 115.0      | -1.72 
+ PTEN  | 290.0       | 90.0       | -1.69 
+
 
 === Step 7: Differential Expression ===
 DE results: 20 genes
-gene    log2fc    pvalue      padj        mean_ctrl  mean_treat
-TERT    4.37      0.000012    0.000240    15.0       310.0
-MYC     2.49      0.000035    0.000350    80.0       450.0
-HER2    3.17      0.000041    0.000273    60.0       540.0
-IL6     3.08      0.000058    0.000290    45.0       380.0
-KRAS    2.14      0.000089    0.000356    95.0       420.0
+Table: 5 rows x 6 cols
+ gene  | log2fc | pvalue   | padj     | mean_a | mean_b
+ <str> | <dbl>  | <dbl>    | <dbl>    | <dbl>  | <dbl> 
+ ------+--------+----------+----------+--------+-------
+ BRCA1 | 1.48   | 0.000884 | 0.001769 | 127.7  | 358.3 
+ TP53  | 1.02   | 0.000461 | 0.001422 | 436.7  | 886.7 
+ GAPDH | 0.03   | 0.573392 | 0.603571 | 5000.0 | 5100.0
+ MYC   | 2.48   | 0.001723 | 0.00203  | 80.0   | 450.0 
+ ACTB  | 0.02   | 0.671737 | 0.671737 | 3000.0 | 3033.3
+
 
 === Step 8: Significant DE Genes ===
-Significant DE genes (|log2FC| > 1, padj < 0.05): 16
-gene      log2fc    pvalue      padj        mean_ctrl  mean_treat
-TERT      4.37      0.000012    0.000240    15.0       310.0
-HER2      3.17      0.000041    0.000273    60.0       540.0
-IL6       3.08      0.000058    0.000290    45.0       380.0
-MYC       2.49      0.000035    0.000350    80.0       450.0
-KRAS      2.14      0.000089    0.000356    95.0       420.0
-PIK3CA    1.75      0.000150    0.000500    110.0      370.0
-MDM2      1.47      0.000210    0.000600    180.0      500.0
-VEGFA     1.63      0.000180    0.000514    200.0      620.0
-EGFR      1.33      0.000320    0.000800    310.0      780.0
-TP53      1.02      0.000450    0.001000    436.7      886.7
-CDKN2A    -1.89     0.000095    0.000380    260.0      70.0
-APC       -1.58     0.000120    0.000400    150.0      50.0
-PTEN      -1.69     0.000110    0.000393    290.0      90.0
-CDH1      -1.75     0.000085    0.000356    520.0      155.0
-RB1       -1.72     0.000130    0.000433    380.0      115.0
-BCL2      -1.50     0.000200    0.000571    340.0      120.0
-Upregulated in tumor: 10
+Significant DE genes (|log2FC| > 1, padj < 0.05): 18
+Table: 18 rows x 6 cols
+ gene   | log2fc | pvalue   | padj     | mean_a | mean_b
+ <str>  | <dbl>  | <dbl>    | <dbl>    | <dbl>  | <dbl> 
+ -------+--------+----------+----------+--------+-------
+ CDH1   | -1.74  | 0.000067 | 0.000881 | 520.0  | 155.0 
+ RB1    | -1.72  | 0.000088 | 0.000881 | 380.0  | 115.0 
+ PTEN   | -1.68  | 0.000231 | 0.001156 | 290.0  | 90.0  
+ BCL2   | -1.49  | 0.000196 | 0.001156 | 340.0  | 120.0 
+ TP53   | 1.02   | 0.000461 | 0.001422 | 436.7  | 886.7 
+ VEGFA  | 1.63   | 0.000553 | 0.001422 | 200.0  | 620.0 
+ EGFR   | 1.33   | 0.000535 | 0.001422 | 310.0  | 780.0 
+ APC    | -1.57  | 0.000602 | 0.001422 | 150.0  | 50.0  
+ CDKN2A | -1.88  | 0.00064  | 0.001422 | 260.0  | 70.0  
+ BRCA1  | 1.48   | 0.000884 | 0.001769 | 127.7  | 358.3 
+ MDM2   | 1.47   | 0.001043 | 0.001896 | 180.0  | 500.0 
+ KRAS   | 2.13   | 0.001217 | 0.001941 | 95.0   | 420.0 
+ HER2   | 3.15   | 0.001359 | 0.001941 | 60.0   | 540.0 
+ PIK3CA | 1.74   | 0.001321 | 0.001941 | 110.0  | 370.0 
+ MYC    | 2.48   | 0.001723 | 0.00203  | 80.0   | 450.0 
+ TERT   | 4.28   | 0.001726 | 0.00203  | 15.0   | 310.0 
+ IL6    | 3.05   | 0.001641 | 0.00203  | 45.0   | 380.0 
+ TNF    | 1.11   | 0.004919 | 0.005466 | 55.0   | 120.0 
+
+Upregulated in tumor: 12
 Downregulated in tumor: 6
 
 === Step 9: Multiple Testing Correction ===
 Raw vs Adjusted p-values:
   0.001 -> 0.007
   0.01 -> 0.035
-  0.03 -> 0.07
-  0.04 -> 0.07
+  0.03 -> 0.0686
+  0.04 -> 0.0686
   0.049 -> 0.0686
   0.06 -> 0.07
   0.1 -> 0.1
@@ -116,9 +151,10 @@ Raw vs Adjusted p-values:
 === Step 10: Visualization ===
 Generating volcano plot...
 Generating MA plot...
+Saved results/volcano.svg and results/ma_plot.svg
 
 === Step 11: Export Results ===
-Saved 16 significant genes to results/significant_genes.csv
+Saved 18 significant genes to results/significant_genes.csv
 Saved fold changes for 20 genes to results/fold_changes.csv
 
 === Pipeline complete ===

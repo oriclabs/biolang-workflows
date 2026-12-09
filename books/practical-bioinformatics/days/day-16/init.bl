@@ -1,39 +1,37 @@
 # Day 16: Pathway and Enrichment Analysis
 # Generates data/hallmark.gmt, data/de_results.csv, data/ranked_genes.csv
 #
-# Data sources:
-#   GMT file: Real MSigDB Hallmark gene sets (Liberzon et al., Cell Syst
-#     1(6):417-425, 2015). Gene set names and member genes are from the
-#     actual MSigDB H collection v2023.2. Subsetted to 15-30 members each.
-#   DE results: Representative of LPS-stimulated human monocyte-derived
-#     macrophages vs unstimulated (4h timepoint). Based on patterns from
-#     Baillie et al., PNAS 114(27):E5434-E5443, 2017 and Decker et al.,
-#     Immunol Rev 227(1):75-86, 2009. Gene names and directions real;
-#     exact values representative.
-#   Ranked genes: Derived from DE results, score = -log10(pvalue) * sign(log2FC)
+# The data are a constructed teaching example, not measurements:
+#   GMT file: 8 gene sets named after MSigDB Hallmark-style themes (Liberzon
+#     et al., Cell Syst 1(6):417-425, 2015). Each holds 15 well-known genes
+#     chosen by function; the real MSigDB sets are larger and their members
+#     differ.
+#   DE results: tumor vs normal tissue for 50 genes. Oncogenes and growth
+#     signalling genes go up, tumour suppressors go down, cell cycle genes all
+#     rise by less than 2-fold, housekeeping genes do not change. padj is the
+#     Benjamini-Hochberg adjustment of the 50 p-values.
+#   Ranked genes: 100 genes scored by log2 fold change, sorted from most up to
+#     most down: the 50 genes of the DE table plus 50 more with small changes.
 
-print("Setting up Day 16: Pathway and Enrichment Analysis")
-print("Generating data files...")
+println("Setting up Day 16: Pathway and Enrichment Analysis")
+println("Generating data files...")
 
 # Create output directories
 mkdir("data")
 mkdir("results")
 
-# ── Hallmark GMT file: 10 real MSigDB Hallmark gene sets ─────────────
+# ── GMT file: 8 Hallmark-style gene sets, 15 genes each ──────────────
 # Format: SET_NAME<tab>description<tab>gene1<tab>gene2<tab>...
-# Gene members are actual members of these Hallmark sets.
 
 let gmt_lines = [
-    "HALLMARK_TNFA_SIGNALING_VIA_NFKB\tGenes regulated by NF-kB in response to TNF\tTNFAIP3\tNFKBIA\tCCL2\tCXCL1\tCXCL2\tCXCL3\tIL1B\tIL6\tIL8\tICAM1\tVCAM1\tSOCS3\tJUNB\tIRF1\tBIRC3\tTRAF1\tRELB\tNFKB2\tTNIP1\tPTGS2\tCSF2\tBCL3\tTNFAIP2\tLIF",
-    "HALLMARK_INFLAMMATORY_RESPONSE\tGenes defining inflammatory response\tIL1A\tIL1B\tIL6\tTNF\tCXCL8\tCCL2\tCCL3\tCCL4\tCCL5\tCXCL10\tCXCL11\tIFNG\tIL12B\tIL18\tIL33\tPTGS2\tALOX5\tTLR2\tTLR4\tMYD88\tNLRP3\tCASP1\tNFKB1\tRELA\tSTAT1",
-    "HALLMARK_INTERFERON_GAMMA_RESPONSE\tGenes up-regulated in response to IFNG\tSTAT1\tIRF1\tIRF8\tGBP1\tGBP2\tGBP4\tGBP5\tIDO1\tCIITA\tTAP1\tTAP2\tPSMB8\tPSMB9\tPSMB10\tHLA-A\tHLA-B\tHLA-C\tB2M\tCXCL9\tCXCL10\tCXCL11\tICAM1\tCD274\tSOCS1\tIFIT1\tIFIT2\tIFIT3",
-    "HALLMARK_INTERFERON_ALPHA_RESPONSE\tGenes up-regulated in response to IFNA\tISG15\tMX1\tMX2\tOAS1\tOAS2\tOAS3\tIFIT1\tIFIT2\tIFIT3\tIFI44\tIFI44L\tRSAD2\tIFI6\tIFI27\tISG20\tSTAT1\tSTAT2\tIRF7\tIRF9\tBST2\tHERC5\tUSP18\tTRIM25",
-    "HALLMARK_IL6_JAK_STAT3_SIGNALING\tGenes up-regulated by IL6 via STAT3\tSTAT3\tSOCS3\tBCL2L1\tMCL1\tMYC\tCCND1\tJUNB\tPIM1\tIL6\tIL6R\tIL6ST\tJAK1\tJAK2\tTYK2\tIL10\tIL21\tOSM\tLIF\tIL4R\tSTAT1\tCEBPD",
-    "HALLMARK_APOPTOSIS\tGenes mediating programmed cell death\tBAX\tBAK1\tBID\tBIM\tBBC3\tPMAIP1\tBCL2\tBCL2L1\tMCL1\tXIAP\tBIRC5\tCASP3\tCASP7\tCASP8\tCASP9\tCYCS\tAPAF1\tDIABLO\tAIFM1\tFAS\tFASLG\tTRAIL\tTNFRSF10A\tTNFRSF10B\tTP53",
-    "HALLMARK_P53_PATHWAY\tGenes involved in p53 networks\tTP53\tMDM2\tMDM4\tCDKN1A\tCDKN2A\tBAX\tBBC3\tPMAIP1\tGADD45A\tGADD45B\tSESN1\tSESN2\tSFN\tDDB2\tPCNA\tRRM2B\tFDXR\tTIGAR\tPTEN\tTSC2\tSERPINE1\tTP53INP1\tPERP\tFAS\tEI24",
-    "HALLMARK_MYC_TARGETS_V1\tA subgroup of genes regulated by MYC\tMYC\tNCL\tNPM1\tNOP56\tNOP58\tFBL\tDKC1\tNHP2\tGAR1\tRPL5\tRPL11\tRPS6\tRPS8\tRPS14\tEIF4E\tEIF4A1\tEIF4G1\tCCND2\tCDK4\tLDHA\tSLC2A1\tSRRM1\tHNRNPA1\tPHB",
-    "HALLMARK_E2F_TARGETS\tGenes encoding cell cycle related targets of E2F\tE2F1\tE2F2\tCCNA2\tCCNE1\tCDK2\tCDC6\tCDC45\tMCM2\tMCM3\tMCM4\tMCM5\tMCM6\tMCM7\tORC1\tPCNA\tRFC1\tRFC2\tRFC3\tPOLA1\tPOLD1\tPOLE\tRRM1\tRRM2\tRPA1\tTOP2A\tBRCA1",
-    "HALLMARK_OXIDATIVE_PHOSPHORYLATION\tGenes encoding mitochondrial OXPHOS components\tNDUFA1\tNDUFA2\tNDUFA4\tNDUFB1\tNDUFB3\tNDUFS1\tNDUFS2\tNDUFS3\tSDHA\tSDHB\tSDHC\tUQCRC1\tUQCRC2\tCYC1\tCOX4I1\tCOX5A\tCOX5B\tCOX6A1\tCOX7A1\tATP5F1A\tATP5F1B\tATP5MC1\tATP5PO\tCYCS"
+    "HALLMARK_DNA_REPAIR\tDNA damage repair\tBRCA1\tBRCA2\tRAD51\tATM\tATR\tCHEK1\tCHEK2\tPALB2\tXRCC1\tPARP1\tMLH1\tMSH2\tERCC1\tFANCA\tRAD50",
+    "HALLMARK_P53_PATHWAY\tp53 signalling and targets\tTP53\tMDM2\tCDKN1A\tCDKN2A\tBAX\tBBC3\tPMAIP1\tGADD45A\tSESN1\tRB1\tPTEN\tTP53I3\tFAS\tDDB2\tZMAT3",
+    "HALLMARK_APOPTOSIS\tProgrammed cell death\tBCL2\tBAX\tBAK1\tBID\tCASP3\tCASP8\tCASP9\tCYCS\tAPAF1\tXIAP\tBIRC5\tFAS\tFASLG\tMCL1\tDIABLO",
+    "HALLMARK_CELL_CYCLE\tCell cycle progression and mitosis\tCDK1\tCDK2\tCCNA2\tCCNB1\tCCNE1\tE2F1\tMCM2\tMCM3\tPCNA\tPLK1\tAURKA\tBUB1\tCDC20\tTOP2A\tMKI67",
+    "HALLMARK_RAS_SIGNALING\tRAS/MAPK growth factor signalling\tKRAS\tNRAS\tHRAS\tBRAF\tRAF1\tMAP2K1\tMAPK1\tMAPK3\tEGFR\tERBB2\tNF1\tSOS1\tGRB2\tSHC1\tPIK3CA",
+    "HALLMARK_PI3K_AKT_MTOR_SIGNALING\tPI3K/AKT/mTOR signalling\tPIK3CA\tPIK3R1\tAKT1\tAKT2\tMTOR\tPTEN\tTSC1\tTSC2\tRHEB\tRPS6KB1\tEIF4EBP1\tPDPK1\tFOXO3\tGSK3B\tRICTOR",
+    "HALLMARK_OXIDATIVE_PHOSPHORYLATION\tMitochondrial respiration\tNDUFA1\tNDUFA4\tNDUFB3\tNDUFS1\tNDUFS2\tSDHA\tSDHB\tUQCRC1\tUQCRC2\tCYC1\tCOX4I1\tCOX5A\tATP5F1A\tATP5F1B\tATP5PO",
+    "HALLMARK_INFLAMMATORY_RESPONSE\tInflammatory signalling\tIL1A\tIL1B\tIL6\tTNF\tCXCL8\tCCL2\tCCL3\tCXCL10\tPTGS2\tTLR2\tTLR4\tMYD88\tNFKB1\tRELA\tNLRP3"
 ]
 
 let gmt_content = ""
@@ -45,69 +43,68 @@ for i in range(0, len(gmt_lines)) {
     }
 }
 write_text("data/hallmark.gmt", gmt_content)
-print("  Created data/hallmark.gmt (10 real MSigDB Hallmark gene sets)")
+println("  Created data/hallmark.gmt (8 gene sets, 15 genes each)")
 
-# ── DE results: LPS-stimulated macrophages (4h) vs unstimulated ──────
-# 50 genes: inflammatory/immune genes upregulated, OXPHOS/cell cycle
-# genes downregulated or stable, housekeeping unchanged.
+# ── DE results: tumor vs normal ───────────────────────────────────────
+# 50 genes; 20 pass |log2FC| > 1 and padj < 0.05.
 
 let header = "gene,log2fc,baseMean,pvalue,padj"
 let rows = [
-    # Strongly upregulated — NF-kB targets and inflammatory cytokines
-    "TNF,5.82,4320,1.4e-62,3.8e-59",
-    "IL1B,6.45,5870,2.1e-71,1.2e-67",
-    "IL6,5.21,3680,8.7e-55,1.6e-51",
-    "CXCL8,6.12,6240,4.3e-68,1.7e-64",
-    "CCL2,4.87,3120,9.5e-48,1.3e-44",
-    "CCL3,5.54,4510,3.2e-58,7.4e-55",
-    "CCL4,5.31,4180,6.8e-56,1.4e-52",
-    "CXCL10,4.62,2870,1.1e-44,1.2e-41",
-    "PTGS2,4.38,2540,5.6e-41,5.1e-38",
-    "NFKBIA,3.95,2180,2.3e-36,1.7e-33",
-    "TNFAIP3,3.72,1950,7.8e-33,4.9e-30",
-    "SOD2,3.45,1720,4.1e-29,2.2e-26",
-    "IRF1,3.21,1540,1.6e-26,7.4e-24",
-    "SOCS3,2.98,1380,8.2e-24,3.3e-21",
-    "ICAM1,2.75,1210,3.5e-21,1.2e-18",
-    "STAT1,2.52,1850,9.1e-19,2.8e-16",
-    "IDO1,2.31,920,4.7e-16,1.3e-13",
-    "NLRP3,2.08,780,2.3e-13,5.5e-11",
-    # Downregulated — OXPHOS and metabolic genes suppressed by LPS
-    "NDUFS1,-1.95,1640,3.8e-14,9.8e-12",
-    "SDHA,-1.72,1420,1.5e-11,3.2e-09",
-    "UQCRC1,-1.54,1180,6.2e-09,1.1e-06",
-    "COX5A,-1.38,1050,8.4e-08,1.3e-05",
-    "ATP5F1A,-1.21,980,5.7e-06,0.00076",
-    "IDH2,-1.85,1350,7.1e-13,1.9e-10",
-    "OGDH,-1.45,1120,2.9e-09,5.4e-07",
-    "CS,-1.62,1280,4.5e-10,9.6e-08",
-    # Downregulated — cell cycle genes (macrophages exit cycle)
-    "MKI67,-2.12,860,8.6e-16,2.5e-13",
-    "CCNA2,-1.78,720,3.2e-12,7.5e-10",
-    "CDK2,-1.35,640,1.1e-08,1.8e-06",
-    "MCM3,-1.52,780,5.8e-10,1.2e-07",
-    # Moderate / borderline
-    "CD274,1.45,680,3.2e-06,0.00042",
-    "TLR4,0.92,1520,0.00025,0.024",
-    "MYD88,0.78,1340,0.0012,0.088",
-    "JAK2,0.65,1180,0.0045,0.24",
-    "TRAF6,0.82,850,0.0018,0.12",
-    "CASP1,1.15,920,0.000065,0.0071",
-    "BCL2,-0.72,1080,0.0065,0.31",
-    "MCL1,0.58,1250,0.012,0.42",
-    # Housekeeping — not significant
-    "GAPDH,0.09,8240,0.68,0.96",
-    "ACTB,-0.06,9120,0.79,0.98",
-    "B2M,0.12,6850,0.55,0.93",
-    "RPL13A,0.04,7430,0.87,0.99",
-    "HPRT1,-0.08,3650,0.72,0.96",
-    "TBP,0.05,2780,0.84,0.98",
-    "PPIA,-0.03,5120,0.91,0.99",
-    "RPLP0,0.07,6940,0.74,0.97",
-    "UBC,-0.11,5830,0.52,0.91",
-    "SDHA_HK,0.02,4160,0.95,0.99",
-    "YWHAZ,-0.06,4570,0.78,0.97",
-    "HMBS,0.08,2340,0.69,0.95"
+    # Up in tumors: oncogenes, growth signalling, BRCA1/RAD51
+    "EGFR,3.12,2840,2.1e-14,1e-12",
+    "ERBB2,2.91,3120,8.4e-13,2.1e-11",
+    "KRAS,2.67,1960,3.6e-12,6e-11",
+    "BRCA1,2.45,1240,1.9e-10,1.6e-09",
+    "MDM2,2.08,1580,4.2e-09,2.6e-08",
+    "MYC,1.96,4210,7.7e-09,4.3e-08",
+    "PIK3CA,1.74,1370,1.3e-07,5.9e-07",
+    "BRAF,1.58,1110,5.8e-07,2.2e-06",
+    "CDK4,1.45,2260,2.4e-06,8e-06",
+    "CCND1,1.32,3480,9.1e-06,2.7e-05",
+    "RAD51,1.21,760,4.4e-05,9.6e-05",
+    # Down in tumors: tumour suppressors
+    "CDKN2A,-2.62,640,5.5e-12,6.9e-11",
+    "TP53,-2.31,2970,6.3e-11,6.3e-10",
+    "RB1,-2.05,1830,2.8e-09,2e-08",
+    "PTEN,-1.88,2150,1.6e-08,8e-08",
+    "APC,-1.67,1290,3.9e-07,1.6e-06",
+    "BRCA2,-1.52,880,1.2e-06,4.3e-06",
+    "ATM,-1.41,1420,6.7e-06,2.1e-05",
+    "NF1,-1.26,1650,2.2e-05,5.5e-05",
+    "VHL,-1.12,970,0.00011,0.00021",
+    # Cell cycle: consistently up, but each by less than 2-fold
+    "TOP2A,0.96,1890,9.6e-06,2.7e-05",
+    "PLK1,0.94,820,1.4e-05,3.7e-05",
+    "CCNB1,0.92,1340,2.6e-05,6.2e-05",
+    "MKI67,0.89,1560,5.1e-05,0.00011",
+    "CDK1,0.88,1180,3.1e-05,7e-05",
+    "E2F1,0.85,690,8.2e-05,0.00016",
+    "CCNA2,0.81,1020,0.00017,0.00031",
+    "AURKA,0.78,740,0.00062,0.0011",
+    "CDK2,0.74,1460,0.00048,0.00086",
+    "MCM2,0.71,1270,0.00094,0.0016",
+    "CCNE1,0.67,580,0.0019,0.0031",
+    "PCNA,0.63,3360,0.0033,0.0052",
+    # Apoptosis and checkpoint genes: small changes
+    "BCL2,-0.82,1150,0.0042,0.0064",
+    "CDKN1A,-0.58,2480,0.012,0.018",
+    "CHEK2,0.52,930,0.028,0.04",
+    "CASP9,-0.44,860,0.047,0.065",
+    "MCL1,0.41,3050,0.064,0.086",
+    "BAX,0.35,1720,0.081,0.11",
+    "TSC1,-0.34,1080,0.11,0.14",
+    "CASP3,-0.21,1390,0.29,0.36",
+    # Housekeeping genes: unchanged
+    "GAPDH,0.05,15400,0.81,0.88",
+    "ACTB,-0.08,18200,0.72,0.82",
+    "B2M,0.12,9800,0.54,0.66",
+    "RPLP0,0.03,8650,0.9,0.92",
+    "HPRT1,-0.06,2310,0.77,0.86",
+    "TBP,0.02,1240,0.93,0.93",
+    "PPIA,-0.04,7120,0.85,0.9",
+    "UBC,0.10,11300,0.61,0.73",
+    "YWHAZ,-0.03,6480,0.88,0.92",
+    "HMBS,0.09,1870,0.69,0.8"
 ]
 
 let content = header
@@ -115,66 +112,113 @@ for row in rows {
     content = content + "\n" + row
 }
 write_text("data/de_results.csv", content)
-print("  Created data/de_results.csv (50 genes, LPS-stimulated macrophages)")
+println("  Created data/de_results.csv (50 genes, tumor vs normal)")
 
-# ── Ranked genes: score = -log10(pvalue) * sign(log2FC) ──────────────
+# ── Ranked genes: score = log2 fold change ────────────────────────────
 # Sorted from most upregulated to most downregulated
 
 let ranked_header = "gene,score"
 let ranked_rows = [
-    # Strongly upregulated (high positive score)
-    "IL1B,70.68",
-    "CXCL8,67.37",
-    "TNF,61.85",
-    "CCL3,57.49",
-    "CCL4,55.17",
-    "IL6,54.06",
-    "CCL2,47.02",
-    "CXCL10,43.96",
-    "PTGS2,40.25",
-    "NFKBIA,35.64",
-    "TNFAIP3,32.11",
-    "SOD2,28.39",
-    "IRF1,25.80",
-    "SOCS3,23.09",
-    "ICAM1,20.46",
-    "STAT1,18.04",
-    "IDO1,15.33",
-    "NLRP3,12.64",
-    "CD274,5.49",
-    "CASP1,4.19",
-    "TLR4,3.60",
-    "TRAF6,2.74",
-    "MYD88,2.92",
-    "JAK2,2.35",
-    "MCL1,1.92",
-    # Near zero — housekeeping
-    "GAPDH,0.17",
-    "ACTB,-0.10",
-    "B2M,0.26",
-    "RPL13A,0.06",
-    "HPRT1,-0.14",
-    "TBP,0.08",
+    "EGFR,3.12",
+    "ERBB2,2.91",
+    "KRAS,2.67",
+    "BRCA1,2.45",
+    "MDM2,2.08",
+    "MYC,1.96",
+    "PIK3CA,1.74",
+    "BRAF,1.58",
+    "CDK4,1.45",
+    "CCND1,1.32",
+    "RAD51,1.21",
+    "TOP2A,0.96",
+    "PLK1,0.94",
+    "CCNB1,0.92",
+    "MKI67,0.89",
+    "CDK1,0.88",
+    "E2F1,0.85",
+    "CCNA2,0.81",
+    "AURKA,0.78",
+    "CDK2,0.74",
+    "MCM2,0.71",
+    "CDC20,0.69",
+    "CCNE1,0.67",
+    "BUB1,0.66",
+    "PCNA,0.63",
+    "MCM3,0.62",
+    "BIRC5,0.57",
+    "CHEK2,0.52",
+    "CHEK1,0.48",
+    "MCL1,0.41",
+    "CXCL8,0.38",
+    "BAX,0.35",
+    "PARP1,0.33",
+    "IL6,0.31",
+    "AKT1,0.29",
+    "FANCA,0.27",
+    "RAF1,0.25",
+    "XIAP,0.23",
+    "SHC1,0.22",
+    "ATR,0.21",
+    "MAP2K1,0.19",
+    "CYCS,0.18",
+    "MTOR,0.17",
+    "NRAS,0.16",
+    "MAPK3,0.15",
+    "MSH2,0.14",
+    "PMAIP1,0.13",
+    "B2M,0.12",
+    "HRAS,0.11",
+    "UBC,0.10",
+    "HMBS,0.09",
+    "XRCC1,0.08",
+    "MAPK1,0.07",
+    "BAK1,0.06",
+    "GAPDH,0.05",
+    "DIABLO,0.04",
+    "RPLP0,0.03",
+    "TBP,0.02",
+    "GRB2,0.01",
+    "UQCRC1,0.00",
+    "SDHA,-0.02",
+    "YWHAZ,-0.03",
     "PPIA,-0.04",
-    "RPLP0,0.13",
-    "UBC,-0.28",
-    "SDHA_HK,0.02",
-    "YWHAZ,-0.11",
-    "HMBS,0.16",
-    # Moderate down
-    "BCL2,-2.19",
-    # Strongly downregulated (high negative score)
-    "CDK2,-7.96",
-    "ATP5F1A,-5.24",
-    "COX5A,-7.08",
-    "OGDH,-8.54",
-    "MCM3,-9.24",
-    "UQCRC1,-8.21",
-    "SDHA,-10.82",
-    "CCNA2,-11.49",
-    "IDH2,-12.15",
-    "NDUFS1,-13.42",
-    "MKI67,-15.07"
+    "BID,-0.05",
+    "HPRT1,-0.06",
+    "RAD50,-0.07",
+    "ACTB,-0.08",
+    "DDB2,-0.09",
+    "SOS1,-0.10",
+    "ERCC1,-0.11",
+    "ZMAT3,-0.12",
+    "FASLG,-0.13",
+    "NDUFS1,-0.14",
+    "TP53I3,-0.15",
+    "COX5A,-0.16",
+    "PALB2,-0.17",
+    "PIK3R1,-0.18",
+    "BBC3,-0.19",
+    "TSC2,-0.20",
+    "CASP3,-0.21",
+    "CASP8,-0.22",
+    "SESN1,-0.24",
+    "MLH1,-0.26",
+    "TNF,-0.27",
+    "APAF1,-0.29",
+    "GADD45A,-0.31",
+    "TSC1,-0.34",
+    "FAS,-0.36",
+    "CASP9,-0.44",
+    "CDKN1A,-0.58",
+    "BCL2,-0.82",
+    "VHL,-1.12",
+    "NF1,-1.26",
+    "ATM,-1.41",
+    "BRCA2,-1.52",
+    "APC,-1.67",
+    "PTEN,-1.88",
+    "RB1,-2.05",
+    "TP53,-2.31",
+    "CDKN2A,-2.62"
 ]
 
 let ranked_content = ranked_header
@@ -182,6 +226,6 @@ for row in ranked_rows {
     ranked_content = ranked_content + "\n" + row
 }
 write_text("data/ranked_genes.csv", ranked_content)
-print("  Created data/ranked_genes.csv (50 genes, ranked by -log10(p)*sign(FC))")
+println("  Created data/ranked_genes.csv (100 genes, ranked by log2 fold change)")
 
-print("\nSetup complete. Run: bl scripts/enrichment.bl")
+println("\nSetup complete. Run: bl run scripts/enrichment.bl")

@@ -23,7 +23,7 @@
 ```
 # BioLang — built-in CSV, table operations
 let sheet = read_csv("data/sample_sheet.csv")
-let files = sheet |> select("fastq_file") |> flatten()
+let files = col(sheet, "fastq_file")
 
 # Python — csv.DictReader
 with open(path) as f:

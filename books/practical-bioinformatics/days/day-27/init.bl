@@ -55,7 +55,7 @@ write_lines("data/qc_reads.fasta", qc_reads)
 # --- Library modules (reusable functions, unchanged) ---
 let seq_utils = [
     "fn validate_dna(seq) {",
-    "    let upper_seq = upper(seq)",
+    "    let upper_seq = upper(str(seq))",
     "    let valid = \"ACGTN\"",
     "    let chars = split(upper_seq, \"\")",
     "    let invalid = chars |> filter(|c| contains(valid, c) == false)",
@@ -67,7 +67,7 @@ let seq_utils = [
     "",
     "fn classify_gc(seq) {",
     "    let clean = validate_dna(seq)",
-    "    let gc = gc_content(clean)",
+    "    let gc = gc_content(dna(clean))",
     "    if gc > 0.6 {",
     "        return { class: \"high\", gc: gc, label: \"GC-rich\" }",
     "    } else if gc < 0.4 {",
@@ -89,10 +89,10 @@ let seq_utils = [
     "",
     "fn batch_gc(sequences) {",
     "    sequences |> map(|seq| {",
-    "        let result = classify_gc(seq.sequence)",
+    "        let result = classify_gc(seq.seq)",
     "        {",
     "            id: seq.id,",
-    "            length: len(seq.sequence),",
+    "            length: len(seq.seq),",
     "            gc: result.gc,",
     "            class: result.class,",
     "            label: result.label",
@@ -120,7 +120,7 @@ write_lines("lib/seq_utils.bl", seq_utils)
 
 let qc_module = [
     "fn length_stats(sequences) {",
-    "    let lengths = sequences |> map(|s| len(s.sequence))",
+    "    let lengths = sequences |> map(|s| len(s.seq))",
     "    return {",
     "        count: len(lengths),",
     "        min_len: min(lengths),",
@@ -131,7 +131,7 @@ let qc_module = [
     "}",
     "",
     "fn gc_distribution(sequences) {",
-    "    let gc_values = sequences |> map(|s| gc_content(s.sequence))",
+    "    let gc_values = sequences |> map(|s| gc_content(s.seq))",
     "    return {",
     "        mean_gc: mean(gc_values),",
     "        min_gc: min(gc_values),",
@@ -142,8 +142,8 @@ let qc_module = [
     "",
     "fn flag_outliers(sequences, min_len, max_len, min_gc, max_gc) {",
     "    sequences |> map(|s| {",
-    "        let gc = gc_content(s.sequence)",
-    "        let slen = len(s.sequence)",
+    "        let gc = gc_content(s.seq)",
+    "        let slen = len(s.seq)",
     "        let flags = []",
     "        if slen < min_len { flags = flags + [\"too_short\"] }",
     "        if slen > max_len { flags = flags + [\"too_long\"] }",
@@ -181,12 +181,12 @@ let qc_module = [
     "        f\"Passing QC: {summary.passing}\",",
     "        f\"Failing QC: {summary.failing}\",",
     "        f\"Length range: {summary.length.min_len}-{summary.length.max_len}\",",
-    "        f\"Mean length: {summary.length.mean_len}\",",
-    "        f\"Mean GC: {summary.gc.mean_gc}\",",
-    "        f\"GC stdev: {summary.gc.stdev_gc}\"",
+    "        f\"Mean length: {summary.length.mean_len:.1f}\",",
+    "        f\"Mean GC: {summary.gc.mean_gc:.4f}\",",
+    "        f\"GC stdev: {summary.gc.stdev_gc:.4f}\"",
     "    ]",
     "}"
 ]
 write_lines("lib/qc.bl", qc_module)
 
-print("Day 27 data initialized: RefSeq CDS sequences for 10 cancer genes, lib modules")
+println("Day 27 data initialized: RefSeq CDS sequences for 10 cancer genes, lib modules")

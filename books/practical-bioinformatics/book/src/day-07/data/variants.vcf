@@ -1,0 +1,18 @@
+##fileformat=VCFv4.3
+##source=ClinVar
+##reference=GRCh38
+##INFO=<ID=DP,Number=1,Type=Integer,Description="Read Depth">
+##INFO=<ID=CLNSIG,Number=1,Type=String,Description="Clinical significance">
+##FILTER=<ID=PASS,Description="All filters passed">
+##FILTER=<ID=LowQual,Description="Low quality variant">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
+chr17	7675088	rs28934578	C	T	99	PASS	DP=85;CLNSIG=Pathogenic
+chr17	7674220	rs11540652	G	A	99	PASS	DP=92;CLNSIG=Pathogenic
+chr17	7674221	rs28934576	C	T	99	PASS	DP=78;CLNSIG=Pathogenic
+chr17	7673802	rs28934574	C	A	95	PASS	DP=65;CLNSIG=Pathogenic
+chr17	7673700	rs121912651	C	T	88	PASS	DP=55;CLNSIG=Pathogenic
+chr17	7674872	rs587782144	G	A	75	PASS	DP=42;CLNSIG=Likely_pathogenic
+chr17	7675170	rs1042522	G	C	99	PASS	DP=120;CLNSIG=Benign
+chr17	7673535	rs28934575	G	C	45	PASS	DP=30;CLNSIG=Pathogenic
+chr17	7674858	rs730882018	C	T	12	LowQual	DP=5;CLNSIG=Uncertain_significance
+chr17	7673779	rs483352695	CT	C	65	PASS	DP=48;CLNSIG=Pathogenic

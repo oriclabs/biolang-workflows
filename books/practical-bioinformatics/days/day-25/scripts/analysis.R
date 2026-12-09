@@ -4,8 +4,12 @@
 library(jsonlite)
 suppressPackageStartupMessages(library(futile.logger))
 
-flog.appender(appender.tee("data/output/pipeline.log"))
-flog.threshold(INFO)
+# Errors are logged with timestamps to data/output/pipeline.log (set up in
+# main); the terminal gets one plain line per file.
+invisible(flog.threshold(INFO))
+
+# A float the way BioLang prints it: 70.0 rather than 70
+num <- function(v) if (v == round(v)) sprintf("%.1f", v) else as.character(v)
 
 classify_error <- function(err_msg) {
   msg <- tolower(as.character(err_msg))
@@ -38,9 +42,15 @@ parse_fastq <- function(path) {
 
   records <- list()
   i <- 1
-  while (i + 3 <= length(lines)) {
+  while (i <= length(lines)) {
     if (!startsWith(lines[i], "@")) {
       stop(paste("Expected @ at line", i, "got:", substr(lines[i], 1, 20)))
+    }
+    if (i + 3 > length(lines)) {
+      stop(paste("Record at line", i, "is truncated"))
+    }
+    if (!startsWith(lines[i + 2], "+")) {
+      stop(paste("Expected + at line", i + 2, "got:", substr(lines[i + 2], 1, 20)))
     }
     records[[length(records) + 1]] <- list(
       id = substring(lines[i], 2),
@@ -114,11 +124,17 @@ save_error_log <- function(path) {
 process_file <- function(path) {
   filename <- basename(path)
 
+  if (file.exists(path) && file.size(path) == 0) {
+    log_error_entry(filename, "WARN", "Empty file, skipping")
+    cat(sprintf("  %s: skipped (empty file)\n", filename))
+    return(NULL)
+  }
   valid <- tryCatch({
     validate_fastq_file(path)
     TRUE
   }, error = function(e) {
     log_error_entry(filename, "ERROR", conditionMessage(e))
+    cat(sprintf("  %s: failed (see error log)\n", filename))
     FALSE
   })
   if (!valid) return(NULL)
@@ -128,6 +144,7 @@ process_file <- function(path) {
     error = function(e) {
       log_error_entry(filename, "ERROR",
                       paste("FASTQ parse failed:", conditionMessage(e)))
+      cat(sprintf("  %s: failed (not valid FASTQ)\n", filename))
       NULL
     }
   )
@@ -135,6 +152,7 @@ process_file <- function(path) {
 
   if (length(records) == 0) {
     log_error_entry(filename, "WARN", "No records found, skipping")
+    cat(sprintf("  %s: skipped (no FASTQ records)\n", filename))
     return(NULL)
   }
 
@@ -142,16 +160,15 @@ process_file <- function(path) {
     nchar(r$sequence) == nchar(r$quality)
   }, records)
 
+  filtered <- quality_filter(valid_recs, min_qual = 20)
+  cat(sprintf("  %s: %d records, %d valid, %d passed QC\n", filename, length(records),
+              length(valid_recs), length(filtered)))
+
   if (length(valid_recs) < length(records)) {
     dropped <- length(records) - length(valid_recs)
     log_error_entry(filename, "WARN",
                     paste(dropped, "records had seq/qual length mismatch"))
   }
-
-  filtered <- tryCatch(
-    quality_filter(valid_recs, min_qual = 20),
-    error = function(e) valid_recs
-  )
 
   if (length(filtered) == 0) {
     log_error_entry(filename, "WARN",
@@ -171,15 +188,15 @@ process_file <- function(path) {
     valid_records = length(valid_recs),
     passed_qc = length(filtered),
     pct_passed = if (length(valid_recs) > 0) {
-      as.integer(length(filtered) * 100 / length(valid_recs))
-    } else { 0L },
-    mean_gc = round(mean_gc, 4),
+      length(filtered) * 100 / length(valid_recs)
+    } else { 0 },
+    mean_gc = mean_gc,
     stringsAsFactors = FALSE
   )
 }
 
 summarize_run <- function(total, successes, failures) {
-  success_rate <- if (total > 0) as.integer(successes * 100 / total) else 0L
+  success_rate <- if (total > 0) successes * 100 / total else 0
   status <- if (failures == 0) {
     "COMPLETE"
   } else if (success_rate > 90) {
@@ -202,10 +219,11 @@ main <- function() {
   input_dir <- "data/fastq"
   output_dir <- "data/output"
   dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
+  invisible(flog.appender(appender.file(file.path(output_dir, "pipeline.log"))))
 
   files <- tryCatch({
     ff <- list.files(input_dir, pattern = "\\.fastq$", full.names = FALSE)
-    sort(ff)
+    sort(ff, method = "radix")
   }, error = function(e) {
     log_error_entry(input_dir, "FATAL",
                     paste("Cannot list directory:", conditionMessage(e)))
@@ -217,6 +235,7 @@ main <- function() {
     stop(paste("No FASTQ files found in", input_dir))
   }
 
+  cat(sprintf("Processing %d FASTQ files from %s\n", length(files), input_dir))
   results <- list()
   for (filename in files) {
     path <- file.path(input_dir, filename)
@@ -239,6 +258,13 @@ main <- function() {
   save_error_log(file.path(output_dir, "error_log.csv"))
   write_json(summary_data, file.path(output_dir, "summary.json"),
              pretty = TRUE, auto_unbox = TRUE)
+
+  cat(sprintf("\nError log: %d entries (%s)\n", length(error_log$entries),
+              file.path(output_dir, "error_log.csv")))
+  for (e in error_log$entries) cat(sprintf("  %s  %s: %s\n", e$severity, e$source, e$message))
+  cat(sprintf("\nSummary: %d/%d files processed, %d failed (%s%% success)\n",
+              n_success, length(files), n_fail, num(summary_data$success_rate_pct)))
+  cat(sprintf("Status: %s\n", summary_data$status))
 
   flog.info("Pipeline %s: %d/%d samples processed",
             summary_data$status, n_success, length(files))

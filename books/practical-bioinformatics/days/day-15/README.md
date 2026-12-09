@@ -42,5 +42,5 @@ bl scripts/visualization.bl
 ## Data Files Generated
 
 - `data/de_results.csv` --- 50 genes with log2fc, baseMean, pvalue, padj columns
-- `data/gwas_results.csv` --- 50 variants across chromosomes with p-values
-- `data/sample.fastq` --- 10 short FASTQ reads for quality visualization
+- `data/gwas_results.csv` --- 51 variants across chromosomes with p-values
+- `data/sample.fastq` --- 25 FASTQ reads (144-149 bp) for quality visualization

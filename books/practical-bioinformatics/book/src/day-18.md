@@ -84,25 +84,25 @@ println(f"  Length: {brca1.end - brca1.start} bp")
 Expected output:
 
 ```
-BRCA1: chr17:43044295-43125483
+BRCA1: chr17:43044295-43125483(.)
   Chromosome: chr17
   Start: 43044295
   End: 43125483
   Length: 81188 bp
 ```
 
-You can also attach strand information:
+An interval prints as `chrom:start-end(strand)`; `(.)` means no strand was given. You can also attach strand information:
 
 ```bio
 # With strand information
-let gene = interval("chr17", 43044295, 43125483, "+")
+let gene = interval("chr17", 43044295, 43125483, "-")
 println(f"Strand: {gene.strand}")
 ```
 
 Expected output:
 
 ```
-Strand: +
+Strand: -
 ```
 
 The strand indicates which DNA strand the feature is on: `+` for forward, `-` for reverse. BRCA1 is on the minus strand, but for interval arithmetic the strand does not affect overlap calculations.
@@ -131,8 +131,8 @@ println(f"Total exonic bases: {total}")
 Expected output:
 
 ```
-Exon regions: 20
-Total exonic bases: 22750
+Exon regions: 37
+Total exonic bases: 14800
 ```
 
 Each record from `read_bed` has `.chrom`, `.start`, and `.end` fields, plus `.name`, `.score`, and `.strand` if present in the file.
@@ -211,16 +211,20 @@ Number of overlaps: 2
 You can also query many intervals at once:
 
 ```bio
-# Bulk overlaps --- query many intervals at once
+# Many queries --- count each one, then total them with bulk_overlaps
 let queries = [
     interval("chr17", 43045000, 43046000),
     interval("chr17", 43065000, 43066000),
     interval("chr17", 43095000, 43096000),
 ]
-let results = bulk_overlaps(tree, queries)
 for i in range(0, len(queries)) {
-    println(f"Query {i}: {len(results[i])} overlaps")
+    let q = queries[i]
+    println(f"Query {i}: {count_overlaps(tree, q.chrom, q.start, q.end)} overlaps")
 }
+
+# bulk_overlaps takes the queries as a table with chrom, start and end columns
+let query_table = queries |> map(|q| {chrom: q.chrom, start: q.start, end: q.end}) |> to_table()
+println(f"Total (bulk_overlaps): {bulk_overlaps(tree, query_table)}")
 ```
 
 Expected output:
@@ -229,17 +233,19 @@ Expected output:
 Query 0: 1 overlaps
 Query 1: 1 overlaps
 Query 2: 0 overlaps
+Total (bulk_overlaps): 2
 ```
 
-Query 0 hits the first region (43044295-43050000), Query 1 hits the second (43060000-43070000), and Query 2 falls in a gap between the third and fourth regions.
+Query 0 hits the first region (43044295-43050000), Query 1 hits the second (43060000-43070000), and Query 2 falls in a gap between the third and fourth regions. `bulk_overlaps()` returns the total number of overlaps for a whole table of queries in one call, which is much faster than a loop when there are millions of them.
 
 To find the closest region when there is no overlap:
 
 ```bio
 # Find nearest non-overlapping interval
 let lonely = interval("chr17", 43055000, 43056000)
-let nearest = query_nearest(tree, lonely.chrom, int((lonely.start + lonely.end) / 2))
-println(f"Nearest region: {nearest}")
+# query_nearest returns a table of the k nearest regions (k = 1 by default)
+let nearest = query_nearest(tree, lonely.chrom, int((lonely.start + lonely.end) / 2)) |> first()
+println(f"Nearest region: {nearest.chrom}:{nearest.start}-{nearest.end}")
 ```
 
 Expected output:
@@ -282,9 +288,9 @@ println(f"Intronic/intergenic: {len(variants) - len(exonic_variants)}")
 Expected output:
 
 ```
-Total variants: 15
-Exonic variants: 10
-Intronic/intergenic: 5
+Total variants: 17
+Exonic variants: 15
+Intronic/intergenic: 2
 ```
 
 Notice the coordinate conversion: `v.pos - 1` converts VCF's 1-based position to a 0-based start, and `v.pos` becomes the exclusive end. This creates a 1-bp interval in BED coordinates that represents the variant position.
@@ -297,7 +303,6 @@ Coverage analysis counts how many features (reads, intervals) overlap each posit
 
 ```bio
 # Compute read depth across a region
-# coverage() takes a list of [start, end] pairs
 let reads = [
     [100, 250],
     [150, 300],
@@ -305,18 +310,35 @@ let reads = [
     [400, 550],
     [420, 600],
 ]
-coverage(reads, "chr1")
+# coverage() works on an interval tree: each read becomes an interval
+let read_tree = interval_tree(reads |> map(|r| interval("chr1", r[0], r[1])))
+let cov = coverage(read_tree)
+println(f"Coverage segments: {len(cov)}")
+println(cov)
+println(f"Maximum depth: {max(cov |> map(|s| s.depth))}")
 ```
 
 Expected output:
 
 ```
-  chr1:100-600
-  ▂▄▆▆▄▂▁▁▁▁▃▃▁
-  max_depth=3  mean_depth=1.4  intervals=5
+Coverage segments: 8
+Table: 8 rows x 4 cols
+ chrom | start | end   | depth
+ <str> | <int> | <int> | <int>
+ ------+-------+-------+------
+ chr1  | 100   | 150   | 1
+ chr1  | 150   | 200   | 2
+ chr1  | 200   | 250   | 3
+ chr1  | 250   | 300   | 2
+ chr1  | 300   | 350   | 1
+ chr1  | 400   | 420   | 1
+ chr1  | 420   | 550   | 2
+ chr1  | 550   | 600   | 1
+
+Maximum depth: 3
 ```
 
-The `coverage()` function takes a list of `[start, end]` pairs and renders a sparkline showing depth across the region. The first three reads overlap at positions 200-250, giving a depth of 3. Positions 350-400 have zero coverage (a gap). This is the same algorithm used by `bedtools genomecov`.
+The `coverage()` function sweeps along each chromosome of an interval tree and returns one row per segment of constant depth. The first three reads overlap at positions 200-250, giving a depth of 3. Positions 350-400 have no row at all: zero coverage, a gap. This is the same algorithm used by `bedtools genomecov`.
 
 ---
 
@@ -324,30 +346,30 @@ The `coverage()` function takes a list of `[start, end]` pairs and renders a spa
 
 Converting between coordinate systems is something you will do constantly. Write explicit conversion functions and use them everywhere --- never do ad-hoc `+1` or `-1` adjustments scattered through your code.
 
-```text
-# Conceptual or diagnostic example; not directly executable.
+```bio
 # BED to VCF coordinates (and back)
-fn bed_to_vcf(chrom, start, end) {
+# `end` is a reserved word in BioLang, so the end coordinate is `end_pos`
+fn bed_to_vcf(chrom, start, end_pos) {
     # BED: 0-based, half-open -> VCF: 1-based
     {chrom: chrom, pos: start + 1}
 }
 
 fn vcf_to_bed(chrom, pos) {
     # VCF: 1-based -> BED: 0-based, half-open
-    {chrom: chrom, start: pos - 1, end: pos}
+    {chrom: chrom, start: pos - 1, end_pos: pos}
 }
 
 # Example
-let bed_region = {chrom: "chr17", start: 43044294, end: 43044295}
-let vcf_pos = bed_to_vcf(bed_region.chrom, bed_region.start, bed_region.end)
-println(f"BED {bed_region.start}-{bed_region.end} -> VCF pos {vcf_pos.pos}")
+let bed_region = {chrom: "chr17", start: 43044294, end_pos: 43044295}
+let vcf_pos = bed_to_vcf(bed_region.chrom, bed_region.start, bed_region.end_pos)
+println(f"BED {bed_region.start}-{bed_region.end_pos} -> VCF pos {vcf_pos.pos}")
 
 let vcf_variant = {chrom: "chr17", pos: 43044295}
 let bed_coords = vcf_to_bed(vcf_variant.chrom, vcf_variant.pos)
-println(f"VCF pos {vcf_variant.pos} -> BED {bed_coords.start}-{bed_coords.end}")
+println(f"VCF pos {vcf_variant.pos} -> BED {bed_coords.start}-{bed_coords.end_pos}")
 
 # Verify round-trip
-let roundtrip = bed_to_vcf(bed_coords.chrom, bed_coords.start, bed_coords.end)
+let roundtrip = bed_to_vcf(bed_coords.chrom, bed_coords.start, bed_coords.end_pos)
 println(f"Round-trip VCF pos: {roundtrip.pos} (should be {vcf_variant.pos})")
 ```
 
@@ -370,19 +392,25 @@ GFF (General Feature Format) files describe genomic features like genes, exons, 
 ```bio
 # requires: data/annotations.gff in working directory
 let features = read_gff("data/annotations.gff")
+println(f"GFF features: {len(features)}")
 
+# GFF columns: seqid, source, type, start, end, score, strand, phase, attributes
 # Find all exons for a specific gene
 let brca1_exons = features
     |> filter(|f| f.type == "exon")
-    |> filter(|f| contains(str(f), "BRCA1"))
+    |> filter(|f| contains(f.attributes, "BRCA1"))
 
 println(f"BRCA1 exons: {len(brca1_exons)}")
 
 # Build interval tree from exons (convert GFF 1-based -> 0-based)
 let exon_tree = interval_tree(
-    brca1_exons |> map(|e| interval(e.chrom, e.start - 1, e.end))
+    brca1_exons |> map(|e| interval(e.seqid, e.start - 1, e.end))
 )
 println(f"Interval tree built from {len(brca1_exons)} exons")
+
+# Which BRCA1 exon holds the variant at chr17:43045684 (VCF, 1-based)?
+let hit = query_overlaps(exon_tree, "chr17", 43045684 - 1, 43045684) |> first()
+println(f"chr17:43045684 falls in the exon at {hit.start}-{hit.end} (0-based)")
 ```
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
@@ -390,9 +418,13 @@ println(f"Interval tree built from {len(brca1_exons)} exons")
 Expected output:
 
 ```
-BRCA1 exons: 5
-Interval tree built from 5 exons
+GFF features: 24
+BRCA1 exons: 7
+Interval tree built from 7 exons
+chr17:43045684 falls in the exon at 43045676-43045802 (0-based)
 ```
+
+`read_gff()` returns a table whose chromosome column is `seqid`, as in the GFF specification, and whose ninth column, `attributes`, holds the raw `key=value;...` text.
 
 Note the coordinate conversion: GFF start is 1-based, so we subtract 1 to get a 0-based start. GFF end is 1-based inclusive, which happens to equal the 0-based exclusive end (e.g., 1-based position 7 inclusive = 0-based position 7 exclusive), so we use `e.end` as-is.
 
@@ -455,15 +487,19 @@ println(f"  On-target:  {len(on_target)}")
 println(f"  Off-target: {off_target}")
 println(f"  On-target rate: {round(len(on_target) * 100.0 / len(variants), 1)}%")
 
-# Per-chromosome summary
-let by_chrom = on_target
+# read_vcf gives Variant values; turn them into records to build a table
+let on_target_table = on_target
+    |> map(|v| {chrom: v.chrom, pos: v.pos, id: v.id, ref: v.ref, alt: v.alt, clnsig: v.info.CLNSIG})
     |> to_table()
+
+# Per-chromosome summary
+let by_chrom = on_target_table
     |> group_by("chrom")
     |> summarize(|chrom, rows| {chrom: chrom, n: len(rows)})
 println(f"\nOn-target variants per chromosome:")
 println(by_chrom)
 
-write_csv(on_target |> to_table(), "results/on_target_variants.csv")
+write_csv(on_target_table, "results/on_target_variants.csv")
 println("\nResults saved")
 println("\n=== Report complete ===")
 ```
@@ -475,17 +511,23 @@ Expected output:
 ```
 === Exome Coverage Report ===
 
-Target regions: 20
-Total target bases: 22750
+Target regions: 37
+Total target bases: 14800
 
 Variant classification:
-  On-target:  10
-  Off-target: 5
-  On-target rate: 66.7%
+  On-target:  15
+  Off-target: 2
+  On-target rate: 88.2%
 
 On-target variants per chromosome:
-chrom | n
-chr17 | 10
+Table: 3 rows x 2 cols
+ chrom | n
+ <str> | <int>
+ ------+------
+ chr12 | 3
+ chr17 | 9
+ chr7  | 3
+
 
 Results saved
 

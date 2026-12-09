@@ -1,0 +1,11 @@
+gene	chrom	pos	ref	alt	consequence	hgvs	clinvar	significance
+APP	chr21	25891796	C	T	missense_variant	p.Ala673Thr	VCV000019013	pathogenic
+APP	chr21	25891798	G	A	missense_variant	p.Lys670Asn	VCV000019012	pathogenic
+PSEN1	chr14	73170522	A	C	missense_variant	p.Met146Leu	VCV000012295	pathogenic
+PSEN1	chr14	73183493	G	A	missense_variant	p.Ala246Glu	VCV000012277	pathogenic
+PSEN2	chr1	226870596	C	T	missense_variant	p.Asn141Ile	VCV000012307	pathogenic
+MAPT	chr17	46010397	C	T	missense_variant	p.Pro301Leu	VCV000012584	pathogenic
+MAPT	chr17	46010750	G	A	missense_variant	p.Val337Met	VCV000012586	pathogenic
+GRN	chr17	44345078	C	T	stop_gained	p.Arg493Ter	VCV000030095	pathogenic
+TREM2	chr6	41161514	C	T	missense_variant	p.Arg47His	VCV000186462	risk_factor
+APOE	chr19	44908684	T	C	missense_variant	p.Cys130Arg	VCV000017863	risk_factor

@@ -7,7 +7,7 @@
 #   BRCA1: NM_007294.4, exon 11 (GRCh38 chr17:43044295-43170245)
 #   EGFR: NM_005228.5, exons 19-21 (GRCh38 chr7:55019017-55211628)
 
-print("Setting up Day 25: Error Handling in Production")
+println("Setting up Day 25: Error Handling in Production")
 
 mkdir("data")
 mkdir("data/fastq")
@@ -29,7 +29,7 @@ let templates = [
 
 let gene_labels = ["TP53_ex5", "TP53_ex7", "BRCA1_ex11", "EGFR_ex19", "EGFR_ex21"]
 
-let qual_good = "IIIIIIIIIIIIIIIIIIIIHHHHHHHHHHHHHHHHHHGGGGGGGGGGGGGGGGFFFFFFFFFFFFFFEEEEEEEEEEEEEEEDDDDDDDDDDDDDCCCCCCCCCCCCCBBBBBBBBBBBBAAAAAAAAAA99999999988888888"
+let qual_good = "IIIIIIIIIIIIIIIIIIIIHHHHHHHHHHHHHHHHHHGGGGGGGGGGGGGGGGFFFFFFFFFFFFFFEEEEEEEEEEEEEEEDDDDDDDDDDDDDCCCCCCCCCCCCCBBBBBBBBBBBBAAAAAAAAAA9999999998888888888"
 
 let make_fastq_record = |id, seq, qual| {
     f"@{id}\n{seq}\n+\n{qual}"
@@ -48,7 +48,7 @@ range(0, 5) |> each(|i| {
         let seq = ""
         for j in range(0, read_len) {
             let pos = (offset + j) % len(tmpl)
-            let seq = seq + substr(tmpl, pos, 1)
+            seq = seq + substr(tmpl, pos, 1)
         }
         let qual = substr(qual_good, 0, read_len)
         let rec = make_fastq_record(f"CLIN{str(i + 1)}_{gene}_read{str(r)}", seq, qual)
@@ -61,12 +61,12 @@ range(0, 5) |> each(|i| {
     let padded = if i + 1 < 10 then f"00{str(i + 1)}" else f"0{str(i + 1)}"
     write_lines(f"data/fastq/good_{padded}.fastq", [content])
 })
-print("  Created 5 good FASTQ files (data/fastq/good_001-005.fastq)")
-print("    good_001: TP53 exon 5 reads")
-print("    good_002: TP53 exon 7 reads")
-print("    good_003: BRCA1 exon 11 reads")
-print("    good_004: EGFR exon 19 reads")
-print("    good_005: EGFR exon 21 reads")
+println("  Created 5 good FASTQ files (data/fastq/good_001-005.fastq)")
+println("    good_001: TP53 exon 5 reads")
+println("    good_002: TP53 exon 7 reads")
+println("    good_003: BRCA1 exon 11 reads")
+println("    good_004: EGFR exon 19 reads")
+println("    good_005: EGFR exon 21 reads")
 
 # ── Generate 5 corrupted FASTQ files ──
 
@@ -76,11 +76,11 @@ let trunc_qual1 = substr(qual_good, 0, 100)
 let truncated_content = make_fastq_record("CLIN6_TP53_read0", trunc_seq1, trunc_qual1)
 truncated_content = truncated_content + "\n@CLIN6_TP53_read1\nTACTTCCTGAAAACAACGTTCTGTCCCCCT"
 write_lines("data/fastq/truncated.fastq", [truncated_content])
-print("  Created data/fastq/truncated.fastq (cut off mid-record)")
+println("  Created data/fastq/truncated.fastq (cut off mid-record)")
 
 # 2. Empty file
 write_lines("data/fastq/empty.fastq", [""])
-print("  Created data/fastq/empty.fastq (zero content)")
+println("  Created data/fastq/empty.fastq (zero content)")
 
 # 3. All low-quality reads (Q2 = '!' in Phred+33)
 let bad_qual_content = ""
@@ -88,7 +88,7 @@ range(0, 10) |> each(|r| {
     let seq = substr(templates[1], 0, 100)
     let awful_qual = ""
     for q in range(0, 100) {
-        let awful_qual = awful_qual + "!"
+        awful_qual = awful_qual + "!"
     }
     let rec = make_fastq_record(f"CLIN7_lowqual_read{str(r)}", seq, awful_qual)
     if r == 0 {
@@ -98,7 +98,7 @@ range(0, 10) |> each(|r| {
     }
 })
 write_lines("data/fastq/bad_quality.fastq", [bad_qual_content])
-print("  Created data/fastq/bad_quality.fastq (all Q2 bases)")
+println("  Created data/fastq/bad_quality.fastq (all Q2 bases)")
 
 # 4. Sequence/quality length mismatch
 let mm_seq1 = substr(templates[2], 0, 100)
@@ -111,7 +111,7 @@ let mismatch_content = make_fastq_record("CLIN8_BRCA1_read0", mm_seq1, mm_qual1)
 mismatch_content = mismatch_content + "\n" + make_fastq_record("CLIN8_BRCA1_read1_MISMATCH", mm_seq2, mm_qual_short)
 mismatch_content = mismatch_content + "\n" + make_fastq_record("CLIN8_EGFR_read2", mm_seq3, mm_qual3)
 write_lines("data/fastq/mismatched.fastq", [mismatch_content])
-print("  Created data/fastq/mismatched.fastq (seq/qual length mismatch)")
+println("  Created data/fastq/mismatched.fastq (seq/qual length mismatch)")
 
 # 5. Binary garbage header (simulates file corruption)
 let garbage_content = "PK\x03\x04CORRUPT_BINARY_HEADER_NOT_FASTQ\n"
@@ -119,7 +119,7 @@ garbage_content = garbage_content + "This is not a valid FASTQ file.\n"
 garbage_content = garbage_content + "It might be a truncated .gz or wrong file type.\n"
 garbage_content = garbage_content + "@fake_read_after_garbage\nATCG\n+\nIIII"
 write_lines("data/fastq/binary_garbage.fastq", [garbage_content])
-print("  Created data/fastq/binary_garbage.fastq (corrupt header)")
+println("  Created data/fastq/binary_garbage.fastq (corrupt header)")
 
 # ── Clinical sample sheet ──
 let sheet_header = "sample_id,fastq_r1,fastq_r2,condition,patient_id,tissue,expected_status"
@@ -137,19 +137,19 @@ sheet_rows |> each(|row| {
 })
 write_lines("data/sample_sheet.csv", [sheet_content])
 
-print("")
-print("Created data/fastq/ with 10 test files:")
-print("  good_001-005.fastq  (well-formed, real gene sequences)")
-print("  truncated.fastq     (cut off mid-record)")
-print("  empty.fastq         (zero content)")
-print("  bad_quality.fastq   (all Q2/! quality scores)")
-print("  mismatched.fastq    (seq/qual length mismatch)")
-print("  binary_garbage.fastq (corrupt non-FASTQ header)")
-print("Created data/sample_sheet.csv")
-print("")
-print("Data sources:")
-print("  TP53: NM_000546.6 exons 5,7")
-print("  BRCA1: NM_007294.4 exon 11")
-print("  EGFR: NM_005228.5 exons 19,21")
-print("")
-print("Run scripts/analysis.bl next.")
+println("")
+println("Created data/fastq/ with 10 test files:")
+println("  good_001-005.fastq  (well-formed, real gene sequences)")
+println("  truncated.fastq     (cut off mid-record)")
+println("  empty.fastq         (zero content)")
+println("  bad_quality.fastq   (all Q2/! quality scores)")
+println("  mismatched.fastq    (seq/qual length mismatch)")
+println("  binary_garbage.fastq (corrupt non-FASTQ header)")
+println("Created data/sample_sheet.csv")
+println("")
+println("Data sources:")
+println("  TP53: NM_000546.6 exons 5,7")
+println("  BRCA1: NM_007294.4 exon 11")
+println("  EGFR: NM_005228.5 exons 19,21")
+println("")
+println("Run scripts/analysis.bl next.")

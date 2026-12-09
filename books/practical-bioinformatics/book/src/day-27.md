@@ -56,7 +56,8 @@ import "lib/seq_utils.bl" as seq
 import "lib/qc.bl" as qc
 
 let gc = seq.classify_gc("GCGCGCATAT")
-let report = qc.summarize(reads)
+let reads = read_fasta("data/qc_reads.fasta")
+let report = qc.qc_summary(reads)
 ```
 
 ### Module Resolution Order
@@ -104,7 +105,7 @@ Here is what `lib/seq_utils.bl` looks like. Each function is a self-contained, t
 
 ```biolang
 fn validate_dna(seq) {
-    let upper_seq = upper(seq)
+    let upper_seq = upper(str(seq))
     let valid = "ACGTN"
     let chars = split(upper_seq, "")
     let invalid = chars |> filter(|c| contains(valid, c) == false)
@@ -116,7 +117,7 @@ fn validate_dna(seq) {
 
 fn classify_gc(seq) {
     let clean = validate_dna(seq)
-    let gc = gc_content(clean)
+    let gc = gc_content(dna(clean))
     if gc > 0.6 {
         return { class: "high", gc: gc, label: "GC-rich" }
     } else if gc < 0.4 {
@@ -138,10 +139,10 @@ fn find_all_motifs(seq, motif) {
 
 fn batch_gc(sequences) {
     sequences |> map(|seq| {
-        let result = classify_gc(seq.sequence)
+        let result = classify_gc(seq.seq)
         {
             id: seq.id,
-            length: len(seq.sequence),
+            length: len(seq.seq),
             gc: result.gc,
             class: result.class,
             label: result.label
@@ -180,7 +181,7 @@ let classified = seq.batch_gc(sequences)
 let gc_table = classified |> to_table()
 
 # Find a motif across all sequences
-let tata_hits = sequences |> map(|s| seq.find_all_motifs(s.sequence, "TATAAA"))
+let tata_hits = sequences |> map(|s| seq.find_all_motifs(s.seq, "TATAAA"))
 let total_hits = tata_hits |> map(|h| h.count) |> sum()
 ```
 
@@ -192,7 +193,7 @@ Quality control is another domain where reusable functions save enormous time. H
 
 ```biolang
 fn length_stats(sequences) {
-    let lengths = sequences |> map(|s| len(s.sequence))
+    let lengths = sequences |> map(|s| len(s.seq))
     return {
         count: len(lengths),
         min_len: min(lengths),
@@ -203,7 +204,7 @@ fn length_stats(sequences) {
 }
 
 fn gc_distribution(sequences) {
-    let gc_values = sequences |> map(|s| gc_content(s.sequence))
+    let gc_values = sequences |> map(|s| gc_content(s.seq))
     return {
         mean_gc: mean(gc_values),
         min_gc: min(gc_values),
@@ -214,8 +215,8 @@ fn gc_distribution(sequences) {
 
 fn flag_outliers(sequences, min_len, max_len, min_gc, max_gc) {
     sequences |> map(|s| {
-        let gc = gc_content(s.sequence)
-        let slen = len(s.sequence)
+        let gc = gc_content(s.seq)
+        let slen = len(s.seq)
         let flags = []
         if slen < min_len { flags = flags + ["too_short"] }
         if slen > max_len { flags = flags + ["too_long"] }
@@ -254,9 +255,9 @@ fn format_qc_report(summary) {
         f"Passing QC: {summary.passing}",
         f"Failing QC: {summary.failing}",
         f"Length range: {summary.length.min_len}-{summary.length.max_len}",
-        f"Mean length: {summary.length.mean_len}",
-        f"Mean GC: {summary.gc.mean_gc}",
-        f"GC stdev: {summary.gc.stdev_gc}"
+        f"Mean length: {summary.length.mean_len:.1f}",
+        f"Mean GC: {summary.gc.mean_gc:.4f}",
+        f"GC stdev: {summary.gc.stdev_gc:.4f}"
     ]
 }
 ```
@@ -300,8 +301,8 @@ assert hits.motif == "ATCG", "motif should be uppercased"
 
 # --- batch_gc ---
 let test_seqs = [
-    { id: "high", sequence: "GCGCGCGCGC" },
-    { id: "low", sequence: "AAAAAATTTT" }
+    { id: "high", seq: "GCGCGCGCGC" },
+    { id: "low", seq: "AAAAAATTTT" }
 ]
 let results = seq.batch_gc(test_seqs)
 assert len(results) == 2, "batch_gc should return 2 results"
@@ -316,9 +317,9 @@ Create `tests/test_qc.bl`:
 import "lib/qc.bl" as qc
 
 let test_seqs = [
-    { id: "normal", sequence: "ATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCG" },
-    { id: "short", sequence: "ATCG" },
-    { id: "gc_rich", sequence: "GCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGC" }
+    { id: "normal", seq: dna"ATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCG" },
+    { id: "short", seq: dna"ATCG" },
+    { id: "gc_rich", seq: dna"GCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGC" }
 ]
 
 # --- length_stats ---

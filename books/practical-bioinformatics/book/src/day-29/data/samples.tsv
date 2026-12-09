@@ -1,0 +1,7 @@
+sample_id	condition	replicate	cell_line	treatment	duration
+ctrl_1	control	1	MCF-7	DMSO vehicle	24h
+ctrl_2	control	2	MCF-7	DMSO vehicle	24h
+ctrl_3	control	3	MCF-7	DMSO vehicle	24h
+treat_1	treated	1	MCF-7	Doxorubicin 1uM	24h
+treat_2	treated	2	MCF-7	Doxorubicin 1uM	24h
+treat_3	treated	3	MCF-7	Doxorubicin 1uM	24h

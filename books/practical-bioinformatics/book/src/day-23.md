@@ -66,8 +66,10 @@ The `init.bl` script creates a realistic batch processing scenario:
 
 ```
 # init.bl creates:
-# data/sample_sheet.csv    — sample sheet with 24 samples
+# data/sample_sheet.csv    — sample sheet with 24 samples:
+#                            8 patients (4 tumor, 4 matched normal) x 3 lanes
 # data/fastq/              — 24 FASTQ files (one per sample)
+# config.json              — pipeline parameters
 # results/                 — output directory
 # logs/                    — batch log directory
 ```
@@ -81,12 +83,16 @@ We use 24 samples instead of 200 to keep runtimes short during learning, but the
 A sample sheet is the bridge between the sequencing instrument and your analysis. It maps each sample to its files, metadata, and processing instructions. In production, sample sheets come from the core facility in CSV or TSV format. Here is what ours looks like:
 
 ```csv
-sample_id,fastq_file,tissue,expected_reads,group
-SAMP_001,data/fastq/SAMP_001.fastq,blood,500,control
-SAMP_002,data/fastq/SAMP_002.fastq,liver,500,treatment
-SAMP_003,data/fastq/SAMP_003.fastq,brain,500,control
+sample_id,patient_id,fastq_file,tissue,sample_type,lane,expected_reads,sex,age,diagnosis
+PT001_L001,PT001,data/fastq/PT001_L001.fastq,breast,tumor,L001,50,F,62,breast_carcinoma
+PT001_L002,PT001,data/fastq/PT001_L002.fastq,breast,tumor,L002,50,F,62,breast_carcinoma
+PT001_L003,PT001,data/fastq/PT001_L003.fastq,breast,tumor,L003,50,F,62,breast_carcinoma
+...
+PT005_L001,PT005,data/fastq/PT005_L001.fastq,breast,normal,L001,50,F,62,matched_normal
 ...
 ```
+
+Each row is one sequenced library: a patient's sample on one lane. `sample_type` is the experimental group (tumor or matched normal).
 
 Parsing a sample sheet in BioLang is a single function call:
 
@@ -100,7 +106,7 @@ This returns a table with named columns. You can inspect it, filter it, and iter
 
 ```bio
 fn validate_sample_sheet(sheet) {
-    let files = sheet |> select("fastq_file") |> flatten()
+    let files = col(sheet, "fastq_file")
     let missing = files |> filter(|f| !file_exists(f))
     missing
 }
@@ -121,9 +127,9 @@ Tables are convenient for viewing data, but for per-sample processing, you want 
 ```bio
 fn sheet_to_samples(sheet) {
     let ids = col(sheet, "sample_id")
-    let files = col(sheet, "reads_file")
+    let files = col(sheet, "fastq_file")
     let tissues = col(sheet, "tissue")
-    let groups = col(sheet, "condition")
+    let groups = col(sheet, "sample_type")
     range(0, len(ids)) |> map(|i| {
         id: ids[i],
         fastq: files[i],
@@ -135,7 +141,7 @@ fn sheet_to_samples(sheet) {
 let samples = sheet_to_samples(sheet)
 ```
 
-Now `samples` is a list of records like `{id: "SAMP_001", fastq: "data/fastq/SAMP_001.fastq", tissue: "blood", group: "control"}`. Each record is a self-contained description of what to process and where to find it.
+Now `samples` is a list of records like `{id: "PT001_L001", fastq: "data/fastq/PT001_L001.fastq", tissue: "breast", group: "tumor"}`. Each record is a self-contained description of what to process and where to find it.
 
 ---
 
@@ -143,18 +149,17 @@ Now `samples` is a list of records like `{id: "SAMP_001", fastq: "data/fastq/SAM
 
 Not every sequencing run comes with a sample sheet. Sometimes you receive a directory full of FASTQ files and need to discover samples programmatically. This is common when downloading public datasets from SRA or ENA, or when working with legacy data.
 
-BioLang's `list_dir()` function returns the contents of a directory. Combined with `filter()` and string operations, you can build a sample list from file paths alone:
+BioLang's `list_dir()` function returns the contents of a directory, one record per entry with its `name`, `size`, and `is_dir`. Combined with `filter()` and string operations, you can build a sample list from file names alone:
 
 ```bio
 fn discover_samples(data_dir) {
     let all_files = list_dir(data_dir)
-    let fastq_files = all_files |> filter(|f| ends_with(f, ".fastq"))
+    let fastq_files = all_files |> filter(|f| ends_with(f.name, ".fastq"))
     fastq_files |> map(|f| {
-        let basename = f |> split("/") |> sort() |> reduce(|a, b| b)
-        let sample_id = basename |> replace(".fastq", "")
+        let sample_id = f.name |> replace(".fastq", "")
         {
             id: sample_id,
-            fastq: f,
+            fastq: data_dir + "/" + f.name,
             tissue: "unknown",
             group: "unknown"
         }
@@ -193,7 +198,7 @@ Here is a complete per-sample QC function:
 
 ```bio
 fn process_sample(sample, config) {
-    let t = timer_start()
+    let t = timestamp_ms()
     let reads = read_fastq(sample.fastq)
     let total = len(reads)
 
@@ -216,7 +221,7 @@ fn process_sample(sample, config) {
         length_mean: mean(lengths),
         length_min: min(lengths),
         length_max: max(lengths),
-        elapsed: timer_elapsed(t)
+        elapsed: (timestamp_ms() - t) / 1000.0
     }
 }
 ```
@@ -274,7 +279,7 @@ Here is a pattern that processes samples one at a time with progress reporting:
 ```bio
 fn run_batch_with_progress(samples, config) {
     let total = len(samples)
-    let t_batch = timer_start()
+    let t_batch = timestamp_ms()
     let results = []
     let errors = []
 
@@ -284,7 +289,8 @@ fn run_batch_with_progress(samples, config) {
             let result = process_sample(s, config)
             results = results + [result]
             if idx % 5 == 0 then {
-                let elapsed = timer_elapsed(t_batch)
+                # max() keeps a very fast batch from dividing by zero
+                let elapsed = max((timestamp_ms() - t_batch) / 1000.0, 0.001)
                 let rate = idx / elapsed
                 let remaining = (total - idx) / rate
                 println("[" + str(idx) + "/" + str(total) + "] " + str(int(remaining)) + "s remaining")
@@ -298,7 +304,7 @@ fn run_batch_with_progress(samples, config) {
     {
         results: results,
         errors: errors,
-        total_time: timer_elapsed(t_batch)
+        total_time: (timestamp_ms() - t_batch) / 1000.0
     }
 }
 ```
@@ -312,14 +318,14 @@ Console output disappears when the terminal closes. For batch processing, you sh
 ```bio
 fn write_batch_log(log_file, batch_result) {
     let lines = []
-    let lines = lines + ["Batch completed at: " + (now() |> format_date("%Y-%m-%d %H:%M:%S"))]
-    let lines = lines + ["Total time: " + str(batch_result.total_time) + " seconds"]
-    let lines = lines + ["Succeeded: " + str(len(batch_result.results))]
-    let lines = lines + ["Failed: " + str(len(batch_result.errors))]
-    let lines = lines + [""]
+    lines = lines + ["Batch completed at: " + date_format(now(), "%Y-%m-%d %H:%M:%S")]
+    lines = lines + ["Total time: " + str(batch_result.total_time) + " seconds"]
+    lines = lines + ["Succeeded: " + str(len(batch_result.results))]
+    lines = lines + ["Failed: " + str(len(batch_result.errors))]
+    lines = lines + [""]
 
     if len(batch_result.errors) > 0 then {
-        let lines = lines + ["Failed samples:"]
+        lines = lines + ["Failed samples:"]
         batch_result.errors |> each(|e| {
             lines = lines + ["  " + e.sample_id + ": " + e.error]
         })
@@ -328,6 +334,8 @@ fn write_batch_log(log_file, batch_result) {
     write_lines(log_file, lines)
 }
 ```
+
+Note the plain `lines = ...` assignments. Writing `let lines = ...` inside the `if` block would create a new variable that disappears at the closing brace, and the failed samples would never reach the log.
 
 ---
 
@@ -415,15 +423,15 @@ fn build_summary_table(results) {
 
 ### Group-Level Statistics
 
-For experiments with treatment and control groups, you often want summary statistics *per group*. BioLang's `group_by` and `summarize` make this straightforward:
+For experiments with tumor and normal groups, you often want summary statistics *per group*. BioLang's `group_by` and `summarize` make this straightforward once the results are a table:
 
 ```bio
 fn summarize_by_group(results) {
-    results |> group_by("group") |> summarize(|grp, rows| {
+    results |> to_table() |> group_by("group") |> summarize(|grp, rows| {
         group: grp,
         n_samples: nrow(rows),
-        mean_pass_rate: col_mean(rows, "pass_rate"),
-        mean_gc: col_mean(rows, "gc_mean"),
+        mean_pass_rate: round(col_mean(rows, "pass_rate"), 4),
+        mean_gc: round(col_mean(rows, "gc_mean"), 4),
         mean_reads: col_mean(rows, "total_reads")
     })
 }
@@ -465,30 +473,38 @@ Here is the complete batch processing pipeline, assembled from the components we
 > **Requires CLI:** This example uses file I/O not available in the browser. Run with `bl run`.
 
 ```bio
-let config_text = read_lines("config.json") |> reduce(|a, b| a + b)
-let config = json_decode(config_text)
+let config = json_parse(read_text("config.json"))
 
-let sheet = read_csv("data/sample_sheet.csv")
+let sheet = read_csv(config.sample_sheet)
 let missing = validate_sample_sheet(sheet)
 if len(missing) > 0 then {
     error("Missing input files: " + str(missing))
 }
 
+mkdir(config.output_dir)
+mkdir(config.log_dir)
+
 let samples = sheet_to_samples(sheet)
 let batch = run_batch_with_progress(samples, config)
+println("Batch complete: " + str(len(batch.results)) + "/" + str(len(samples)) +
+    " succeeded in " + str(round(batch.total_time, 2)) + "s")
 
 let summary = build_summary_table(batch.results)
 summary |> write_csv(config.output_dir + "/batch_summary.csv")
 
 let group_stats = summarize_by_group(batch.results)
-let group_table = group_stats |> to_table()
-group_table |> write_csv(config.output_dir + "/group_summary.csv")
+group_stats |> write_csv(config.output_dir + "/group_summary.csv")
+println(group_stats)
 
 let gc_outliers = flag_outliers(batch.results, "gc_mean")
 let rate_outliers = flag_outliers(batch.results, "pass_rate")
+println("GC outliers (beyond 2 SD): " + str(gc_outliers))
+println("Pass-rate outliers (beyond 2 SD): " + str(rate_outliers))
+
+write_batch_log(config.log_dir + "/batch.log", batch)
 
 let report = {
-    timestamp: now() |> format_date("%Y-%m-%d %H:%M:%S"),
+    timestamp: date_format(now(), "%Y-%m-%d %H:%M:%S"),
     total_samples: len(samples),
     succeeded: len(batch.results),
     failed: len(batch.errors),
@@ -497,8 +513,34 @@ let report = {
     rate_outliers: rate_outliers,
     errors: batch.errors
 }
-write_lines(config.log_dir + "/batch_report.json", [json_encode(report)])
+write_text(config.log_dir + "/batch_report.json", json_stringify(report))
 ```
+
+The companion script `days/day-23/scripts/analysis.bl` is this pipeline with a few more progress lines. Its output (timings vary):
+
+```
+Batch QC: 24 samples (min_quality 20, min_length 50)
+[5/24] 0s remaining
+[10/24] 0s remaining
+[15/24] 0s remaining
+[20/24] 0s remaining
+Batch complete: 24/24 succeeded in 0.06s
+Summary: results/batch_summary.csv
+Groups:  results/group_summary.csv
+Table: 2 rows x 5 cols
+ group  | n_samples | mean_pass_rate | mean_gc | mean_reads
+ <str>  | <int>     | <dbl>          | <dbl>   | <dbl>
+ -------+-----------+----------------+---------+-----------
+ normal | 12        | 1.0            | 0.4606  | 50.0
+ tumor  | 12        | 0.9583         | 0.4592  | 50.0
+
+GC outliers (beyond 2 SD): []
+Pass-rate outliers (beyond 2 SD): [PT003_L002]
+Log:     logs/batch.log
+Report:  logs/batch_report.json
+```
+
+Every library processed, but one stands out: lane L002 of PT003 passed only 25 of its 50 reads, which drags the tumor group's mean pass rate down and gets it flagged. That is exactly what the outlier screen is for --- a bad lane to re-sequence, not a biological signal.
 
 This pipeline:
 1. Loads configuration from a JSON file
@@ -522,10 +564,9 @@ An automation wrapper handles the lifecycle around your pipeline:
 
 ```bio
 fn run_automated_batch(sheet_path, config_path) {
-    let t = timer_start()
+    let t = timestamp_ms()
 
-    let config_text = read_lines(config_path) |> reduce(|a, b| a + b)
-    let config = json_decode(config_text)
+    let config = json_parse(read_text(config_path))
 
     mkdir(config.output_dir)
     mkdir(config.log_dir)
@@ -537,9 +578,9 @@ fn run_automated_batch(sheet_path, config_path) {
             status: "FAILED",
             reason: "missing_files",
             files: missing,
-            timestamp: now() |> format_date("%Y-%m-%d %H:%M:%S")
+            timestamp: date_format(now(), "%Y-%m-%d %H:%M:%S")
         }
-        write_lines(config.log_dir + "/alert.json", [json_encode(alert)])
+        write_text(config.log_dir + "/alert.json", json_stringify(alert))
         error("Batch aborted: missing files")
     }
 
@@ -554,10 +595,10 @@ fn run_automated_batch(sheet_path, config_path) {
         total_samples: len(samples),
         succeeded: len(batch.results),
         failed: len(batch.errors),
-        total_time: timer_elapsed(t),
+        total_time: (timestamp_ms() - t) / 1000.0,
         errors: batch.errors
     }
-    write_lines(config.log_dir + "/batch_report.json", [json_encode(report)])
+    write_text(config.log_dir + "/batch_report.json", json_stringify(report))
 
     report
 }
@@ -588,7 +629,7 @@ The `--` separator passes arguments to the BioLang script. This pattern integrat
 
 ### Exercise 1: Tissue-Specific QC Thresholds
 
-Modify the batch pipeline to support different quality thresholds per tissue type. Create a configuration that specifies `min_quality: 25` for blood samples and `min_quality: 20` for all other tissues. Process the sample sheet with tissue-aware filtering and compare the pass rates.
+Modify the batch pipeline to support different quality thresholds per tissue type. Create a configuration that specifies `min_quality: 25` for breast samples and `min_quality: 20` for all other tissues. Process the sample sheet with tissue-aware filtering and compare the pass rates.
 
 *Hint*: Add a `tissue_thresholds` record to your config, then look up the threshold for each sample's tissue type inside `process_sample`.
 
@@ -613,7 +654,7 @@ Write a script that reads a `batch_report.json` file and a `batch_summary.csv` f
 - Per-group averages
 - List of any flagged outliers
 
-*Hint*: Use `read_csv()` for the summary, `json_decode()` for the report, and `sort()` to rank samples.
+*Hint*: Use `read_csv()` for the summary, `json_parse(read_text(path))` for the report, and `sort()` to rank samples.
 
 ---
 

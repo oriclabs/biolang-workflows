@@ -1,0 +1,9 @@
+seq_id	common_name	scientific_name	taxonomy_id	divergence_mya	genome_assembly	gene_symbol	uniprot_id
+tp53_human	Human	Homo sapiens	9606	0	GRCh38.p14	TP53	P04637
+tp53_mouse	Mouse	Mus musculus	10090	90	GRCm39	Trp53	P02340
+tp53_rat	Rat	Rattus norvegicus	10116	90	mRatBN7.2	Tp53	P10361
+tp53_dog	Dog	Canis lupus familiaris	9615	96	UU_Cfam_GSD_1.0	TP53	Q29537
+tp53_chicken	Chicken	Gallus gallus	9031	320	GRCg7b	TP53	P10360
+tp53_zebrafish	Zebrafish	Danio rerio	7955	435	GRCz11	Tp53	P79734
+tp53_frog	Frog	Xenopus laevis	8355	352	Xenopus_laevis_v10.1	Tp53	P07193
+tp53_fly	Fruit fly	Drosophila melanogaster	7227	797	Release_6	p53	Q9VB32

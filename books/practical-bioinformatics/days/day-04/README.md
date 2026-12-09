@@ -25,7 +25,6 @@
 
 | File | Description |
 |------|-------------|
-| `init.bl` | Minimal setup script (verifies BioLang is working) |
 | `scripts/analysis.bl` | Clean BioLang script — complete Day 4 analysis |
 | `scripts/analysis.py` | Python equivalent using standard libraries |
 | `scripts/analysis.R` | R equivalent using base R and dplyr |

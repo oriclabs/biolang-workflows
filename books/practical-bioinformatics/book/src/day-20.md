@@ -24,9 +24,9 @@
 
 ## The Problem
 
-Is your gene conserved across species? If BRCA1 exists in mouse, chicken, and zebrafish with similar sequence, it must be important. Conservation reveals function. Genes that are preserved across hundreds of millions of years of evolution are almost certainly essential --- random drift would have destroyed them otherwise.
+Is your gene conserved across species? If BRCA1 exists in mouse, chicken, and frog with similar sequence, it must be important. Conservation reveals function. Genes that are preserved across hundreds of millions of years of evolution are almost certainly essential --- random drift would have destroyed them otherwise.
 
-Comparative genomics answers a simple question: which parts of a genome matter? If a sequence is the same in human, mouse, chicken, and zebrafish --- species that diverged 450 million years ago --- then natural selection has been actively preserving it. That conservation signal is one of the strongest indicators of biological function.
+Comparative genomics answers a simple question: which parts of a genome matter? If a sequence is the same in human, mouse, chicken, and frog --- species whose last common ancestor lived some 350 million years ago --- then natural selection has been actively preserving it. That conservation signal is one of the strongest indicators of biological function.
 
 Today we compare genes and proteins across the tree of life using the Ensembl API, alignment-free similarity metrics, and BioLang's visualization tools. This is the last day of Week 3, and it brings together API access (Day 15), sequence analysis (Days 2-4), and visualization (Day 19) into a single comparative genomics workflow.
 
@@ -44,7 +44,7 @@ let species = [
     {name: "Human", id: "homo_sapiens"},
     {name: "Mouse", id: "mus_musculus"},
     {name: "Chicken", id: "gallus_gallus"},
-    {name: "Zebrafish", id: "danio_rerio"},
+    {name: "Frog", id: "xenopus_tropicalis"},
 ]
 
 println("Fetching BRCA1 orthologs across " + str(len(species)) + " species...")
@@ -69,23 +69,29 @@ for sp in species {
     try {
         let gene = ensembl_symbol(sp.id, "BRCA1")
         let protein = ensembl_sequence(gene.canonical_transcript, "protein")
-        let cds = ensembl_sequence(gene.canonical_transcript, "cdna")
-        let results = push(results, {
+        let cds = ensembl_sequence(gene.canonical_transcript, "cds")
+        # ensembl_sequence() returns the letters as text; dna() makes them a DNA value
+        let cds_seq = dna(cds.seq)
+        results = results + [{
             species: sp.name,
             gene_id: gene.id,
             protein_len: len(protein.seq),
             protein_seq: protein.seq,
-            cds_len: len(cds.seq),
-            cds_seq: cds.seq,
-            gc: round(gc_content(cds.seq) * 100, 1)
-        })
+            cds_len: len(cds_seq),
+            cds_seq: cds_seq,
+            gc: round(gc_content(cds_seq) * 100, 1)
+        }]
         println("  " + sp.name + ": " + gene.id + " (" + str(len(protein.seq)) + " aa)")
     } catch e {
         println("  " + sp.name + ": not found (" + str(e) + ")")
     }
 }
 
-let comparison = results |> to_table()
+# Leave the long sequences out of the printed table
+let comparison = results |> map(|r| {
+    species: r.species, gene_id: r.gene_id, protein_len: r.protein_len,
+    cds_len: r.cds_len, gc: r.gc
+}) |> to_table()
 println(comparison)
 ```
 
@@ -96,20 +102,23 @@ Expected output:
 ```
   Human: ENSG00000012048 (1863 aa)
   Mouse: ENSMUSG00000017146 (1812 aa)
-  Chicken: ENSGALG00000006098 (1559 aa)
-  Zebrafish: ENSDARG00000052626 (1766 aa)
-
-| species   | gene_id              | protein_len | cds_len | gc   |
-|-----------|----------------------|-------------|---------|------|
-| Human     | ENSG00000012048      | 1863        | 5592    | 42.3 |
-| Mouse     | ENSMUSG00000017146   | 1812        | 5439    | 44.1 |
-| Chicken   | ENSGALG00000006098   | 1559        | 4680    | 48.7 |
-| Zebrafish | ENSDARG00000052626   | 1766        | 5301    | 45.9 |
+  Chicken: ENSGALG00010024722 (1725 aa)
+  Frog: ENSXETG00000024564 (1655 aa)
+Table: 4 rows x 5 cols
+ species | gene_id            | protein_len | cds_len | gc
+ <str>   | <str>              | <int>       | <int>   | <dbl>
+ --------+--------------------+-------------+---------+------
+ Human   | ENSG00000012048    | 1863        | 5592    | 41.2
+ Mouse   | ENSMUSG00000017146 | 1812        | 5439    | 46.7
+ Chicken | ENSGALG00010024722 | 1725        | 5178    | 41.0
+ Frog    | ENSXETG00000024564 | 1655        | 4968    | 42.9
 ```
 
-The `ensembl_symbol()` function takes a species identifier and gene symbol, returning a record with at minimum an `id` field (the Ensembl gene ID). The `ensembl_sequence()` function takes that gene ID and a `type` parameter (`"protein"` or `"cdna"`) and returns a record with a `seq` field.
+The `ensembl_symbol()` function takes a species identifier and gene symbol and returns a record with the Ensembl gene `id`, the species' own `symbol` and the gene's `canonical_transcript`, among other fields. The lookup ignores case, so `"BRCA1"` finds mouse `Brca1` and frog `brca1`. The `ensembl_sequence()` function takes a transcript ID and a type --- `"protein"`, `"cds"` (the coding sequence, start to stop codon) or `"cdna"` (the whole transcript, untranslated regions included) --- and returns a record whose `seq` field holds the letters as text.
 
-Notice the protein lengths: human BRCA1 is 1863 amino acids, mouse is 1812, chicken is 1559, and zebrafish is 1766. The gene is clearly conserved across all four species, but the chicken ortholog is notably shorter.
+Notice the protein lengths: human BRCA1 is 1863 amino acids, mouse is 1812, chicken is 1725, and frog is 1655. The gene is clearly present in all four species, and it gets shorter the further a species is from human.
+
+Ensembl has no BRCA1 ortholog for zebrafish, a common model fish, so the frog stands in as the most distant species. That is worth checking before you plan a comparison: not every gene has an annotated ortholog in every genome.
 
 ---
 
@@ -119,44 +128,43 @@ With the data fetched, we can compare properties across species using bar charts
 
 ### GC Content Comparison
 
-GC content varies between species due to differences in codon usage bias. Warm-blooded vertebrates tend to have more GC-rich isochores than fish.
+GC content varies between species due to differences in codon usage bias and in the base composition of the region around each gene.
 
 ```bio
 # Compare GC content across species
-let gc_data = results |> map(|r| {category: r.species, count: r.gc})
-bar_chart(gc_data, title: "BRCA1 GC Content by Species (%)")
+# bar_chart() prints a text bar chart of {label, value} records
+println("BRCA1 GC Content by Species (%)")
+bar_chart(results |> map(|r| {label: r.species, value: r.gc}))
 ```
 
 Expected output:
 
 ```
 BRCA1 GC Content by Species (%)
-
-Human     | ##########################################          42.3%
-Mouse     | ############################################        44.1%
-Chicken   | ################################################    48.7%
-Zebrafish | ##############################################      45.9%
+    Human |███████████████████████████████████ 41.20
+    Mouse |████████████████████████████████████████ 46.70
+  Chicken |███████████████████████████████████ 41
+     Frog |█████████████████████████████████████ 42.90
 ```
 
-Chicken has the highest GC content (48.7%), consistent with the known GC-richness of avian genomes.
+Mouse BRCA1 has the highest GC content (46.7%); the other three sit between 41% and 43%. A single gene's GC content does not simply follow the genome-wide trend of its species: it depends on the region of the genome the gene sits in.
 
 ### Protein Length Comparison
 
 ```bio
 # Compare protein lengths across species
-let len_data = results |> map(|r| {category: r.species, count: r.protein_len})
-bar_chart(len_data, title: "BRCA1 Protein Length by Species (aa)")
+println("BRCA1 Protein Length by Species (aa)")
+bar_chart(results |> map(|r| {label: r.species, value: r.protein_len}))
 ```
 
 Expected output:
 
 ```
 BRCA1 Protein Length by Species (aa)
-
-Human     | ################################################## 1863
-Mouse     | ################################################   1812
-Chicken   | ##########################################          1559
-Zebrafish | ################################################   1766
+    Human |████████████████████████████████████████ 1863
+    Mouse |███████████████████████████████████████ 1812
+  Chicken |█████████████████████████████████████ 1725
+     Frog |████████████████████████████████████ 1655
 ```
 
 ---
@@ -186,10 +194,10 @@ The `kmers()` function returns all overlapping subsequences of length k from a s
 # Compare all pairs of CDS sequences
 let sequences = results |> map(|r| {name: r.species, seq: r.cds_seq})
 
-println("Pairwise k-mer Jaccard similarity (k=5):")
+println("Pairwise k-mer Jaccard similarity (k=8):")
 for i in range(0, len(sequences)) {
     for j in range(i + 1, len(sequences)) {
-        let sim = kmer_jaccard(sequences[i].seq, sequences[j].seq, 5)
+        let sim = kmer_jaccard(sequences[i].seq, sequences[j].seq, 8)
         println("  " + sequences[i].name + " vs " + sequences[j].name + ": " + str(sim))
     }
 }
@@ -200,25 +208,25 @@ for i in range(0, len(sequences)) {
 Expected output:
 
 ```
-Pairwise k-mer Jaccard similarity (k=5):
-  Human vs Mouse: 0.412
-  Human vs Chicken: 0.287
-  Human vs Zebrafish: 0.198
-  Mouse vs Chicken: 0.271
-  Mouse vs Zebrafish: 0.189
-  Chicken vs Zebrafish: 0.163
+Pairwise k-mer Jaccard similarity (k=8):
+  Human vs Mouse: 0.141
+  Human vs Chicken: 0.095
+  Human vs Frog: 0.082
+  Mouse vs Chicken: 0.085
+  Mouse vs Frog: 0.071
+  Chicken vs Frog: 0.087
 ```
 
-The results follow the expected phylogenetic pattern: human and mouse (both mammals) are the most similar, the two mammals are more similar to chicken (amniotes) than to zebrafish (teleost), and chicken vs zebrafish shows the lowest similarity.
+The results follow the expected phylogenetic pattern for human: it is most similar to mouse (both mammals), then to chicken (both amniotes), and least similar to frog. The other pairs are close together, because at this distance most 8-mers have been changed by mutation in at least one of the two species. Mouse comes out slightly further from chicken and frog than human does, which fits the faster rate of sequence change in rodents.
 
 ### Choosing k
 
-The choice of k affects sensitivity and specificity. Small k (3-4) captures more shared k-mers but may not reflect true homology. Large k (8-10) is more specific but misses divergent regions. For CDS comparison, k=5 provides a good balance.
+The choice of k decides what the index can see. There are only 4^5 = 1,024 possible 5-mers, and a 5,000-base gene contains nearly all of them, so at k=5 every pair of genes looks alike. At k=8 there are 65,536 possible 8-mers, far more than one gene holds, so a shared 8-mer is evidence of shared ancestry. Very large k is too strict for divergent genes: a single mismatch breaks every k-mer that covers it.
 
 ```bio
 # Compare different k values
 println("\nEffect of k on Human vs Mouse similarity:")
-for k in [3, 4, 5, 6, 7, 8] {
+for k in [3, 4, 5, 6, 7, 8, 10, 12] {
     let sim = kmer_jaccard(sequences[0].seq, sequences[1].seq, k)
     println("  k=" + str(k) + ": " + str(sim))
 }
@@ -228,15 +236,17 @@ Expected output:
 
 ```
 Effect of k on Human vs Mouse similarity:
-  k=3: 0.891
-  k=4: 0.645
-  k=5: 0.412
-  k=6: 0.268
-  k=7: 0.173
-  k=8: 0.112
+  k=3: 1.0
+  k=4: 0.969
+  k=5: 0.869
+  k=6: 0.6
+  k=7: 0.295
+  k=8: 0.141
+  k=10: 0.053
+  k=12: 0.033
 ```
 
-At k=3, almost all possible 3-mers appear in both sequences (high similarity but low discrimination). As k increases, the Jaccard index drops because longer k-mers are less likely to match exactly in divergent sequences.
+At k=3, all 64 possible 3-mers appear in both sequences, so the index is 1.0 and tells you nothing. As k increases, the Jaccard index drops because longer k-mers are less likely to match exactly in divergent sequences. For whole genes from different vertebrates, k=8 is a reasonable middle ground.
 
 ---
 
@@ -248,27 +258,42 @@ A dotplot places one sequence on the x-axis and another on the y-axis, marking a
 # Dotplot of two short sequences to demonstrate the concept
 let human_seq = dna"ATCGATCGATCGATCGATCGATCG"
 let mouse_seq = dna"ATCGATCGATCGATCAATCGATCG"
-dotplot(human_seq, mouse_seq, title: "Human vs Mouse (Simplified)")
+
+# dotplot() prints a dot wherever a 5-base window of one sequence matches
+# one of the other; threshold: 5 asks for all 5 bases to match
+println("Human vs Mouse (Simplified)")
+dotplot(human_seq, mouse_seq, {window: 5, threshold: 5})
 ```
 
 Expected output:
 
 ```
 Human vs Mouse (Simplified)
-
-  A T C G A T C G A T C G A T C A A T C G A T C G
-A *       *       *       *     * *       *
-T   *       *       *       *       *       *
-C     *       *       *       *       *       *
-G       *       *       *               *       *
-A *       *       *       *     * *       *
-T   *       *       *       *       *       *
-C     *       *       *       *       *       *
-G       *       *       *               *       *
-...
+  Dotplot
+  seq1: 24 bp  seq2: 24 bp  window=5
+  ●···●···●···●···●···
+  ·●···●···●···●···●··
+  ··●···●···●···●···●·
+  ···●···●···●···●···●
+  ●···●···●···●···●···
+  ·●···●···●···●···●··
+  ··●···●···●···●···●·
+  ···●···●···●···●···●
+  ●···●···●···●···●···
+  ·●···●···●···●···●··
+  ··●···●···●···●···●·
+  ····················
+  ····················
+  ····················
+  ····················
+  ····················
+  ●···●···●···●···●···
+  ·●···●···●···●···●··
+  ··●···●···●···●···●·
+  ···●···●···●···●···●
 ```
 
-The diagonal indicates the conserved region. The disruption at position 16 (where the mouse sequence has an extra A) shifts the downstream diagonal.
+Each row is a window of the mouse sequence, each column a window of the human one. Because `ATCG` repeats, every window matches every fourth window of the other sequence: the main diagonal plus parallel diagonals four steps apart. The mouse sequence has an A where the human one has a G at position 16, and the five windows that cover that base match nothing: the band of empty rows. Without `threshold: 5` (the default is 3 of 5 bases), a single mismatch would not break the match.
 
 For real ortholog sequences, dotplots reveal large-scale structural conservation:
 
@@ -278,11 +303,12 @@ For real ortholog sequences, dotplots reveal large-scale structural conservation
 let human_prot = results |> filter(|r| r.species == "Human") |> map(|r| r.protein_seq)
 let mouse_prot = results |> filter(|r| r.species == "Mouse") |> map(|r| r.protein_seq)
 
-if len(human_prot) > 0 and len(mouse_prot) > 0 {
-    # Use a substring for readability
-    let h_sub = str(human_prot[0]) |> split("") |> filter(|c| c != "") |> range(0, 200)
-    let m_sub = str(mouse_prot[0]) |> split("") |> filter(|c| c != "") |> range(0, 200)
-    dotplot(h_sub, m_sub, title: "Human vs Mouse BRCA1 Protein (first 200 aa)")
+if len(human_prot) > 0 && len(mouse_prot) > 0 {
+    # Use the first 200 residues for readability
+    let h_sub = substr(human_prot[0], 0, 200)
+    let m_sub = substr(mouse_prot[0], 0, 200)
+    println("Human vs Mouse BRCA1 Protein (first 200 aa)")
+    dotplot(h_sub, m_sub)
 }
 ```
 
@@ -297,8 +323,7 @@ Different species have distinct codon usage biases, which translate into differe
 ```bio
 # requires: internet connection (sequences fetched above)
 fn aa_composition(seq) {
-    let residues = split(str(seq), "")
-    let residues = residues |> filter(|c| c != "")
+    let residues = chars(seq)
     let hydrophobic = residues |> filter(|aa| contains("AVLIMFWP", aa)) |> len()
     let polar = residues |> filter(|aa| contains("STNQYC", aa)) |> len()
     let charged = residues |> filter(|aa| contains("DEKRH", aa)) |> len()
@@ -323,13 +348,13 @@ Expected output:
 
 ```
 Amino acid composition comparison:
-  Human: hydrophobic=38.2%, polar=24.1%, charged=25.3%
-  Mouse: hydrophobic=37.8%, polar=24.5%, charged=25.0%
-  Chicken: hydrophobic=37.1%, polar=23.8%, charged=26.2%
-  Zebrafish: hydrophobic=36.5%, polar=24.9%, charged=24.8%
+  Human: hydrophobic=32.4%, polar=33.7%, charged=29.3%
+  Mouse: hydrophobic=33.4%, polar=32.8%, charged=28.1%
+  Chicken: hydrophobic=33.0%, polar=32.6%, charged=29.4%
+  Frog: hydrophobic=33.5%, polar=33.1%, charged=28.2%
 ```
 
-Despite millions of years of divergence, the overall amino acid composition is remarkably stable. Hydrophobic residues consistently make up about 37-38% of BRCA1, polar residues about 24%, and charged residues about 25%. This conservation of bulk chemistry, even when individual residues change, reflects the structural constraints on the protein.
+Despite hundreds of millions of years of divergence, the overall amino acid composition is remarkably stable. Hydrophobic and polar residues each make up about 33% of BRCA1, and charged residues about 28-29%. This conservation of bulk chemistry, even when individual residues change, reflects the structural constraints on the protein.
 
 ---
 
@@ -339,12 +364,15 @@ A comprehensive cross-species table brings all the metrics together in one view.
 
 ```bio
 # requires: internet connection (sequences fetched above)
+mkdir("results")
+
+# The CDS ends with a stop codon, which has no amino acid: hence the "- 3"
 let full_comparison = results |> map(|r| {
     species: r.species,
     protein_len: r.protein_len,
     cds_len: r.cds_len,
     gc_percent: r.gc,
-    cds_protein_ratio: round(r.cds_len / r.protein_len, 1)
+    cds_protein_ratio: round((r.cds_len - 3) / r.protein_len, 1)
 })
 let table = full_comparison |> to_table()
 println(table)
@@ -357,17 +385,19 @@ println("Saved results/species_comparison.csv")
 Expected output:
 
 ```
-| species   | protein_len | cds_len | gc_percent | cds_protein_ratio |
-|-----------|-------------|---------|------------|-------------------|
-| Human     | 1863        | 5592    | 42.3       | 3.0               |
-| Mouse     | 1812        | 5439    | 44.1       | 3.0               |
-| Chicken   | 1559        | 4680    | 48.7       | 3.0               |
-| Zebrafish | 1766        | 5301    | 45.9       | 3.0               |
+Table: 4 rows x 5 cols
+ species | protein_len | cds_len | gc_percent | cds_protein_ratio
+ <str>   | <int>       | <int>   | <dbl>      | <dbl>
+ --------+-------------+---------+------------+------------------
+ Human   | 1863        | 5592    | 41.2       | 3.0
+ Mouse   | 1812        | 5439    | 46.7       | 3.0
+ Chicken | 1725        | 5178    | 41.0       | 3.0
+ Frog    | 1655        | 4968    | 42.9       | 3.0
 
 Saved results/species_comparison.csv
 ```
 
-The CDS-to-protein ratio is always 3.0 (three nucleotides per codon) --- a sanity check that confirms the sequences are correctly paired. If this ratio were not exactly 3.0, it would indicate a problem with the sequence retrieval.
+The CDS-to-protein ratio is 3.0 (three nucleotides per codon) once the stop codon is left out --- a sanity check that confirms the sequences are correctly paired. If it were not exactly 3.0, it would indicate a problem with the sequence retrieval: the `"cdna"` sequence, for instance, includes the untranslated regions and would give a larger ratio.
 
 ---
 
@@ -378,15 +408,16 @@ BioLang can render phylogenetic trees from Newick-format strings. It does not co
 ```bio
 # Newick string representing known evolutionary relationships
 # Branch lengths are approximate divergence times (arbitrary units)
-let tree = "((Human:0.1,Mouse:0.25):0.08,(Chicken:0.35,Zebrafish:0.45):0.15);"
-phylo_tree(tree, title: "BRCA1 Species Phylogeny")
+let tree = "((Human:0.1,Mouse:0.25):0.08,(Chicken:0.35,Frog:0.45):0.15);"
+save_svg(phylo_tree(tree, {title: "BRCA1 Species Phylogeny"}), "results/phylo_tree.svg")
+println("Saved results/phylo_tree.svg")
 ```
 
-Expected output:
+`phylo_tree()` returns the tree as an SVG figure, like the plots of Day 19:
 
 ![BRCA1 Species Phylogeny](images/day20-phylogenetic-tree.svg)
 
-The tree shows mammals (human and mouse) as a clade, with chicken and zebrafish forming a separate group. Branch lengths reflect relative divergence --- zebrafish has the longest branch, consistent with its ancient divergence from the other species (~450 million years ago).
+The tree shows mammals (human and mouse) as a clade, with chicken and frog on the other side of the root. Branch lengths reflect relative divergence --- frog has the longest branch, consistent with amphibians splitting from the line leading to mammals and birds some 350 million years ago.
 
 > **Important**: For actual phylogenetic inference from sequence data, export your sequences to FASTA (see the Export section below) and use dedicated tools:
 > - **MAFFT** or **MUSCLE** for multiple sequence alignment
@@ -401,22 +432,35 @@ Comparing a single gene gives one data point. Comparing multiple genes reveals w
 
 ```bio
 # requires: internet connection
+
+# Gene symbols are not always the same across species: mouse TP53 is Trp53
+let symbol_overrides = {Mouse: {TP53: "Trp53"}}
+
+fn species_symbol(gene_symbol, sp) {
+    if has_key(symbol_overrides, sp.name) && has_key(symbol_overrides[sp.name], gene_symbol) {
+        symbol_overrides[sp.name][gene_symbol]
+    } else {
+        gene_symbol
+    }
+}
+
 fn compare_gene_across_species(gene_symbol, species_list) {
-    let results = []
+    let found = []
     for sp in species_list {
         try {
-            let gene = ensembl_symbol(sp.id, gene_symbol)
+            let gene = ensembl_symbol(sp.id, species_symbol(gene_symbol, sp))
             let prot = ensembl_sequence(gene.canonical_transcript, "protein")
-            let results = push(results, {
+            found = found + [{
                 gene: gene_symbol,
                 species: sp.name,
+                symbol: gene.symbol,
                 length: len(prot.seq)
-            })
+            }]
         } catch e {
-            # Gene may not exist in all species --- skip silently
+            println("  " + gene_symbol + " not found in " + sp.name + " (" + str(e) + ")")
         }
     }
-    results
+    found
 }
 
 let genes = ["TP53", "BRCA1", "EGFR"]
@@ -430,33 +474,38 @@ println(summary)
 Expected output:
 
 ```
-| gene  | species   | length |
-|-------|-----------|--------|
-| TP53  | Human     | 393    |
-| TP53  | Mouse     | 387    |
-| TP53  | Chicken   | 367    |
-| TP53  | Zebrafish | 373    |
-| BRCA1 | Human     | 1863   |
-| BRCA1 | Mouse     | 1812   |
-| BRCA1 | Chicken   | 1559   |
-| BRCA1 | Zebrafish | 1766   |
-| EGFR  | Human     | 1210   |
-| EGFR  | Mouse     | 1210   |
-| EGFR  | Chicken   | 1213   |
-| EGFR  | Zebrafish | 1182   |
+Table: 12 rows x 4 cols
+ gene  | species | symbol | length
+ <str> | <str>   | <str>  | <int>
+ ------+---------+--------+-------
+ TP53  | Human   | TP53   | 393
+ TP53  | Mouse   | Trp53  | 390
+ TP53  | Chicken | TP53   | 195
+ TP53  | Frog    | tp53   | 362
+ BRCA1 | Human   | BRCA1  | 1863
+ BRCA1 | Mouse   | Brca1  | 1812
+ BRCA1 | Chicken | BRCA1  | 1725
+ BRCA1 | Frog    | brca1  | 1655
+ EGFR  | Human   | EGFR   | 1210
+ EGFR  | Mouse   | Egfr   | 1210
+ EGFR  | Chicken | EGFR   | 1248
+ EGFR  | Frog    | egfr   | 1215
 ```
 
-TP53 is remarkably consistent in length across all four species (367-393 aa), which makes sense --- it is one of the most critical tumor suppressors and is under strong purifying selection. EGFR is also highly conserved in length (1182-1213 aa). BRCA1 shows more variation, particularly in chicken, where it is notably shorter.
+EGFR is remarkably consistent in length across all four species (1210-1248 aa). TP53 is too in human, mouse and frog (362-393 aa), which makes sense --- it is one of the most critical tumor suppressors and is under strong purifying selection. BRCA1 shows more variation, shrinking steadily from human to frog.
+
+The 195-residue chicken TP53 is not biology but annotation: the canonical transcript in Ensembl's current chicken gene set covers only part of the protein, while UniProt's chicken p53 (P10360, Day 17) has 367 residues. An outlier like this is a reason to check the source before drawing conclusions.
 
 ### Visualizing Multi-Gene Comparison
 
 ```bio
 # Bar chart of protein lengths grouped by gene
 for gene_name in genes {
+    println("\n" + gene_name + " Protein Length by Species")
     let gene_data = all_results
         |> filter(|r| r.gene == gene_name)
-        |> map(|r| {category: r.species, count: r.length})
-    bar_chart(gene_data, title: gene_name + " Protein Length by Species")
+        |> map(|r| {label: r.species, value: r.length})
+    bar_chart(gene_data)
 }
 ```
 
@@ -493,7 +542,7 @@ MDLSALREVE...
 MDLSALRDVE...
 >Chicken_BRCA1
 MDLSGLRDIE...
->Zebrafish_BRCA1
+>Frog_BRCA1
 MDLSAVRDVE...
 ```
 
@@ -510,8 +559,8 @@ After exporting, use standard bioinformatics tools for alignment and tree buildi
 # iqtree -s brca1_aligned.fasta -m AUTO
 
 # Step 3: View the resulting tree in BioLang
-# let tree_str = read("brca1_aligned.fasta.treefile")
-# phylo_tree(tree_str, title: "BRCA1 Inferred Phylogeny")
+# let tree_str = read_text("brca1_aligned.fasta.treefile")
+# save_svg(phylo_tree(tree_str, {title: "BRCA1 Inferred Phylogeny"}), "results/inferred_tree.svg")
 ```
 
 The workflow is: BioLang fetches and exports sequences, external tools align and build trees, and BioLang can visualize the resulting Newick tree.
@@ -526,16 +575,17 @@ Here is the full pipeline combining all concepts from this lesson into a single 
 # requires: internet connection
 # Complete multi-species comparison pipeline
 
-println("=" * 60)
+println(repeat("=", 60))
 println("Multi-Species Gene Comparison Pipeline")
-println("=" * 60)
+println(repeat("=", 60))
+mkdir("results")
 
 # ── Step 1: Define species ──────────────────────────────────────
 let species = [
     {name: "Human", id: "homo_sapiens"},
     {name: "Mouse", id: "mus_musculus"},
     {name: "Chicken", id: "gallus_gallus"},
-    {name: "Zebrafish", id: "danio_rerio"},
+    {name: "Frog", id: "xenopus_tropicalis"},
 ]
 
 # ── Step 2: Fetch BRCA1 orthologs ──────────────────────────────
@@ -545,16 +595,18 @@ for sp in species {
     try {
         let gene = ensembl_symbol(sp.id, "BRCA1")
         let protein = ensembl_sequence(gene.canonical_transcript, "protein")
-        let cds = ensembl_sequence(gene.canonical_transcript, "cdna")
-        let results = push(results, {
+        let cds = ensembl_sequence(gene.canonical_transcript, "cds")
+        # ensembl_sequence() returns the letters as text; dna() makes them a DNA value
+        let cds_seq = dna(cds.seq)
+        results = results + [{
             species: sp.name,
             gene_id: gene.id,
             protein_len: len(protein.seq),
             protein_seq: protein.seq,
-            cds_len: len(cds.seq),
-            cds_seq: cds.seq,
-            gc: round(gc_content(cds.seq) * 100, 1)
-        })
+            cds_len: len(cds_seq),
+            cds_seq: cds_seq,
+            gc: round(gc_content(cds_seq) * 100, 1)
+        }]
         println("  " + sp.name + ": " + gene.id + " (" + str(len(protein.seq)) + " aa)")
     } catch e {
         println("  " + sp.name + ": not found (" + str(e) + ")")
@@ -568,19 +620,18 @@ let full_comparison = results |> map(|r| {
     protein_len: r.protein_len,
     cds_len: r.cds_len,
     gc_percent: r.gc,
-    cds_protein_ratio: round(r.cds_len / r.protein_len, 1)
+    cds_protein_ratio: round((r.cds_len - 3) / r.protein_len, 1)
 })
 let table = full_comparison |> to_table()
 println(table)
 write_csv(table, "results/species_comparison.csv")
 
 # ── Step 4: GC content bar chart ──────────────────────────────
-println("\n── GC Content ──\n")
-let gc_data = results |> map(|r| {category: r.species, count: r.gc})
-bar_chart(gc_data, title: "BRCA1 GC Content by Species (%)")
+println("\n── GC Content (%) ──\n")
+bar_chart(results |> map(|r| {label: r.species, value: r.gc}))
 
 # ── Step 5: K-mer similarity ─────────────────────────────────
-println("\n── K-mer Similarity (k=5) ──\n")
+println("\n── K-mer Similarity (k=8) ──\n")
 
 fn kmer_jaccard(seq1, seq2, k) {
     let k1 = set(kmers(seq1, k))
@@ -593,7 +644,7 @@ fn kmer_jaccard(seq1, seq2, k) {
 let sequences = results |> map(|r| {name: r.species, seq: r.cds_seq})
 for i in range(0, len(sequences)) {
     for j in range(i + 1, len(sequences)) {
-        let sim = kmer_jaccard(sequences[i].seq, sequences[j].seq, 5)
+        let sim = kmer_jaccard(sequences[i].seq, sequences[j].seq, 8)
         println("  " + sequences[i].name + " vs " + sequences[j].name + ": " + str(sim))
     }
 }
@@ -602,8 +653,7 @@ for i in range(0, len(sequences)) {
 println("\n── Amino Acid Composition ──\n")
 
 fn aa_composition(seq) {
-    let residues = split(str(seq), "")
-    let residues = residues |> filter(|c| c != "")
+    let residues = chars(seq)
     let hydrophobic = residues |> filter(|aa| contains("AVLIMFWP", aa)) |> len()
     let polar = residues |> filter(|aa| contains("STNQYC", aa)) |> len()
     let charged = residues |> filter(|aa| contains("DEKRH", aa)) |> len()
@@ -622,8 +672,9 @@ for r in results {
 
 # ── Step 7: Phylogenetic tree ─────────────────────────────────
 println("\n── Phylogenetic Tree ──\n")
-let tree = "((Human:0.1,Mouse:0.25):0.08,(Chicken:0.35,Zebrafish:0.45):0.15);"
-phylo_tree(tree, title: "BRCA1 Species Phylogeny")
+let tree = "((Human:0.1,Mouse:0.25):0.08,(Chicken:0.35,Frog:0.45):0.15);"
+save_svg(phylo_tree(tree, {title: "BRCA1 Species Phylogeny"}), "results/phylo_tree.svg")
+println("Saved results/phylo_tree.svg")
 
 # ── Step 8: Export sequences ──────────────────────────────────
 println("\n── Exporting Sequences ──\n")
@@ -634,9 +685,9 @@ println("Next steps:")
 println("  mafft results/brca1_orthologs.fasta > results/brca1_aligned.fasta")
 println("  iqtree -s results/brca1_aligned.fasta -m AUTO")
 
-println("\n" + "=" * 60)
+println("\n" + repeat("=", 60))
 println("Pipeline complete!")
-println("=" * 60)
+println(repeat("=", 60))
 ```
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
@@ -645,9 +696,9 @@ println("=" * 60)
 
 ## Exercises
 
-1. **TP53 protein length across 5 species**: Add a fifth species (e.g., frog: `{name: "Frog", id: "xenopus_tropicalis"}`) to the species list and compare TP53 protein length across all five species. Which species has the shortest TP53?
+1. **TP53 protein length across 5 species**: Add a fifth species (e.g., dog: `{name: "Dog", id: "canis_lupus_familiaris"}`) to the species list and compare TP53 protein length across all five species. Which species has the shortest TP53, and is that a real difference or an annotation artifact?
 
-2. **K-mer Jaccard for TP53**: Fetch TP53 CDS sequences for human and mouse. Compute the k-mer Jaccard similarity at k=5. Is TP53 more or less conserved than BRCA1 at the nucleotide level?
+2. **K-mer Jaccard for TP53**: Fetch TP53 CDS sequences for human and mouse. Compute the k-mer Jaccard similarity at k=8. Is TP53 more or less conserved than BRCA1 at the nucleotide level?
 
 3. **Dotplot comparison**: Use `dotplot()` to compare two short DNA sequences of your own design --- one with an insertion and one without. Observe how the insertion affects the diagonal pattern.
 
@@ -665,7 +716,7 @@ println("=" * 60)
 - Dotplots (`dotplot`) visually reveal collinear similarity, insertions, and divergent regions between two sequences
 - Amino acid composition is remarkably conserved across orthologs even when exact sequences diverge
 - `phylo_tree()` visualizes Newick-format trees but does not compute them --- use MAFFT/MUSCLE for alignment and IQ-TREE/RAxML for inference
-- Always handle missing orthologs gracefully with `try/catch` --- not every gene exists in every species
+- Always handle missing orthologs gracefully with `try/catch` --- not every gene exists, or is annotated, in every species, and symbols differ (mouse `Trp53` is human `TP53`)
 - Export sequences to FASTA with `write_fasta()` for downstream analysis with external alignment tools
 
 ---

@@ -23,7 +23,7 @@ bases_sequenced = 3200000
 
 print(f"Sample: {sample_name}")
 print(f"Concentration: {concentration} ng/uL")
-print(f"Clean: {not is_contaminated}")
+print(f"Clean: {str(not is_contaminated).lower()}")  # BioLang writes true/false
 print(f"Bases: {bases_sequenced}")
 
 # ── Section 2: Lists ─────────────────────────────────────────
@@ -37,8 +37,8 @@ print(f"First sample: {samples[0]}")
 
 updated = samples + ["Treated_3"]
 print(f"After adding: {len(updated)} samples")
-print(f"Contains Control_1: {'Control_1' in samples}")
-print(f"Contains Control_9: {'Control_9' in samples}")
+print(f"Contains Control_1: {str('Control_1' in samples).lower()}")
+print(f"Contains Control_9: {str('Control_9' in samples).lower()}")
 
 # ── Section 3: Records (Dictionaries) ────────────────────────
 
@@ -80,7 +80,7 @@ def gc_content(seq: str) -> float:
 for seq in sequences:
     gc = gc_content(seq)
     gc_pct = round(gc * 100.0, 1)
-    print(f"  {seq} -> GC: {gc_pct}%")
+    print(f"  DNA({seq}) -> GC: {gc_pct}%")
 
 # ── Section 5: Conditions ────────────────────────────────────
 

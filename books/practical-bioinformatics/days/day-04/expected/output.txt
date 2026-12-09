@@ -27,15 +27,15 @@ Viability: 72.3%
   Analyzing MYC...
 
 GC content per sequence:
-  ATCGATCG -> GC: 50.0%
-  GCGCGCGC -> GC: 100.0%
-  AATTAATT -> GC: 0.0%
+  DNA(ATCGATCG) -> GC: 50.0%
+  DNA(GCGCGCGC) -> GC: 100.0%
+  DNA(AATTAATT) -> GC: 0.0%
 
 --- Conditions: QC Decisions ---
   S001: PASS
   S002: FAIL (too few reads: 500000)
   S003: PASS
-  S004: FAIL (low quality: 22)
+  S004: FAIL (low quality: 22.0)
 
 --- Functions: Reusable Protocols ---
 QC 25M reads: PASS
@@ -44,7 +44,7 @@ Fold change 5.2 -> 12.8: 2.46
 Fold change 8.1 -> 7.9: 0.98
 
 --- Pipes: Connecting Steps ---
-GC content (piped): 0.48
+GC content (piped): 0.52
 2 out of 5 sequences are GC-rich
 
 --- Complete Analysis: Gene Expression ---

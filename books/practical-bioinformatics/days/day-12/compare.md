@@ -93,8 +93,8 @@ passed <- variants[variants$filter == "PASS" & variants$qual >= 30, ]
 ### VEP Annotation
 
 ```
-# BioLang — built-in API client
-let annotation = ensembl_vep("17:7577120:G:A")
+# BioLang — built-in API client (genomic HGVS, GRCh38)
+let annotation = ensembl_vep("17:g.7675088C>T")
 
 # Python — requires requests library + manual API call
 import requests

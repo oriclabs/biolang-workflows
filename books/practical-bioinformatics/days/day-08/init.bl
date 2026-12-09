@@ -6,9 +6,9 @@
 # Gene regions: GAL4 (chrII), HIS3 (chrXV), TRP1 (chrIV), URA3 (chrV), LEU2 (chrIII)
 # Additional: ACT1 (chrVI), PGK1 (chrIII), TEF1 (chrXVI), ADH1 (chrXV), CYC1 (chrX)
 
-print("Day 8: Processing Large Files")
-print("==============================")
-print("Generating data with real S. cerevisiae genomic sequences...")
+println("Day 8: Processing Large Files")
+println("==============================")
+println("Generating data with real S. cerevisiae genomic sequences...")
 
 mkdir("data")
 mkdir("results")
@@ -120,7 +120,7 @@ let fastq_records = range(0, 500) |> map(|i| {
 
 let fastq_content = join(fastq_records, "\n") + "\n"
 write_text("data/reads.fastq", fastq_content)
-print(f"  Created data/reads.fastq (500 reads from 8 yeast chromosomes)")
+println(f"  Created data/reads.fastq (500 reads from 8 yeast chromosomes)")
 
 # ============================================================
 # 2. FASTA — Yeast reference sequences (same genes)
@@ -138,7 +138,7 @@ ura3_01 + "\n" + ura3_02 + "\n" +
 leu2_01 + "\n" + leu2_02 + "\n"
 
 write_text("data/sequences.fasta", fasta_content)
-print("  Created data/sequences.fasta (5 yeast gene sequences)")
+println("  Created data/sequences.fasta (5 yeast gene sequences)")
 
 # ============================================================
 # 3. VCF — Yeast variants from SGD (common lab strain polymorphisms)
@@ -162,7 +162,7 @@ let vcf_content = "##fileformat=VCFv4.3\n" +
 "chrXVI\t700800\t.\tTCGA\tT\t25\tLowQual\tDP=8\n"
 
 write_text("data/variants.vcf", vcf_content)
-print("  Created data/variants.vcf (10 yeast variants)")
+println("  Created data/variants.vcf (10 yeast variants)")
 
 # ============================================================
 # 4. BED — Yeast gene coordinates (S288C)
@@ -178,10 +178,10 @@ let bed_content = "chrII\t280419\t283065\tGAL4\t0\t-\n" +
 "chrXVI\t700594\t701960\tTEF1\t0\t+\n"
 
 write_text("data/regions.bed", bed_content)
-print("  Created data/regions.bed (8 yeast gene regions)")
+println("  Created data/regions.bed (8 yeast gene regions)")
 
-print("")
-print("Data generation complete!")
-print("Source: S. cerevisiae S288C reference genome (GCA_000146045.2)")
-print("Genes: GAL4, HIS3, TRP1, URA3, LEU2, ACT1, PGK1, TEF1, ADH1, CYC1")
-print("Run: bl run scripts/analysis.bl")
+println("")
+println("Data generation complete!")
+println("Source: S. cerevisiae S288C reference genome (GCA_000146045.2)")
+println("Genes: GAL4, HIS3, TRP1, URA3, LEU2, ACT1, PGK1, TEF1, ADH1, CYC1")
+println("Run: bl run scripts/analysis.bl")

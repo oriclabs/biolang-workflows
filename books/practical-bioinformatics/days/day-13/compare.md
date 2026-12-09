@@ -6,8 +6,8 @@
 |-----------|---------|----------------------|------------|
 | Load CSV | 1 | 1 | 1 |
 | Library sizes | 3 | 4 | 4 |
-| CPM normalization | 1 | 4 | 2 (edgeR) |
-| TPM normalization | 3 | 6 | 5 |
+| CPM normalization | 4 | 4 | 2 (edgeR) |
+| TPM normalization | 6 | 6 | 5 |
 | Mean per condition | 3 | 5 | 5 |
 | Fold change | 4 | 5 | 4 |
 | Differential expression | 4 | 8 | 10 (DESeq2 setup) |
@@ -22,8 +22,12 @@
 ### CPM Normalization
 
 ```
-# BioLang — built-in function, returns normalized table
-let norm = cpm(counts)
+# BioLang — mutate each sample column (cpm() handles one sample at a time)
+let norm = counts
+for s in samples {
+    let total = col(counts, s) |> sum()
+    norm = norm |> mutate(s, |r| r[s] / total * 1000000)
+}
 
 # Python — manual calculation
 for s in samples:
@@ -41,11 +45,8 @@ cpm_manual <- sweep(count_matrix, 2, colSums(count_matrix), "/") * 1e6
 ### Differential Expression
 
 ```
-# BioLang — one function call with named arguments
-let de = diff_expr(counts,
-    control: ["normal_1", "normal_2", "normal_3"],
-    treatment: ["tumor_1", "tumor_2", "tumor_3"]
-)
+# BioLang — one function call; label each sample column 0 (normal) or 1 (tumor)
+let de = diff_expr(counts, [0, 0, 0, 1, 1, 1])
 
 # Python — loop through genes with scipy t-test + statsmodels correction
 for _, row in counts.iterrows():
@@ -63,8 +64,8 @@ res <- results(dds, contrast = c("condition", "tumor", "normal"))
 ### Volcano Plot
 
 ```
-# BioLang — one function call
-volcano(de, fc_threshold: 1.0, p_threshold: 0.05, title: "Tumor vs Normal")
+# BioLang — one function call returns SVG; save_svg writes it
+save_svg(volcano(de, {fc_threshold: 1.0, p_threshold: 0.05, title: "Tumor vs Normal"}), "results/volcano.svg")
 
 # Python — requires matplotlib (20+ lines for labeled, colored plot)
 # R — base plot or ggplot2 (12+ lines for labeled, colored plot)
@@ -86,4 +87,4 @@ padj <- p.adjust(pvalues, method = "BH")
 
 ## Summary
 
-BioLang provides domain-specific functions (`cpm`, `tpm`, `diff_expr`, `volcano`, `p_adjust`) that replace multi-step procedures in Python and R. The pipe syntax keeps analysis pipelines readable and composable. R's DESeq2 provides more sophisticated statistical models (negative binomial GLM vs t-test), but BioLang's `diff_expr` handles the common case with zero boilerplate.
+BioLang provides domain-specific functions (`cpm`, `tpm_matrix`, `diff_expr`, `volcano`, `p_adjust`) that replace multi-step procedures in Python and R. The pipe syntax keeps analysis pipelines readable and composable. R's DESeq2 provides more sophisticated statistical models (negative binomial GLM vs t-test), but BioLang's `diff_expr` (Welch's t-test per gene, Benjamini-Hochberg adjusted) handles the common case with zero boilerplate.

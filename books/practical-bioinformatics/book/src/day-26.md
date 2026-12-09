@@ -262,7 +262,7 @@ let interpret_variant = |variant| {
 
 let top_variants = variants
     |> filter(|v| v.consequence != "synonymous_variant")
-    |> sort(|a, b| a.gene < b.gene)
+    |> sort_by(|v| v.gene)
 
 top_variants |> each(|v| {
     println(f"=== {v.gene} {v.chrom}:{v.pos} {v.ref}>{v.alt} ===")
@@ -282,8 +282,9 @@ LLM interpretation is more useful when combined with programmatic data. Here is 
 
 ```bio
 let annotate_variant = |v| {
-    let known_oncogenes = ["TP53", "BRCA1", "BRCA2", "KRAS", "EGFR", "PIK3CA", "BRAF", "MYC", "RB1", "PTEN"]
-    let is_cancer_gene = known_oncogenes |> filter(|g| g == v.gene) |> len() > 0
+    # Genes with causal or well-replicated risk variants for Alzheimer's disease
+    let known_ad_genes = ["APP", "PSEN1", "PSEN2", "APOE", "TREM2", "SORL1", "ABCA7", "BIN1", "CLU", "CD33"]
+    let is_ad_gene = contains(known_ad_genes, v.gene)
 
     let is_missense = v.consequence == "missense_variant"
     let is_nonsense = v.consequence == "stop_gained"
@@ -299,12 +300,12 @@ let annotate_variant = |v| {
         position: f"{v.chrom}:{v.pos}",
         change: f"{v.ref}>{v.alt}",
         consequence: v.consequence,
-        cancer_gene: is_cancer_gene,
+        known_ad_gene: is_ad_gene,
         computed_severity: severity
     }
 
     let ai_interp = try {
-        chat("Briefly interpret this variant's clinical significance in 2-3 sentences. Note if the gene is a known cancer driver.", context)
+        chat("Briefly interpret this variant's clinical significance in 2-3 sentences. Note if the gene is a known Alzheimer's disease gene.", context)
     } catch err {
         "AI interpretation unavailable"
     }
@@ -314,7 +315,7 @@ let annotate_variant = |v| {
         variant: f"{v.chrom}:{v.pos}{v.ref}>{v.alt}",
         consequence: v.consequence,
         severity: severity,
-        cancer_gene: is_cancer_gene,
+        ad_gene: is_ad_gene,
         ai_interpretation: ai_interp
     }
 }
@@ -327,7 +328,7 @@ annotated |> each(|a| {
     println(f"  Variant: {a.variant}")
     println(f"  Consequence: {a.consequence}")
     println(f"  Severity: {a.severity}")
-    println(f"  Cancer gene: {a.cancer_gene}")
+    println(f"  Alzheimer's gene: {a.ad_gene}")
     println(f"  AI: {a.ai_interpretation}")
     println("")
 })
@@ -349,16 +350,16 @@ let de_genes = read_tsv("data/de_genes.tsv")
 let upregulated = de_genes |> filter(|g| g.log2fc > 1.0 and g.padj < 0.05)
 let downregulated = de_genes |> filter(|g| g.log2fc < -1.0 and g.padj < 0.05)
 
-let up_names = upregulated |> map(|g| g.gene) |> sort(|a, b| a < b)
-let down_names = downregulated |> map(|g| g.gene) |> sort(|a, b| a < b)
+let up_names = upregulated |> map(|g| g.gene) |> sort()
+let down_names = downregulated |> map(|g| g.gene) |> sort()
 
 let summary = {
     total_tested: len(de_genes),
     significant_up: len(up_names),
     significant_down: len(down_names),
-    top_up_genes: up_names |> map(|g| str(g)) |> join(", "),
-    top_down_genes: down_names |> map(|g| str(g)) |> join(", "),
-    experiment: "RNA-seq, tumor vs normal, breast tissue"
+    top_up_genes: up_names |> join(", "),
+    top_down_genes: down_names |> join(", "),
+    experiment: "RNA-seq, Alzheimer's disease vs control, temporal/entorhinal cortex"
 }
 
 let interpretation = chat(
@@ -447,13 +448,13 @@ let stats = {
     upregulated: len(up),
     downregulated: len(down),
     mean_abs_fc: sig |> map(|g| if g.log2fc > 0 { g.log2fc } else { -1.0 * g.log2fc }) |> mean(),
-    top_up: up |> sort(|a, b| a.padj < b.padj) |> map(|g| g.gene) |> join(", "),
-    top_down: down |> sort(|a, b| a.padj < b.padj) |> map(|g| g.gene) |> join(", ")
+    top_up: up |> sort_by(|g| g.padj) |> map(|g| g.gene) |> join(", "),
+    top_down: down |> sort_by(|g| g.padj) |> map(|g| g.gene) |> join(", ")
 }
 
 let interpretation = try {
     chat(
-        "Write a results paragraph for a manuscript describing this differential expression analysis of breast cancer tumor vs normal tissue. Include: (1) overall summary, (2) notable upregulated pathways, (3) notable downregulated pathways, (4) suggested follow-up experiments. Be specific about gene names.",
+        "Write a results paragraph for a manuscript describing this differential expression analysis of Alzheimer's disease vs control brain tissue (temporal and entorhinal cortex). Include: (1) overall summary, (2) notable upregulated pathways, (3) notable downregulated pathways, (4) suggested follow-up experiments. Be specific about gene names.",
         stats
     )
 } catch err {
@@ -482,29 +483,34 @@ let report_lines = [
     interpretation
 ]
 
-write_lines(report_lines, "data/output/de_report.txt")
+write_lines("data/output/de_report.txt", report_lines)
 println("Report written to data/output/de_report.txt")
 ```
 
 ### Pipeline: Sequence Feature Interpretation
 
+The sequences in `data/sequences.fasta` are protein fragments (APP, presenilin-1 and tau), so GC content does not apply. The composition worth computing is the share of hydrophobic residues (A, I, L, M, F, W, V), which hints at membrane segments, and of charged residues (D, E, K, R), which hints at disordered, soluble regions:
+
 <!-- requires: LLM API key (ANTHROPIC_API_KEY or OPENAI_API_KEY) -->
 
 ```bio
 let sequences = read_fasta("data/sequences.fasta")
+let hydrophobic = chars("AILMFWV")
+let charged = chars("DEKR")
 
-let features = sequences |> map(|seq| {
-    let gc = gc_content(seq.sequence)
-    let length = len(seq.sequence)
-    let at_rich = gc < 0.4
-    let gc_rich = gc > 0.6
+let features = sequences |> map(|rec| {
+    let residues = chars(str(rec.seq))
+    let n = len(residues)
+    let hyd = len(residues |> filter(|r| contains(hydrophobic, r))) / n
+    let chg = len(residues |> filter(|r| contains(charged, r))) / n
 
     {
-        id: seq.id,
-        length: length,
-        gc_content: gc,
-        at_rich: at_rich,
-        gc_rich: gc_rich
+        id: split(rec.id, "|")[2],
+        length: n,
+        hydrophobic: round(hyd, 3),
+        charged: round(chg, 3),
+        hydrophobic_rich: hyd > 0.4,
+        charge_rich: chg > 0.25
     }
 })
 
@@ -512,16 +518,17 @@ let feature_table = features |> to_table()
 
 let summary = {
     num_sequences: len(features),
-    mean_gc: features |> map(|f| f.gc_content) |> mean(),
+    mean_hydrophobic: round(features |> map(|f| f.hydrophobic) |> mean(), 3),
+    mean_charged: round(features |> map(|f| f.charged) |> mean(), 3),
     mean_length: features |> map(|f| f.length) |> mean(),
-    at_rich_count: features |> filter(|f| f.at_rich) |> len(),
-    gc_rich_count: features |> filter(|f| f.gc_rich) |> len()
+    hydrophobic_rich_count: len(features |> filter(|f| f.hydrophobic_rich)),
+    charge_rich_count: len(features |> filter(|f| f.charge_rich))
 }
 
 let interp = try {
     chat(
-        "These are sequence composition statistics from a set of genomic regions. What biological significance might the GC content distribution suggest? Consider: promoter regions, coding vs non-coding, isochores, CpG islands. Be brief (3-4 sentences).",
-        summary
+        "These are amino acid composition statistics for fragments of APP, presenilin-1 and tau. What might the hydrophobic and charged residue fractions suggest about membrane association and intrinsic disorder? Be brief (3-4 sentences).",
+        {summary: summary, per_protein: features}
     )
 } catch err {
     "[Interpretation unavailable]"
@@ -609,6 +616,7 @@ This ensures your pipeline continues even when the LLM is unreachable.
 
 ```bio
 # GOOD: compute programmatically, interpret with AI
+let seq = dna"ATCGATCGATCG"
 let gc = gc_content(seq)
 let interp = chat(f"What might a GC content of {gc} suggest about this genomic region?")
 
@@ -634,7 +642,7 @@ let cached_interpret = |gene, cache_path| {
         lines |> join("\n")
     } else {
         let result = chat(f"Summarize the function of {gene} in one paragraph.")
-        write_lines([result], cache_path)
+        write_lines(cache_path, [result])
         result
     }
 }

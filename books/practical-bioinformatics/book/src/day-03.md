@@ -49,9 +49,9 @@ println(f"Coding:     5'-{coding}-3'")
 println(f"Complement: 3'-{comp}-5'")
 println(f"RevComp:    5'-{rc}-3'")
 # Output:
-# Coding:     5'-ATGCGATCG-3'
-# Complement: 3'-TACGCTAGC-5'
-# RevComp:    5'-CGATCGCAT-3'
+# Coding:     5'-DNA(ATGCGATCG)-3'
+# Complement: 3'-DNA(TACGCTAGC)-5'
+# RevComp:    5'-DNA(CGATCGCAT)-3'
 ```
 
 Why does the reverse complement matter? Because sequencing machines can read either strand. If a read comes from the opposite strand, you need the reverse complement to map it back to the reference. This is one of the most common operations in bioinformatics.
@@ -89,7 +89,7 @@ let exon3 = dna"GCGTAA"
 let mrna = transcribe(exon1)
 println(f"Exon 1 transcribed: {mrna}")
 # Output:
-# Exon 1 transcribed: AUGCGA
+# Exon 1 transcribed: RNA(AUGCGA)
 ```
 
 One of the most surprising facts in biology: the same gene can produce different proteins depending on which exons are included. This is called **alternative splicing**, and it is one reason humans can get by with only 20,000 genes — each one can produce multiple protein variants.
@@ -120,9 +120,9 @@ println(f"DNA:     {seq}")
 println(f"RNA:     {rna}")
 println(f"Protein: {protein}")
 # Output:
-# DNA:     ATGGCTAACTGA
-# RNA:     AUGGCUAACUGA
-# Protein: MAN
+# DNA:     DNA(ATGGCTAACTGA)
+# RNA:     RNA(AUGGCUAACUGA)
+# Protein: Protein(MAN)
 # M = Methionine (start), A = Alanine, N = Asparagine
 # (TGA = stop codon, translation halts before it)
 ```
@@ -135,7 +135,7 @@ let gene = dna"ATGGCTGCTTCTGATTGA"
 let usage = codon_usage(gene)
 println(usage)
 # Output:
-# {ATG: 1, GCT: 2, TCT: 1, GAT: 1, TGA: 1}
+# {ATG: 1, GAT: 1, GCT: 2, TCT: 1, TGA: 1}
 # Notice GCT appears twice — both encode Alanine
 ```
 
@@ -175,8 +175,8 @@ println(f"Normal:  {normal_protein}")
 println(f"Mutant:  {mutant_protein}")
 println(f"Changed: {normal_protein != mutant_protein}")
 # Output:
-# Normal:  MAN
-# Mutant:  MAD
+# Normal:  Protein(MAN)
+# Mutant:  Protein(MAD)
 # Changed: true
 # One base change (A->G) changed Asparagine (N) to Aspartate (D)
 ```
@@ -257,8 +257,8 @@ println(f"BRCA1: {brca1_location}")
 println(f"TP53:  {tp53_location}")
 println(f"Same chromosome: {brca1_location.chrom == tp53_location.chrom}")
 # Output:
-# BRCA1: chr17:43044295-43125483
-# TP53:  chr17:7668402-7687550
+# BRCA1: chr17:43044295-43125483(.)
+# TP53:  chr17:7668402-7687550(.)
 # Same chromosome: true
 ```
 
@@ -311,14 +311,14 @@ let normal = dna"ATGGAGGAGCCGCAGTCAGATCCTAGC"
 let protein = normal |> translate()
 println(f"Normal protein starts: {protein}")
 # Output:
-# Normal protein starts: MEEPQSDPS
+# Normal protein starts: Protein(MEEPQSDPS)
 # M=Met, E=Glu, E=Glu, P=Pro, Q=Gln, S=Ser, D=Asp, P=Pro, S=Ser
 
 # GC content of this region
 let gc = gc_content(normal)
 println(f"GC content: {gc}")
 # Output:
-# GC content: 0.5555555555555556
+# GC content: 0.5925925925925926
 ```
 
 The most common TP53 mutation in cancer is **R248W**: a single base change that swaps Arginine (R, coded by CGG) for Tryptophan (W, coded by TGG) at position 248 of the protein. One letter changes. The protein misfolds. The guardian is disabled. Cells lose their brake pedal.
@@ -341,7 +341,7 @@ let seq = dna"ATGAAAGCTTGA"
 let protein = translate(seq)
 println(f"Protein: {protein}")
 # Output:
-# Protein: MKA
+# Protein: Protein(MKA)
 ```
 
 ### Exercise 2: Wobble position experiment
@@ -360,10 +360,10 @@ println(f"Pos1 mut (TCT): {translate(mut_pos1)}")
 println(f"Pos2 mut (GAT): {translate(mut_pos2)}")
 println(f"Pos3 mut (GCA): {translate(mut_pos3)}")
 # Output:
-# Original (GCT): MA
-# Pos1 mut (TCT): MS   (Alanine -> Serine — changed!)
-# Pos2 mut (GAT): MD   (Alanine -> Aspartate — changed!)
-# Pos3 mut (GCA): MA   (Alanine -> Alanine — silent! same amino acid)
+# Original (GCT): Protein(MA)
+# Pos1 mut (TCT): Protein(MS)   (Alanine -> Serine — changed!)
+# Pos2 mut (GAT): Protein(MD)   (Alanine -> Aspartate — changed!)
+# Pos3 mut (GCA): Protein(MA)   (Alanine -> Alanine — silent! same amino acid)
 # The third position is most tolerant of mutations (wobble position)
 ```
 
@@ -399,8 +399,8 @@ println(f"BRAF: {braf}")
 println(f"Same chromosome: {same_chrom}")
 println(f"Overlap: {overlaps}")
 # Output:
-# EGFR: chr7:55019017-55211628
-# BRAF: chr7:140719327-140924929
+# EGFR: chr7:55019017-55211628(.)
+# BRAF: chr7:140719327-140924929(.)
 # Same chromosome: true
 # Overlap: false
 # (They're ~85 million bases apart — same chromosome, but far away)

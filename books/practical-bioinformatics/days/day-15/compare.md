@@ -6,7 +6,7 @@
 
 ```
 let de = csv("data/de_results.csv")
-volcano(de, {fc_threshold: 1.0, p_threshold: 0.05, title: "Tumor vs Normal"})
+save_svg(volcano(de, {p: "padj", fc_threshold: 1.0, p_threshold: 0.05, title: "Tumor vs Normal"}), "figures/volcano.svg")
 ```
 
 ### Python (15+ lines)
@@ -64,8 +64,8 @@ Requires: `install.packages(c("ggplot2"))`
 |---------|---------|--------|---|
 | Lines for volcano plot | 2 | 15+ | 12+ |
 | External libraries | None | matplotlib, numpy, pandas | ggplot2 |
-| ASCII output | Built-in | Not standard | Not standard |
-| SVG export | `format: "svg"` | `plt.savefig()` | `ggsave()` |
+| ASCII output | Built-in (`hist`, `bar_chart`, `boxplot`, ...) | Not standard | Not standard |
+| SVG export | `save_svg()` | `plt.savefig()` | `ggsave()` |
 | Setup required | None | pip install | install.packages |
 | Bio-specific plots | Built-in (volcano, manhattan, etc.) | Manual or EnhancedVolcano | Manual or EnhancedVolcano |
 
@@ -74,7 +74,7 @@ Requires: `install.packages(c("ggplot2"))`
 ### BioLang
 
 ```
-save_svg(volcano(de, {format: "svg"}), "figures/volcano.svg")
+save_svg(volcano(de, {p: "padj"}), "figures/volcano.svg")
 ```
 
 ### Python
@@ -94,7 +94,7 @@ ggsave("figures/volcano.svg", width = 8, height = 6)
 ### BioLang
 
 ```
-print(sparkline([3, 5, 2, 8, 4, 7]))
+println(sparkline([3, 5, 2, 8, 4, 7]))
 ```
 
 ### Python

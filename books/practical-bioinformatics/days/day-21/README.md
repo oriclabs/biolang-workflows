@@ -53,7 +53,7 @@ After running:
 
 | File | Description |
 |------|-------------|
-| `data/sample.fastq` | 100,000 synthetic FASTQ reads |
-| `data/large_sample.fastq` | 1,000,000 synthetic FASTQ reads |
-| `data/sequences.fasta` | 50,000 synthetic FASTA sequences |
+| `data/sample.fastq` | 5,000 FASTQ reads built from E. coli gene fragments |
+| `data/large_sample.fastq` | 100,000 FASTQ reads built from the same fragments |
+| `data/sequences.fasta` | 50 E. coli gene fragments (FASTA) |
 | `results/benchmark_results.csv` | Timing results from all three approaches |

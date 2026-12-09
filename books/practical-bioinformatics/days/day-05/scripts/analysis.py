@@ -7,9 +7,53 @@ using standard Python libraries (pandas, statistics).
 
 import statistics
 import pandas as pd
+from decimal import Decimal
+
+
+def fmt(value):
+    """A value written the way BioLang prints it: true/false, 1.0 not 1,
+    0.000001 not 1e-06, lists and strings without quotes."""
+    if isinstance(value, bool) or type(value).__name__ in ("bool", "bool_"):
+        return "true" if value else "false"
+    if isinstance(value, float):
+        if value == int(value) and abs(value) < 1e16:
+            return f"{value:.1f}"
+        text = repr(float(value))
+        return format(Decimal(text), "f") if "e" in text else text
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(fmt(v) for v in value) + "]"
+    return str(value)
+
+
+def print_table(df):
+    """Print a DataFrame the way BioLang prints a table."""
+    tags = {"i": "<int>", "f": "<dbl>", "b": "<bool>"}
+    columns = [str(c) for c in df.columns]
+    types = [tags.get(df[c].dtype.kind, "<str>") for c in df.columns]
+    rows = [[fmt(v) for v in row] for row in zip(*(df[c].tolist() for c in df.columns))]
+    widths = [max(len(h), len(t), *(len(r[i]) for r in rows))
+              for i, (h, t) in enumerate(zip(columns, types))]
+
+    def line(cells):
+        return "|".join(f" {c:<{w}} " for c, w in zip(cells, widths)).rstrip()
+
+    print(f"Table: {len(rows)} rows x {len(columns)} cols")
+    print(line(columns))
+    print(line(types))
+    print(" " + "+".join("-" * (w + 2) for w in widths)[1:-1])
+    for row in rows:
+        print(line(row))
+    print()
+
+
+def show_set(genes, order):
+    """BioLang sets keep insertion order and print as #{...}; Python sets have
+    no order, so the genes are listed in the order they were first given."""
+    return "#{" + ", ".join(sorted(genes, key=order.index)) + "}"
+
 
 print("=" * 60)
-print("Day 5: Data Structures for Biology (Python)")
+print("Day 5: Data Structures for Biology")
 print("=" * 60)
 
 # ============================================================
@@ -31,7 +75,7 @@ print(f"Top 3 values: {top3}")
 # Sample filtering
 samples = ["control_1", "control_2", "treated_1", "treated_2", "treated_3"]
 treated = [s for s in samples if "treated" in s]
-print(f"Treated samples: {treated}")
+print(f"Treated samples: {fmt(treated)}")
 print(f"Total: {len(samples)}, Treated: {len(treated)}")
 
 # Nested lists (matrix-like)
@@ -45,7 +89,7 @@ print(f"Sample 2, Gene 3: {data[1][2]}")
 # ============================================================
 # 2. RECORDS (DICTS): Structured Metadata
 # ============================================================
-print("\n--- 2. Dicts: Structured Metadata ---")
+print("\n--- 2. Records: Structured Metadata ---")
 
 gene = {
     "symbol": "BRCA1",
@@ -59,9 +103,9 @@ gene = {
 
 print(f"{gene['symbol']} on chr{gene['chromosome']}")
 print(f"Length: {gene['end'] - gene['start']} bp")
-print(f"Keys: {list(gene.keys())}")
-print(f"Has strand: {'strand' in gene}")
-print(f"Has expression: {'expression' in gene}")
+print(f"Keys: {fmt(sorted(gene.keys()))}")  # BioLang lists record keys sorted
+print(f"Has strand: {fmt('strand' in gene)}")
+print(f"Has expression: {fmt('expression' in gene)}")
 
 # List of dicts
 variants = [
@@ -74,12 +118,12 @@ chr17_vars = [v for v in variants if v["chrom"] == "chr17"]
 print(f"Chr17 variants: {len(chr17_vars)}")
 
 genes = [v["gene"] for v in variants]
-print(f"Affected genes: {genes}")
+print(f"Affected genes: {fmt(genes)}")
 
 # ============================================================
 # 3. TABLES (DataFrames): The Workhorse
 # ============================================================
-print("\n--- 3. DataFrames: Analysis Results ---")
+print("\n--- 3. Tables: Analysis Results ---")
 
 results = pd.DataFrame(
     [
@@ -92,23 +136,23 @@ results = pd.DataFrame(
 )
 
 print(f"Rows: {len(results)}, Columns: {len(results.columns)}")
-print(f"Columns: {list(results.columns)}")
+print(f"Columns: {fmt(list(results.columns))}")
 
 # Filter and sort
 significant = results[results["pval"] < 0.05].sort_values("log2fc")
 print("Significant genes (sorted by log2fc):")
-print(significant.head().to_string(index=False))
+print_table(significant.head())
 
 # Select columns
 gene_pvals = results[["gene", "pval"]]
 print("Gene-pval pairs:")
-print(gene_pvals.head(3).to_string(index=False))
+print_table(gene_pvals.head(3))
 
 # Mutate — add column
 annotated = results.copy()
 annotated["significant"] = annotated["pval"] < 0.05
 print("With significance flag:")
-print(annotated.head(3).to_string(index=False))
+print_table(annotated.head(3))
 
 # Group by direction
 results_copy = results.copy()
@@ -117,26 +161,28 @@ results_copy["direction"] = results_copy["log2fc"].apply(
 )
 direction_counts = results_copy.groupby("direction").size().reset_index(name="count")
 print("Counts by direction:")
-print(direction_counts.to_string(index=False))
+print_table(direction_counts)
 
 # ============================================================
 # 4. SETS: Unique Membership and Comparisons
 # ============================================================
 print("\n--- 4. Sets: Venn Diagram Logic ---")
 
-experiment_a = {"BRCA1", "TP53", "EGFR", "MYC", "KRAS"}
-experiment_b = {"TP53", "EGFR", "PTEN", "RB1", "MYC"}
+genes_a = ["BRCA1", "TP53", "EGFR", "MYC", "KRAS"]
+genes_b = ["TP53", "EGFR", "PTEN", "RB1", "MYC"]
+experiment_a = set(genes_a)
+experiment_b = set(genes_b)
 
 shared = experiment_a & experiment_b
 only_a = experiment_a - experiment_b
 only_b = experiment_b - experiment_a
 all_genes = experiment_a | experiment_b
 
-print(f"Experiment A: {experiment_a}")
-print(f"Experiment B: {experiment_b}")
-print(f"Shared genes: {shared}")
-print(f"Only in A: {only_a}")
-print(f"Only in B: {only_b}")
+print(f"Experiment A: {show_set(experiment_a, genes_a)}")
+print(f"Experiment B: {show_set(experiment_b, genes_b)}")
+print(f"Shared genes: {show_set(shared, genes_a)}")
+print(f"Only in A: {show_set(only_a, genes_a)}")
+print(f"Only in B: {show_set(only_b, genes_b)}")
 print(f"Total unique: {len(all_genes)}")
 
 # ============================================================
@@ -151,9 +197,10 @@ regions = [
     {"chrom": "chr17", "start": 43125000, "end": 43125600, "name": "enhancer"},
 ]
 
-print(f"Promoter: chr17:{regions[0]['start']}-{regions[0]['end']}")
-print(f"Exon 1: chr17:{regions[1]['start']}-{regions[1]['end']}")
-print(f"Enhancer: chr17:{regions[2]['start']}-{regions[2]['end']}")
+# BioLang shows an interval's strand after it; (.) means none
+print(f"Promoter: chr17:{regions[0]['start']}-{regions[0]['end']}(.)")
+print(f"Exon 1: chr17:{regions[1]['start']}-{regions[1]['end']}(.)")
+print(f"Enhancer: chr17:{regions[2]['start']}-{regions[2]['end']}(.)")
 
 # Query overlaps manually
 q_chrom, q_start, q_end = "chr17", 43125300, 43125400
@@ -163,8 +210,8 @@ hits = [
     if r["chrom"] == q_chrom and r["start"] < q_end and r["end"] > q_start
 ]
 print(f"Regions overlapping {q_chrom}:{q_start}-{q_end}: {len(hits)}")
-for h in hits:
-    print(f"  {h['name']}: {h['chrom']}:{h['start']}-{h['end']}")
+# BioLang's interval tree returns the hits sorted by start
+print_table(pd.DataFrame(sorted(hits, key=lambda h: h["start"])))
 
 # ============================================================
 # 6. COMBINING STRUCTURES: Real Analysis Pattern
@@ -172,17 +219,20 @@ for h in hits:
 print("\n--- 6. Combining Structures ---")
 
 samples = [
-    {"id": "S1", "condition": "control", "genes": {"BRCA1", "TP53", "EGFR"}},
-    {"id": "S2", "condition": "treated", "genes": {"TP53", "MYC", "KRAS", "EGFR"}},
-    {"id": "S3", "condition": "treated", "genes": {"BRCA1", "TP53", "PTEN"}},
+    {"id": "S1", "condition": "control", "genes": ["BRCA1", "TP53", "EGFR"]},
+    {"id": "S2", "condition": "treated", "genes": ["TP53", "MYC", "KRAS", "EGFR"]},
+    {"id": "S3", "condition": "treated", "genes": ["BRCA1", "TP53", "PTEN"]},
 ]
+order = [g for s in samples for g in s["genes"]]
+for s in samples:
+    s["genes"] = set(s["genes"])
 
 # Core genes across all samples
 from functools import reduce
 
 all_gene_sets = [s["genes"] for s in samples]
 common = reduce(lambda a, b: a & b, all_gene_sets)
-print(f"Core genes (in all samples): {common}")
+print(f"Core genes (in all samples): {show_set(common, order)}")
 
 # Treatment-specific genes
 treated_genes = reduce(
@@ -192,7 +242,7 @@ control_genes = reduce(
     lambda a, b: a | b, [s["genes"] for s in samples if s["condition"] == "control"]
 )
 treatment_specific = treated_genes - control_genes
-print(f"Treatment-specific genes: {treatment_specific}")
+print(f"Treatment-specific genes: {show_set(treatment_specific, order)}")
 
 # Summary
 summary = pd.DataFrame(
@@ -204,7 +254,7 @@ summary = pd.DataFrame(
     ]
 )
 print("Summary:")
-print(summary.to_string(index=False))
+print_table(summary)
 
 print("\n" + "=" * 60)
 print("Day 5 complete! Week 1 foundations finished.")

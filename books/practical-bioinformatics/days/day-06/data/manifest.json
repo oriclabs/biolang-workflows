@@ -8,7 +8,7 @@
       "generated_by": "init.bl",
       "format": "FASTQ (Sanger/Illumina 1.8+ encoding)",
       "records": 100,
-      "read_length": "30-150 bp",
+      "read_length": "29-150 bp",
       "contents": {
         "high_quality": 30,
         "good_quality": 30,

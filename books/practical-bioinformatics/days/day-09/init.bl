@@ -7,10 +7,10 @@
 # Source: ClinVar (Landrum et al., Nucleic Acids Res, 2018)
 # Coordinates: GRCh38/hg38
 
-print("Day 9: Biological Databases and APIs")
-print("=====================================")
-print("Generating data files with real cancer driver genes...")
-print("")
+println("Day 9: Biological Databases and APIs")
+println("=====================================")
+println("Generating data files with real cancer driver genes...")
+println("")
 
 mkdir("data")
 
@@ -50,7 +50,7 @@ let gene_rows = [
 
 let gene_lines = [gene_header] + gene_rows
 write_lines("data/gene_list.csv", gene_lines)
-print(f"  Created data/gene_list.csv ({len(gene_rows)} cancer driver genes)")
+println(f"  Created data/gene_list.csv ({len(gene_rows)} cancer driver genes)")
 
 # ============================================================
 # 2. Variants to annotate: real ClinVar pathogenic variants
@@ -88,10 +88,10 @@ let var_rows = [
 
 let var_lines = [var_header] + var_rows
 write_lines("data/variants_to_annotate.csv", var_lines)
-print(f"  Created data/variants_to_annotate.csv ({len(var_rows)} ClinVar variants)")
+println(f"  Created data/variants_to_annotate.csv ({len(var_rows)} ClinVar variants)")
 
-print("")
-print("Files generated successfully (offline — no API calls needed).")
-print("These files provide real gene and variant data for Day 9 exercises.")
-print("")
-print("Run: bl run scripts/analysis.bl")
+println("")
+println("Files generated successfully (offline — no API calls needed).")
+println("These files provide real gene and variant data for Day 9 exercises.")
+println("")
+println("Run: bl run scripts/analysis.bl")

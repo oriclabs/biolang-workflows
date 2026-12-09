@@ -2,56 +2,58 @@
 Day 21: Performance and Parallel Processing
 ============================================================
 
-Loaded 100000 reads
+Loaded 5000 reads
 
 -- Serial GC Analysis --
 
-  Mean GC:    48.3%
-  High GC:    42316 reads
-  Mean len:   150
-  Length range: 100-200
-  Time:       1.847s
+  Mean GC:    51.2%
+  High GC:    3000 reads
+  Mean len:   150.0
+  Length range: 150-150
+  Time:       {{seconds}}s
 
 -- Parallel GC Analysis --
 
-  Mean GC:    48.3%
-  High GC:    42316 reads
-  Mean len:   150
-  Length range: 100-200
-  Time:       0.528s
-  Speedup:    3.5x
+  Mean GC:    51.2%
+  High GC:    3000 reads
+  Mean len:   150.0
+  Length range: 150-150
+  Time:       {{seconds}}s
+  Speedup:    {{ratio}}x
 
 -- Streaming GC Analysis --
 
-  Mean GC:    48.3%
-  High GC:    42316 reads
-  Mean len:   150
-  Length range: 100-200
-  Time:       2.134s
-  Memory:     constant (~10 MB)
+  Mean GC:    51.2%
+  High GC:    3000 reads
+  Mean len:   150.0
+  Length range: 150-150
+  Time:       {{seconds}}s
+  Memory:     constant (one read at a time)
 
 -- K-mer Counting (FASTA, k=6) --
 
-Loaded 50000 sequences
+Loaded 50 sequences
 
 Serial k-mer counting:
-  Time: 3.214s
-  Total k-mers: 67412500
+  Time: {{seconds}}s
+  Total k-mers: 5977
 
 Parallel k-mer counting:
-  Time: 0.918s
-  Total k-mers: 67412500
-  Speedup: 3.5x
+  Time: {{seconds}}s
+  Total k-mers: 5977
+  Speedup: {{ratio}}x
 
 ============================================================
 Summary
 ============================================================
 
-| approach  | gc_time | kmer_time |
-|-----------|---------|-----------|
-| Serial    | 1.847   | 3.214     |
-| Parallel  | 0.528   | 0.918     |
-| Streaming | 2.134   | 0.0       |
+Table: 3 rows x 3 cols
+ approach  | gc_time | kmer_time
+ <str>     | <dbl>   | <dbl>
+ ----------+---------+----------
+ Serial    | {{seconds}}
+ Parallel  | {{seconds}}
+ Streaming | {{seconds}}
 
 Saved results/benchmark_results.csv
 

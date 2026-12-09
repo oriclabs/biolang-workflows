@@ -3,48 +3,48 @@
 
 # ── 1. Creating intervals ─────────────────────────────────────────────
 
-print("=== Creating Intervals ===\n")
+println("=== Creating Intervals ===\n")
 
 let brca1 = interval("chr17", 43044295, 43125483)
 let tp53 = interval("chr17", 7668402, 7687550)
 
-print(f"BRCA1: {brca1}")
-print(f"  Chromosome: {brca1.chrom}")
-print(f"  Start: {brca1.start}")
-print(f"  End: {brca1.end}")
-print(f"  Length: {brca1.end - brca1.start} bp")
+println(f"BRCA1: {brca1}")
+println(f"  Chromosome: {brca1.chrom}")
+println(f"  Start: {brca1.start}")
+println(f"  End: {brca1.end}")
+println(f"  Length: {brca1.end - brca1.start} bp")
 
-print(f"\nTP53: {tp53}")
-print(f"  Length: {tp53.end - tp53.start} bp")
+println(f"\nTP53: {tp53}")
+println(f"  Length: {tp53.end - tp53.start} bp")
 
 # With strand
 let gene = interval("chr17", 43044295, 43125483, "-")
-print(f"Strand: {gene.strand}")
+println(f"Strand: {gene.strand}")
 
 # ── 2. Reading BED files ──────────────────────────────────────────────
 
-print("\n=== Reading BED Files ===\n")
+println("\n=== Reading BED Files ===\n")
 
 let exons = read_bed("data/exons.bed")
-print(f"Exon regions: {len(exons)}")
+println(f"Exon regions: {len(exons)}")
 
 # Convert to intervals
 let intervals = exons |> map(|r| interval(r.chrom, r.start, r.end))
 
 # Calculate total exonic bases
 let total = exons |> map(|r| r.end - r.start) |> reduce(|a, b| a + b)
-print(f"Total exonic bases: {total}")
+println(f"Total exonic bases: {total}")
 
 # Show first 5 exons
-print("\nFirst 5 exons:")
+println("\nFirst 5 exons:")
 for i in range(0, 5) {
     let e = exons[i]
-    print(f"  {e.name}: {e.chrom}:{e.start}-{e.end} ({e.end - e.start} bp)")
+    println(f"  {e.name}: {e.chrom}:{e.start}-{e.end} ({e.end - e.start} bp)")
 }
 
 # ── 3. Interval trees and overlap queries ─────────────────────────────
 
-print("\n=== Interval Trees ===\n")
+println("\n=== Interval Trees ===\n")
 
 let regions = [
     interval("chr17", 43044295, 43050000),
@@ -57,33 +57,36 @@ let tree = interval_tree(regions)
 # Query overlaps
 let query = interval("chr17", 43065000, 43085000)
 let hits = query_overlaps(tree, query.chrom, query.start, query.end)
-print(f"Query: {query}")
-print(f"Overlapping regions: {len(hits)}")
+println(f"Query: {query}")
+println(f"Overlapping regions: {len(hits)}")
 
 # Count overlaps
 let n = count_overlaps(tree, query.chrom, query.start, query.end)
-print(f"Number of overlaps: {n}")
+println(f"Number of overlaps: {n}")
 
-# Bulk overlaps
-print("\nBulk overlap queries:")
+# Many queries at once: count_overlaps per query, bulk_overlaps for the total
+println("\nBulk overlap queries:")
 let queries = [
     interval("chr17", 43045000, 43046000),
     interval("chr17", 43065000, 43066000),
     interval("chr17", 43095000, 43096000),
 ]
-let results = bulk_overlaps(tree, queries)
 for i in range(0, len(queries)) {
-    print(f"  Query {i}: {len(results[i])} overlaps")
+    let q = queries[i]
+    println(f"  Query {i}: {count_overlaps(tree, q.chrom, q.start, q.end)} overlaps")
 }
+# bulk_overlaps takes the queries as a table with chrom, start and end columns
+let query_table = queries |> map(|q| {chrom: q.chrom, start: q.start, end: q.end}) |> to_table()
+println(f"  Total (bulk_overlaps): {bulk_overlaps(tree, query_table)}")
 
-# Nearest query
+# Nearest query: returns a table of the k nearest regions (k = 1 by default)
 let lonely = interval("chr17", 43055000, 43056000)
-let nearest = query_nearest(tree, lonely.chrom, int((lonely.start + lonely.end) / 2))
-print(f"\nNearest to {lonely}: {nearest}")
+let nearest = query_nearest(tree, lonely.chrom, int((lonely.start + lonely.end) / 2)) |> first()
+println(f"\nNearest to {lonely}: {nearest.chrom}:{nearest.start}-{nearest.end}")
 
 # ── 4. Variant-in-region filtering ────────────────────────────────────
 
-print("\n=== Variant-in-Region Filtering ===\n")
+println("\n=== Variant-in-Region Filtering ===\n")
 
 let variants = read_vcf("data/variants.vcf")
 let exon_intervals = exons |> map(|e| interval(e.chrom, e.start, e.end))
@@ -95,13 +98,13 @@ let exonic_variants = variants |> filter(|v| {
     count_overlaps(exon_tree, v_interval.chrom, v_interval.start, v_interval.end) > 0
 })
 
-print(f"Total variants: {len(variants)}")
-print(f"Exonic variants: {len(exonic_variants)}")
-print(f"Intronic/intergenic: {len(variants) - len(exonic_variants)}")
+println(f"Total variants: {len(variants)}")
+println(f"Exonic variants: {len(exonic_variants)}")
+println(f"Intronic/intergenic: {len(variants) - len(exonic_variants)}")
 
 # ── 5. Coverage analysis ──────────────────────────────────────────────
 
-print("\n=== Coverage Analysis ===\n")
+println("\n=== Coverage Analysis ===\n")
 
 let reads = [
     [100, 250],
@@ -110,11 +113,16 @@ let reads = [
     [400, 550],
     [420, 600],
 ]
-coverage(reads, "chr1")
+# coverage() works on an interval tree: each read becomes an interval
+let read_tree = interval_tree(reads |> map(|r| interval("chr1", r[0], r[1])))
+let cov = coverage(read_tree)
+println(f"Coverage segments: {len(cov)}")
+println(cov)
+println(f"Maximum depth: {max(cov |> map(|s| s.depth))}")
 
 # ── 6. Coordinate conversion ──────────────────────────────────────────
 
-print("\n=== Coordinate Conversion ===\n")
+println("\n=== Coordinate Conversion ===\n")
 
 fn bed_to_vcf(chrom, start, end_pos) {
     {chrom: chrom, pos: start + 1}
@@ -126,51 +134,59 @@ fn vcf_to_bed(chrom, pos) {
 
 let bed_region = {chrom: "chr17", start: 43044294, end_pos: 43044295}
 let vcf_pos = bed_to_vcf(bed_region.chrom, bed_region.start, bed_region.end_pos)
-print(f"BED {bed_region.start}-{bed_region.end_pos} -> VCF pos {vcf_pos.pos}")
+println(f"BED {bed_region.start}-{bed_region.end_pos} -> VCF pos {vcf_pos.pos}")
 
 let vcf_variant = {chrom: "chr17", pos: 43044295}
 let bed_coords = vcf_to_bed(vcf_variant.chrom, vcf_variant.pos)
-print(f"VCF pos {vcf_variant.pos} -> BED {bed_coords.start}-{bed_coords.end_pos}")
+println(f"VCF pos {vcf_variant.pos} -> BED {bed_coords.start}-{bed_coords.end_pos}")
 
 let roundtrip = bed_to_vcf(bed_coords.chrom, bed_coords.start, bed_coords.end_pos)
-print(f"Round-trip VCF pos: {roundtrip.pos} (should be {vcf_variant.pos})")
+println(f"Round-trip VCF pos: {roundtrip.pos} (should be {vcf_variant.pos})")
 
 # ── 7. GFF annotations ────────────────────────────────────────────────
 
-print("\n=== GFF Annotations ===\n")
+println("\n=== GFF Annotations ===\n")
 
 let features = read_gff("data/annotations.gff")
 
+println(f"GFF features: {len(features)}")
+
+# GFF columns: seqid, source, type, start, end, score, strand, phase, attributes
 let brca1_exons = features
     |> filter(|f| f.type == "exon")
-    |> filter(|f| contains(str(f), "BRCA1"))
+    |> filter(|f| contains(f.attributes, "BRCA1"))
 
-print(f"BRCA1 exons: {len(brca1_exons)}")
+println(f"BRCA1 exons: {len(brca1_exons)}")
 
+# GFF is 1-based inclusive: subtract 1 from start for a 0-based interval
 let exon_tree2 = interval_tree(
-    brca1_exons |> map(|e| interval(e.chrom, e.start - 1, e.end))
+    brca1_exons |> map(|e| interval(e.seqid, e.start - 1, e.end))
 )
-print(f"Interval tree built from {len(brca1_exons)} exons")
+println(f"Interval tree built from {len(brca1_exons)} exons")
+
+# Which BRCA1 exon holds the variant at chr17:43045684 (VCF, 1-based)?
+let hit = query_overlaps(exon_tree2, "chr17", 43045684 - 1, 43045684) |> first()
+println(f"chr17:43045684 falls in the exon at {hit.start}-{hit.end} (0-based)")
 
 # ── 8. Writing BED files ──────────────────────────────────────────────
 
-print("\n=== Writing BED Files ===\n")
+println("\n=== Writing BED Files ===\n")
 
-let high_coverage_lines = [
-    "chr17\t43044295\t43050000",
-    "chr17\t43100000\t43125483"
+let high_coverage = [
+    {chrom: "chr17", start: 43044295, end: 43050000},
+    {chrom: "chr17", start: 43100000, end: 43125483},
 ]
-write_lines("results/high_coverage.bed", high_coverage_lines)
-print("Wrote high-coverage regions to BED file")
+write_bed(high_coverage, "results/high_coverage.bed")
+println("Wrote high-coverage regions to BED file")
 
 # ── 9. Complete exome report ──────────────────────────────────────────
 
-print("\n=== Exome Coverage Report ===\n")
+println("\n=== Exome Coverage Report ===\n")
 
 let targets = read_bed("data/exons.bed")
 let total_target_bp = targets |> map(|r| r.end - r.start) |> reduce(|a, b| a + b)
-print(f"Target regions: {len(targets)}")
-print(f"Total target bases: {total_target_bp}")
+println(f"Target regions: {len(targets)}")
+println(f"Total target bases: {total_target_bp}")
 
 let report_tree = interval_tree(targets |> map(|t| interval(t.chrom, t.start, t.end)))
 
@@ -180,18 +196,22 @@ let on_target = all_variants |> filter(|v| {
 }) |> collect()
 
 let off_target = len(all_variants) - len(on_target)
-print(f"\nVariant classification:")
-print(f"  On-target:  {len(on_target)}")
-print(f"  Off-target: {off_target}")
-print(f"  On-target rate: {round(len(on_target) * 100.0 / len(all_variants), 1)}%")
+println(f"\nVariant classification:")
+println(f"  On-target:  {len(on_target)}")
+println(f"  Off-target: {off_target}")
+println(f"  On-target rate: {round(len(on_target) * 100.0 / len(all_variants), 1)}%")
 
-let by_chrom = on_target
+# read_vcf gives Variant values; turn them into records to build a table
+let on_target_table = on_target
+    |> map(|v| {chrom: v.chrom, pos: v.pos, id: v.id, ref: v.ref, alt: v.alt, clnsig: v.info.CLNSIG})
     |> to_table()
+
+let by_chrom = on_target_table
     |> group_by("chrom")
     |> summarize(|chrom, rows| {chrom: chrom, n: len(rows)})
-print(f"\nOn-target variants per chromosome:")
-print(by_chrom)
+println(f"\nOn-target variants per chromosome:")
+println(by_chrom)
 
-write_csv(on_target |> to_table(), "results/on_target_variants.csv")
-print("\nResults saved")
-print("\n=== Report complete ===")
+write_csv(on_target_table, "results/on_target_variants.csv")
+println("\nResults saved")
+println("\n=== Report complete ===")

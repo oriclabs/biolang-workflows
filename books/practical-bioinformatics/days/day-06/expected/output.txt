@@ -4,65 +4,73 @@ Day 6: FASTQ Quality Control Pipeline
 
 --- 1. Raw Data Summary ---
 Total reads: 100
-Total bases: 15000
-Mean length: 150.0
-Mean quality: 28.4
-GC content: 48.2%
+Total bases: 14637
+Mean length: 146.4
+Mean quality: 37.1
+GC content: 55.5%
 
 --- 2. Per-Read Quality Analysis ---
-Quality range: 12.3 - 38.7
-Mean quality: 28.4
-Quality Distribution
-  Q10-15: ####          (8)
-  Q15-20: ########      (15)
-  Q20-25: ##########    (22)
-  Q25-30: ############  (28)
-  Q30-35: ##########    (19)
-  Q35-40: ######        (8)
+Quality range: 25.8 - 39.6
+Mean quality: 37.1
+Reads by mean quality:
+  Q20-25 | 0
+  Q25-30 |███ 8
+  Q30-35 | 0
+  Q35-40 |████████████████████████████████████████ 92
+  Per-position median quality (100 reads, 150 positions)
+  ██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████
+  █ ≥30 (good)  ▄ 20-29 (ok)  ▁ <20 (poor)
 
 --- 3. Length Distribution ---
-Length range: 30 - 150
+Length range: 29 - 150
 Mean length: 146.4
 Short reads (< 50 bp): 3
 
 --- 4. Standard Filtering ---
 Before: 100 reads
-After:  82 reads
-Kept:   82.0%
+After:  97 reads
+Kept:   97.0%
+Removed: 3 too short, 0 low quality, 0 low complexity
 
 --- 5. Custom Filtering (length + quality + GC) ---
-After all filters: 78 reads
+After all filters: 90 reads
 
 --- 6. Quality Trimming ---
+Bases trimmed: 256
 Mean length before: 146.4
-Mean length after:  138.6
+Mean length after:  143.8
 
 --- 7. Adapter Detection ---
-Detected adapters: [AGATCGGAAGAGC, CTGTCTCTTATACACATCT]
+Adapters detected: 1
+  Illumina Universal (AGATCGGAAGAG): 2 reads
 
 --- 8. K-mer Analysis ---
-5-mers found in first read: 146
+Distinct 5-mers in first read: 124
 Top 10 most frequent 5-mers:
+Table: 10 rows x 2 cols
  kmer  | count
- ATCGA | 3
- TCGAT | 3
- CGATC | 2
- GATCG | 2
- GCTAG | 2
- TAGCA | 2
- ACGTA | 1
- CGTAC | 1
- GTACG | 1
- TACGT | 1
+ <str> | <int>
+ ------+------
+ CAGGG | 3
+ AAGCT | 2
+ ACCAT | 2
+ ATCAT | 2
+ ATCGA | 2
+ ATGGC | 2
+ ATTCA | 2
+ CACCA | 2
+ CATGA | 2
+ CATTC | 2
+
 
 --- 9. Clean Read Quality Summary ---
-Clean read mean quality: 30.6
-Clean read min quality:  20.3
-Clean read mean GC: 49.1%
+Clean read mean quality: 37.0
+Clean read min quality:  25.8
+Clean read mean GC: 55.5%
 
 --- 10. Write Clean Reads ---
-Wrote 82 clean reads to results/clean_reads.fastq
-Q30 reads: 27/100 (27.0%)
+Wrote 90 clean reads to results/clean_reads.fastq
+Q30 reads: 92/100 (92.0%)
 
 ============================================================
 Day 6 complete! Your first sequencing QC pipeline.

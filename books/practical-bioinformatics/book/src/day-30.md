@@ -85,7 +85,7 @@ Before retrieving sequences, we need to identify the orthologous genes in each s
 ```bio
 let human_gene = ensembl_gene("ENSG00000141510")
 println("Human TP53:")
-println("  Symbol: " + human_gene.display_name)
+println("  Symbol: " + human_gene.symbol)
 println("  Biotype: " + human_gene.biotype)
 println("  Description: " + human_gene.description)
 ```
@@ -95,12 +95,12 @@ println("  Description: " + human_gene.description)
 ```bio
 let uniprot_info = uniprot_entry("P04637")
 println("UniProt P04637 (human p53):")
-println("  Protein name: " + uniprot_info.protein_name)
-println("  Length: " + str(uniprot_info.length) + " aa")
+println("  Protein name: " + uniprot_info.name)
+println("  Length: " + str(uniprot_info.sequence_length) + " aa")
 println("  Organism: " + uniprot_info.organism)
 ```
 
-For our offline analysis, `init.bl` generates realistic synthetic sequences for all eight species. Each sequence has been modeled with appropriate divergence: closely related species share more identity, distant species share less, and the DNA-binding domain is highly conserved in all vertebrate orthologs.
+For our offline analysis, `init.bl` writes synthetic sequences for all eight species. They are labelled with UniProt accessions, but apart from the first ~100 residues of the human sequence they are not the real proteins, and they were not generated with a consistent model of divergence. Treat them as practice data for the methods: as you will see, several results below do not follow the biology, and each section says what the real proteins would show.
 
 ---
 
@@ -125,7 +125,7 @@ let seq_table = orthologs |> map(|seq| {
         species: row_info.common_name,
         seq_id: name,
         length_aa: len(seq.seq),
-        gc: gc_content(seq.seq)
+        divergence_mya: row_info.divergence_mya
     }
 }) |> to_table()
 
@@ -133,7 +133,7 @@ println("=== Ortholog Sequence Summary ===")
 println(seq_table)
 ```
 
-Notice how the sequence lengths vary across species. Vertebrate p53 orthologs are typically 350--400 amino acids long, while invertebrate homologs can be shorter (the fly p53 is ~385 aa) or structurally different. The yeast analog (RAD9) is much larger because it is not a true ortholog --- it convergently evolved a similar DNA-damage checkpoint function.
+Full-length vertebrate p53 orthologs are typically 350--400 amino acids long, and the fly p53 is ~385 aa. The sequences in `orthologs.fasta` are only the first ~250 residues of each (233--255 aa), covering the transactivation domain, the proline-rich region and most of the DNA-binding domain, but not the tetramerization or C-terminal regions. There is no GC column: these are protein sequences, and GC content only applies to DNA and RNA.
 
 ### Amino acid composition
 
@@ -142,7 +142,7 @@ Different organisms can have subtly different amino acid preferences. Let us mea
 ```text
 # Conceptual or diagnostic example; not directly executable.
 fn aa_frequency(sequence, residue) {
-    let count = sequence |> split("") |> filter(|c| c == residue) |> len()
+    let count = chars(str(sequence)) |> filter(|c| c == residue) |> len()
     round(float(count) / float(len(sequence)) * 100.0, 2)
 }
 
@@ -198,9 +198,10 @@ For quantitative comparison, we use k-mer overlap. Two sequences that share many
 fn kmer_similarity(seq_a, seq_b, k) {
     let kmers_a = kmers(seq_a, k)
     let kmers_b = kmers(seq_b, k)
-    let set_a = kmers_a |> sort() |> filter(|x| true)
-    let set_b = kmers_b |> sort() |> filter(|x| true)
-    let shared = set_a |> filter(|kmer| set_b |> filter(|b| b == kmer) |> len() > 0) |> len()
+    # Jaccard similarity of the sets of distinct k-mers
+    let set_a = unique(kmers_a)
+    let set_b = unique(kmers_b)
+    let shared = set_a |> filter(|kmer| contains(set_b, kmer)) |> len()
     let total = len(set_a) + len(set_b) - shared
     round(float(shared) / float(total), 4)
 }
@@ -220,7 +221,7 @@ println("=== K-mer Similarity to Human TP53 ===")
 println(similarities)
 ```
 
-The k-mer similarity values should decrease with evolutionary distance: mouse > chicken > frog > zebrafish > fly > worm > yeast. The 5-mer similarity drops faster than 3-mer because longer k-mers are more sensitive to sequence divergence.
+With real orthologs, k-mer similarity to human would decrease with evolutionary distance: mouse, rat and dog first, then chicken, frog and zebrafish, and fly last. In this synthetic data only part of that holds: dog is far ahead (5-mer Jaccard 0.265, because its first ~90 residues are nearly identical to the human sequence), fly is last (0.0), but frog (0.0311) comes before mouse (0.0197) and chicken comes after zebrafish. The 5-mer similarity is lower than the 3-mer similarity for every species, because a longer k-mer is broken by any substitution within it.
 
 ---
 
@@ -232,31 +233,21 @@ We can estimate position-specific conservation without a formal multiple sequenc
 
 ```bio
 fn window_identity(sequences, window_size) {
-    let ref_seq = sequences[0]
-    let ref_len = len(ref_seq)
+    # Split every sequence into residues once, not once per window
+    let residues = sequences |> map(|s| chars(str(s)))
+    let ref_chars = residues[0]
     let n_seqs = len(sequences)
-    let n_windows = ref_len - window_size + 1
+    let n_windows = len(ref_chars) - window_size + 1
 
     range(0, n_windows) |> map(|start| {
-        let end_pos = start + window_size
-        let ref_chars = ref_seq |> split("")
-        let matches = range(start, end_pos) |> map(|pos| {
-            let ref_char = ref_chars[pos]
-            let match_count = range(1, n_seqs) |> map(|si| {
-                let other = sequences[si] |> split("")
-                let other_len = len(other)
-                let result = 0
-                if pos < other_len {
-                    if other[pos] == ref_char {
-                        result = 1
-                    }
-                }
-                result
-            }) |> sum()
+        let matches = range(start, start + window_size) |> map(|pos| {
+            let match_count = range(1, n_seqs) |> filter(|si| {
+                pos < len(residues[si]) and residues[si][pos] == ref_chars[pos]
+            }) |> len()
             float(match_count) / float(n_seqs - 1)
         }) |> mean()
         {
-            position: start + window_size / 2,
+            position: start + idiv(window_size, 2),
             conservation: round(matches, 4)
         }
     })
@@ -270,7 +261,13 @@ let conservation = window_identity(vertebrate_seqs, 10)
 
 let cons_table = conservation |> to_table()
 
-line(cons_table, "position", "conservation", "data/output/conservation_profile.svg")
+let conservation_svg = plot(cons_table, {
+    type: "line",
+    x: "position",
+    y: "conservation",
+    title: "TP53 conservation profile"
+})
+save_plot(conservation_svg, "data/output/conservation_profile.svg")
 ```
 
 ### Identifying conserved domains
@@ -286,12 +283,12 @@ println("Highly conserved positions (>70%): " + str(len(high_cons)))
 println("Poorly conserved positions (<30%): " + str(len(low_cons)))
 println("Overall mean conservation: " + str(round(conservation |> map(|w| w.conservation) |> mean(), 4)))
 
+# The sequences stop near residue 250, so the DNA-binding domain (~95-290 in
+# human) is scored up to 250 and the regions after it are left out
 let domain_regions = [
     { name: "N-terminal TAD", start: 0, end_pos: 60 },
     { name: "Proline-rich", start: 60, end_pos: 95 },
-    { name: "DNA-binding", start: 95, end_pos: 290 },
-    { name: "Tetramerization", start: 320, end_pos: 360 },
-    { name: "C-terminal reg.", start: 360, end_pos: 393 }
+    { name: "DNA-binding", start: 95, end_pos: 250 }
 ]
 
 let domain_cons = domain_regions |> map(|d| {
@@ -310,7 +307,7 @@ println("=== Domain Conservation Scores ===")
 println(domain_cons)
 ```
 
-You should see that the DNA-binding domain (residues 95--290) has the highest conservation score, followed by the tetramerization domain. The N-terminal transactivation domain and C-terminal regulatory domain are less conserved --- they interact with species-specific partner proteins that have co-evolved.
+In real p53 orthologs the DNA-binding domain is the most conserved region, and the N-terminal transactivation domain is less conserved --- it interacts with species-specific partner proteins that have co-evolved. This data shows the opposite: the transactivation domain scores 0.2442, the proline-rich region 0.2329 and the DNA-binding domain (residues 95--250 here) only 0.0631, with no window above 70%. The synthetic sequences were not built with a conserved DNA-binding domain, and residues are compared at the same position without an alignment, so a single insertion shifts everything after it out of register. That second problem would affect real sequences too, which is why conservation scoring normally starts from a multiple sequence alignment.
 
 ---
 
@@ -327,11 +324,12 @@ let architecture = species_info |> map(|sp| {
     let domains = domain_annotations |> filter(|d| d.seq_id == sp.seq_id)
     let domain_list = domains |> map(|d| d.domain_name) |> join(", ")
     let n_domains = len(domains)
+    let seq = orthologs |> filter(|s| s.id == sp.seq_id)
     {
         species: sp.common_name,
         n_domains: n_domains,
         domains: domain_list,
-        total_length: sp.seq_length
+        seq_length: len(seq[0].seq)
     }
 }) |> to_table()
 
@@ -377,7 +375,7 @@ println(dist_rows)
 write_tsv(dist_rows, "data/output/distance_matrix.tsv")
 ```
 
-The distance matrix should reflect the known evolutionary relationships: human-mouse distance is smallest, human-yeast is largest. If the distances do not match the known species tree, it may indicate convergent evolution, horizontal gene transfer, or (in our case) limitations of alignment-free methods on very divergent sequences.
+With real orthologs the distance matrix would reflect the known evolutionary relationships: human-mouse distance among the smallest, human-fly the largest. Here human-fly is indeed the largest (0.9978), but human-dog (0.7135) is far smaller than human-mouse (0.9619), and the closest pair overall is mouse-rat (0.5786). Most distances are above 0.9: at k = 4 these sequences share very few k-mers. When distances do not match the known species tree, the cause may be convergent evolution or horizontal gene transfer, but more often it is the data or the limits of alignment-free methods on divergent sequences.
 
 ---
 
@@ -388,7 +386,7 @@ format. Build or infer the Newick tree with a dedicated phylogenetics tool,
 then use BioLang to inspect and render it.
 
 ```bio
-let tree_newick = "((Human:0.05,Mouse:0.06):0.04,(Chicken:0.16,(Frog:0.20,Zebrafish:0.23):0.05):0.08,(Fly:0.40,Yeast:0.70):0.15);"
+let tree_newick = "((Human:0.05,Mouse:0.06,Rat:0.06,Dog:0.08):0.04,(Chicken:0.16,(Frog:0.20,Zebrafish:0.23):0.05):0.08,Fruit_fly:0.40);"
 phylo_tree(tree_newick, {format: "svg", title: "TP53 family"})
 ```
 
@@ -415,9 +413,9 @@ Not all parts of a protein evolve at the same rate. Functionally critical residu
 
 ```bio
 fn domain_divergence(seqs, sp_info, domain_start, domain_end) {
-    let ref_seq = seqs[0] |> split("")
+    let ref_seq = chars(str(seqs[0]))
     range(1, len(seqs)) |> map(|i| {
-        let other = seqs[i] |> split("")
+        let other = chars(str(seqs[i]))
         let positions = range(domain_start, min([domain_end, len(ref_seq), len(other)]))
         let mismatches = positions |> filter(|p| ref_seq[p] != other[p]) |> len()
         let total = len(positions)
@@ -433,7 +431,7 @@ fn domain_divergence(seqs, sp_info, domain_start, domain_end) {
 }
 
 let sequences = orthologs |> map(|s| s.seq)
-let dbd_rates = domain_divergence(sequences, species_info, 95, 290)
+let dbd_rates = domain_divergence(sequences, species_info, 95, 250)
 let tad_rates = domain_divergence(sequences, species_info, 0, 60)
 
 let rate_comparison = range(0, len(dbd_rates)) |> map(|i| {
@@ -452,7 +450,7 @@ println("=== Evolutionary Rate: DNA-binding vs Transactivation Domain ===")
 println(rate_comparison)
 ```
 
-The ratio column tells the story. If the TAD evolves 2--3x faster than the DBD, the DNA-binding domain is under much stronger selective constraint. This is exactly what decades of p53 research have shown: mutations in the DNA-binding domain cause cancer, while the transactivation domain tolerates more variation.
+The ratio column is the one to read. In real p53 the TAD evolves 2--3x faster than the DBD, because the DNA-binding domain is under much stronger selective constraint: mutations in it cause cancer, while the transactivation domain tolerates more variation. This data does not show that. Both domains differ from human at 82--97% of positions for every species except dog, whose TAD is almost identical to human (0.0833), and every ratio is close to or below 1.0 (0.09--1.01, mean 0.81). Differences that high mean the positions being compared are essentially unrelated, so the ratio says nothing about selection here.
 
 > **Requires CLI:** This block continues the native capstone session.
 
@@ -473,20 +471,20 @@ A complete comparative analysis draws on multiple databases. Let us demonstrate 
 ```bio
 let gene = ncbi_gene("7157")
 println("=== NCBI Gene: TP53 ===")
-println("  Official symbol: " + gene.name)
+println("  Official symbol: " + gene.symbol)
 println("  Description: " + gene.description)
 
 let pathways = reactome_pathways("TP53")
 println("=== Reactome Pathways ===")
 pathways |> each(|p| {
-    println("  " + p.stId + ": " + p.displayName)
+    println("  " + p.id + ": " + p.name)
 })
 
 let go = go_annotations("P04637")
 println("=== GO Annotations (first 10) ===")
 let first_10 = range(0, min([10, len(go)])) |> map(|i| go[i])
 first_10 |> each(|a| {
-    println("  " + a.goId + " " + a.goName + " [" + a.goAspect + "]")
+    println("  " + a.go_id + " " + a.go_name + " [" + a.aspect + "]")
 })
 
 let network = string_network(["TP53", "MDM2", "CDKN1A", "BAX", "BCL2"], 9606)
@@ -495,7 +493,7 @@ println("  Interactions found: " + str(len(network)))
 
 let pdb = pdb_entry("1TSR")
 println("=== PDB Structure 1TSR ===")
-println("  Title: " + pdb.struct.title)
+println("  Title: " + pdb.title)
 ```
 
 These external queries provide context that pure sequence analysis cannot: which pathways the gene participates in, which proteins it interacts with, what its 3D structure looks like, and what biological processes it governs. In a real study, you would integrate all of this into a comprehensive report.
@@ -506,12 +504,10 @@ These external queries provide context that pure sequence analysis cannot: which
 
 Here is the full analysis assembled into a single, clean pipeline. This is what `scripts/analysis.bl` contains --- load data, compare sequences, score conservation, build a tree, measure evolutionary rates, and produce a summary report.
 
-```text
-# Conceptual or diagnostic example; not directly executable.
+```bio
 let orthologs = read_fasta("data/orthologs.fasta")
-    |> filter(|s| starts_with(s.id, "tp53_"))
-let species_info = tsv("data/species_info.tsv")
-let domain_annotations = tsv("data/domain_annotations.tsv")
+let species_info = read_tsv("data/species_info.tsv")
+let domain_annotations = read_tsv("data/domain_annotations.tsv")
 
 let species_names = orthologs |> map(|s| {
     let info = species_info |> filter(|sp| sp.seq_id == s.id)
@@ -520,12 +516,11 @@ let species_names = orthologs |> map(|s| {
 let sequences = orthologs |> map(|s| s.seq)
 let n = len(sequences)
 
+# Jaccard similarity of the two sequences' sets of distinct k-mers
 fn kmer_similarity(seq_a, seq_b, k) {
-    let kmers_a = kmers(seq_a, k)
-    let kmers_b = kmers(seq_b, k)
-    let set_a = kmers_a |> sort() |> filter(|x| true)
-    let set_b = kmers_b |> sort() |> filter(|x| true)
-    let shared = set_a |> filter(|kmer| set_b |> filter(|b| b == kmer) |> len() > 0) |> len()
+    let set_a = unique(kmers(seq_a, k))
+    let set_b = unique(kmers(seq_b, k))
+    let shared = set_a |> filter(|kmer| contains(set_b, kmer)) |> len()
     let total = len(set_a) + len(set_b) - shared
     round(float(shared) / float(total), 4)
 }
@@ -582,37 +577,30 @@ let tree_newick = "((Human:0.05,Mouse:0.06,Rat:0.06,Dog:0.08):0.04,(Chicken:0.16
 let tree_svg = phylo_tree(tree_newick, {format: "svg", title: "TP53 family"})
 save_plot(tree_svg, "data/output/phylo_tree.svg")
 
+# The sequences cover residues 1-~250, so the tetramerization (~320-360) and
+# C-terminal (~360-393) regions are not in them, and the DNA-binding domain
+# (~95-290 in human) only up to residue 250.
 let domain_regions = [
     { name: "N-terminal_TAD", start: 0, end_pos: 60 },
     { name: "Proline-rich", start: 60, end_pos: 95 },
-    { name: "DNA-binding", start: 95, end_pos: 290 },
-    { name: "Tetramerization", start: 320, end_pos: 360 },
-    { name: "C-terminal_reg", start: 360, end_pos: 393 }
+    { name: "DNA-binding", start: 95, end_pos: 250 }
 ]
 
+# Mean fraction of the other sequences sharing the reference residue at each
+# position of a sliding window (positions compared directly, no alignment)
 fn window_identity(seqs, window_size) {
-    let ref_seq = seqs[0]
-    let ref_len = len(ref_seq)
+    let residues = seqs |> map(|s| chars(str(s)))
+    let ref_chars = residues[0]
     let n_seqs = len(seqs)
-    let n_windows = ref_len - window_size + 1
+    let n_windows = len(ref_chars) - window_size + 1
     range(0, n_windows) |> map(|start| {
-        let end_val = start + window_size
-        let ref_chars = ref_seq |> split("")
-        let matches = range(start, end_val) |> map(|pos| {
-            let ref_char = ref_chars[pos]
-            let match_count = range(1, n_seqs) |> map(|si| {
-                let other = seqs[si] |> split("")
-                let result = 0
-                if pos < len(other) {
-                    if other[pos] == ref_char {
-                        result = 1
-                    }
-                }
-                result
-            }) |> sum()
+        let matches = range(start, start + window_size) |> map(|pos| {
+            let match_count = range(1, n_seqs) |> filter(|si| {
+                pos < len(residues[si]) and residues[si][pos] == ref_chars[pos]
+            }) |> len()
             float(match_count) / float(n_seqs - 1)
         }) |> mean()
-        { position: start + window_size / 2, conservation: round(matches, 4) }
+        { position: start + idiv(window_size, 2), conservation: round(matches, 4) }
     })
 }
 
@@ -645,20 +633,23 @@ write_tsv(domain_cons, "data/output/domain_conservation.tsv")
 
 let arch_table = species_info |> map(|sp| {
     let domains = domain_annotations |> filter(|d| d.seq_id == sp.seq_id)
+    let seq = orthologs |> filter(|s| s.id == sp.seq_id)
     {
         species: sp.common_name,
         n_domains: len(domains),
         domains: domains |> map(|d| d.domain_name) |> join(", "),
-        seq_length: sp.seq_length
+        seq_length: len(seq[0].seq)
     }
 }) |> to_table()
 
 write_tsv(arch_table, "data/output/domain_architecture.tsv")
 
+# Fraction of positions in [d_start, d_end) where each species differs from
+# the first (human) sequence, compared position by position
 fn domain_divergence(seqs, sp_info, d_start, d_end) {
-    let ref_seq = seqs[0] |> split("")
+    let ref_seq = chars(str(seqs[0]))
     range(1, len(seqs)) |> map(|i| {
-        let other = seqs[i] |> split("")
+        let other = chars(str(seqs[i]))
         let positions = range(d_start, min([d_end, len(ref_seq), len(other)]))
         let mismatches = positions |> filter(|p| ref_seq[p] != other[p]) |> len()
         let total = len(positions)
@@ -671,7 +662,7 @@ fn domain_divergence(seqs, sp_info, d_start, d_end) {
     })
 }
 
-let dbd = domain_divergence(sequences, species_info, 95, 290)
+let dbd = domain_divergence(sequences, species_info, 95, 250)
 let tad = domain_divergence(sequences, species_info, 0, 60)
 
 let evo_rates = range(0, len(dbd)) |> map(|i| {
@@ -702,6 +693,10 @@ save_plot(tad_rate_svg, "data/output/rate_tad.svg")
 
 let sequence_lengths = col(seq_summary, "length_aa")
 
+fn domain_score(name) {
+    (domain_cons |> filter(|r| r.domain == name))[0].mean_conservation
+}
+
 let summary_lines = [
     "=== Multi-Species TP53 Gene Family Analysis ===",
     "",
@@ -713,13 +708,29 @@ let summary_lines = [
     "  Max: " + str(max(sequence_lengths)),
     "  Mean: " + str(round(mean(sequence_lengths), 1)),
     "",
-    "Domain conservation (vertebrates):",
-    "  DNA-binding domain: " + str((domain_cons |> filter(|r| r.domain == "DNA-binding"))[0].mean_conservation),
-    "  Tetramerization: " + str((domain_cons |> filter(|r| r.domain == "Tetramerization"))[0].mean_conservation),
-    "  N-terminal TAD: " + str((domain_cons |> filter(|r| r.domain == "N-terminal_TAD"))[0].mean_conservation),
+    "K-mer similarity to human (5-mer Jaccard):"
+]
+
+sim_table |> each(|row| {
+    summary_lines = summary_lines + [f"  {row.species}: {row.kmer5_sim}"]
+})
+
+summary_lines = summary_lines + [
     "",
-    "Evolutionary rate ratio (TAD/DBD):",
-    "  Mean: " + str(round(evo_rates |> map(|r| float(r.ratio)) |> mean(), 2)),
+    "Domain conservation (vertebrates, window = 10):",
+    "  N-terminal TAD: " + str(domain_score("N-terminal_TAD")),
+    "  Proline-rich: " + str(domain_score("Proline-rich")),
+    "  DNA-binding domain (to residue 250): " + str(domain_score("DNA-binding")),
+    "",
+    "Substitution rate vs human (DBD / TAD, ratio TAD:DBD):"
+]
+
+evo_rates |> each(|row| {
+    summary_lines = summary_lines + [f"  {row.species}: {row.dbd_rate} / {row.tad_rate}, ratio {row.ratio}"]
+})
+
+summary_lines = summary_lines + [
+    "Mean ratio: " + str(round(evo_rates |> map(|r| float(r.ratio)) |> mean(), 2)),
     "  (>1.0 means TAD evolves faster than DBD)",
     "",
     "Output files:",
@@ -738,7 +749,9 @@ let summary_lines = [
     "  data/output/summary.txt"
 ]
 
-write_lines(summary_lines, "data/output/summary.txt")
+write_lines("data/output/summary.txt", summary_lines)
+
+summary_lines |> each(|line| println(line))
 ```
 
 ---

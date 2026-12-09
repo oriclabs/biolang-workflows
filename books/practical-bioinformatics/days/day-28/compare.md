@@ -50,9 +50,9 @@ headers <- tolower(strsplit(sub("^#", "", header_line), "\t")[[1]])
 ### Table Joins for Annotation
 
 ```
-# BioLang --- built-in join_tables()
-let with_genes = join_tables(annotated, gene_db, "gene")
-let with_clinvar = join_tables(with_genes, clinvar_db, "variant_key")
+# BioLang --- built-in left_join()
+let with_genes = left_join(annotated, gene_db |> select("gene", "function", "omim", "gene_disease"), "gene")
+let with_clinvar = left_join(with_genes, clinvar_db, "variant_key")
 
 # Python --- manual dictionary lookup (16 lines)
 gene_lookup = {g["gene"]: g for g in gene_db}
@@ -72,8 +72,8 @@ annotated <- qc_passed %>%
 ### Error Handling in Pipelines
 
 ```
-# BioLang --- try/catch inline
-let af = try { float(extract_info_field(row.info, "AF")) } catch err { 0.0 }
+# BioLang --- try/catch inline (read_vcf has already parsed INFO into a record)
+let af = try { float(v.info.AF) } catch err { 0.0 }
 
 # Python --- try/except
 try:

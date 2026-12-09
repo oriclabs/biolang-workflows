@@ -1,0 +1,31 @@
+symbol,ensembl_id,log2fc,pvalue,padj,direction,description
+KRAS,ENSG00000133703,3.42,1.2e-28,4.8e-27,up,GTPase KRas (mutated in >90% PDAC)
+S100P,ENSG00000163993,5.81,3.1e-25,8.7e-24,up,S100 calcium binding protein P
+MSLN,ENSG00000102854,6.24,7.4e-24,1.6e-22,up,mesothelin (PDAC biomarker)
+MUC1,ENSG00000185499,3.18,2.1e-19,3.2e-18,up,mucin 1 transmembrane
+CEACAM5,ENSG00000105388,4.92,8.5e-18,1.1e-16,up,CEA cell adhesion molecule 5
+LAMC2,ENSG00000058085,3.67,4.2e-17,4.8e-16,up,laminin subunit gamma 2
+SFN,ENSG00000175793,2.94,1.8e-16,1.8e-15,up,stratifin (14-3-3 sigma)
+ITGA2,ENSG00000164171,2.45,6.3e-15,5.6e-14,up,integrin subunit alpha 2
+MMP7,ENSG00000137673,4.11,2.7e-14,2.2e-13,up,matrix metallopeptidase 7
+SERPINB5,ENSG00000206075,3.83,9.1e-14,6.7e-13,up,serpin family B member 5 (maspin)
+S100A6,ENSG00000197956,2.76,3.4e-13,2.3e-12,up,S100 calcium binding protein A6
+KRT19,ENSG00000171345,3.21,8.8e-13,5.5e-12,up,keratin 19
+AGR2,ENSG00000106541,4.56,1.5e-12,8.8e-12,up,anterior gradient 2
+TSPAN8,ENSG00000127324,3.08,6.2e-12,3.4e-11,up,tetraspanin 8
+GPRC5A,ENSG00000013588,2.31,2.8e-11,1.4e-10,up,G protein-coupled receptor class C group 5 member A
+TP53,ENSG00000141510,-2.14,5.6e-18,6.7e-17,down,tumor protein p53 (deleted/mutated in 72% PDAC)
+SMAD4,ENSG00000141646,-3.21,1.3e-16,1.4e-15,down,SMAD family member 4 (DPC4 deleted in 55% PDAC)
+CDKN2A,ENSG00000147889,-4.87,2.9e-22,7.3e-21,down,cyclin dependent kinase inhibitor 2A (p16 lost in 95% PDAC)
+BRCA2,ENSG00000139618,-1.62,4.1e-10,1.7e-09,down,BRCA2 DNA repair associated
+RB1,ENSG00000139687,-1.48,8.7e-09,3.1e-08,down,RB transcriptional corepressor 1
+MAP2K4,ENSG00000065559,-1.85,3.2e-08,1.0e-07,down,mitogen-activated protein kinase kinase 4
+ARID1A,ENSG00000117713,-1.73,7.5e-08,2.2e-07,down,AT-rich interaction domain 1A
+STK11,ENSG00000118046,-1.91,1.4e-07,3.8e-07,down,serine/threonine kinase 11 (LKB1)
+TGFBR2,ENSG00000163513,-2.08,5.8e-07,1.5e-06,down,transforming growth factor beta receptor 2
+MLH1,ENSG00000076242,-1.34,2.1e-06,5.0e-06,down,mutL homolog 1 (mismatch repair)
+PALB2,ENSG00000083093,-1.27,8.3e-06,1.8e-05,down,partner and localizer of BRCA2
+ATM,ENSG00000149311,-1.56,1.9e-05,3.9e-05,down,ATM serine/threonine kinase
+FANCC,ENSG00000158169,-1.18,4.5e-05,8.7e-05,down,FA complementation group C
+DPC4,ENSG00000141646,-2.95,6.7e-14,4.3e-13,down,deleted in pancreatic carcinoma locus 4 (alias SMAD4)
+MUC4,ENSG00000145113,2.87,1.1e-10,4.8e-10,up,mucin 4 (overexpressed in PDAC)

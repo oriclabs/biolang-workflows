@@ -8,8 +8,8 @@
 # Coordinates: GRCh38/hg38
 # All positions, REF/ALT alleles, and rs numbers are from real database entries.
 
-print("Setting up Day 12: Finding Variants in Genomes")
-print("Generating data/variants.vcf with real ClinVar variants...")
+println("Setting up Day 12: Finding Variants in Genomes")
+println("Generating data/variants.vcf with real ClinVar variants...")
 
 mkdir("data")
 mkdir("results")
@@ -82,11 +82,11 @@ let rows = [
     "chr5\t112839514\trs121913332\tCA\tC\t90.8\tPASS\tDP=45;AF=0.47;MQ=60;CLNSIG=Pathogenic;GENEINFO=APC\tGT:DP:GQ\t0/1:45:90",
     # VHL variant (chr3) — clear cell renal carcinoma
     "chr3\t10149920\trs28940313\tC\tT\t89.6\tPASS\tDP=43;AF=0.50;MQ=59;CLNSIG=Pathogenic;GENEINFO=VHL\tGT:DP:GQ\t0/1:43:89",
-    # Benign/common variants for contrast
-    "chr1\t14907\trs6682375\tA\tG\t45.3\tPASS\tDP=32;AF=0.50;MQ=60;CLNSIG=Benign;GENEINFO=WASH7P\tGT:DP:GQ\t0/1:32:45",
-    "chr1\t69511\trs75062661\tA\tG\t78.6\tPASS\tDP=38;AF=0.48;MQ=60;CLNSIG=Benign;GENEINFO=OR4F5\tGT:DP:GQ\t0/1:38:78",
-    "chr2\t25234373\trs1801133\tG\tA\t88.2\tPASS\tDP=44;AF=0.50;MQ=60;CLNSIG=Benign;GENEINFO=MTHFR\tGT:DP:GQ\t0/1:44:88",
-    "chr7\t117199646\trs6943\tC\tT\t75.4\tPASS\tDP=35;AF=0.51;MQ=59;CLNSIG=Benign;GENEINFO=CFTR\tGT:DP:GQ\t0/1:35:75",
+    # Benign/common variants for contrast (homozygous for the alternate allele)
+    "chr1\t14907\trs6682375\tA\tG\t45.3\tPASS\tDP=32;AF=1.00;MQ=60;CLNSIG=Benign;GENEINFO=WASH7P\tGT:DP:GQ\t1/1:32:45",
+    "chr1\t69511\trs75062661\tA\tG\t78.6\tPASS\tDP=38;AF=1.00;MQ=60;CLNSIG=Benign;GENEINFO=OR4F5\tGT:DP:GQ\t1/1:38:78",
+    "chr2\t25234373\trs1801133\tG\tA\t88.2\tPASS\tDP=44;AF=1.00;MQ=60;CLNSIG=Benign;GENEINFO=MTHFR\tGT:DP:GQ\t1/1:44:88",
+    "chr7\t117199646\trs6943\tC\tT\t75.4\tPASS\tDP=35;AF=1.00;MQ=59;CLNSIG=Benign;GENEINFO=CFTR\tGT:DP:GQ\t1/1:35:75",
     "chr11\t5226774\trs334\tA\tT\t82.7\tPASS\tDP=40;AF=0.49;MQ=60;CLNSIG=Pathogenic;GENEINFO=HBB\tGT:DP:GQ\t0/1:40:82",
     # Low-quality variants (realistic sequencing artifacts)
     "chr1\t984971\t.\tG\tA\t12.5\tLowQual\tDP=5;AF=0.40;MQ=30;CLNSIG=.;GENEINFO=.\tGT:DP:GQ\t0/1:5:12",
@@ -111,12 +111,13 @@ vcf_content = vcf_content + "\n"
 let vcf_lines = [vcf_content]
 write_lines("data/variants.vcf", vcf_lines)
 
-print(f"Generated data/variants.vcf with {len(rows)} variants")
-print("  Genes: TP53, BRCA1, BRCA2, KRAS, BRAF, EGFR, PIK3CA, IDH1, JAK2, PTEN, RB1, APC, VHL, HBB")
-print("  Includes pathogenic (ClinVar), benign, and uncertain significance variants")
-print("  Variant types: SNPs, insertions, deletions")
-print("  Filters: PASS, LowQual, LowDP")
-print("  Quality range: 9.7 to 99.0")
-print("")
-print("Day 12 is ready.")
-print("Run: bl run scripts/analysis.bl")
+println(f"Generated data/variants.vcf with {len(rows)} variants")
+println("  Genes: TP53, BRCA1, BRCA2, KRAS, BRAF, EGFR, PIK3CA, IDH1, JAK2, PTEN, RB1, APC, VHL, HBB")
+println("  Includes pathogenic (ClinVar), benign, and uncertain significance variants")
+println("  Genotypes: 42 heterozygous (0/1), 4 homozygous alternate (1/1)")
+println("  Variant types: SNPs, insertions, deletions")
+println("  Filters: PASS, LowQual, LowDP")
+println("  Quality range: 9.7 to 99.0")
+println("")
+println("Day 12 is ready.")
+println("Run: bl run scripts/analysis.bl")

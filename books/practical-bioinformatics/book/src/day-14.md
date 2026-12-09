@@ -46,7 +46,7 @@ println(f"Stdev:    {round(stdev(expression), 2)}")
 println(f"Variance: {round(variance(expression), 2)}")
 println(f"Min:      {min(expression)}")
 println(f"Max:      {max(expression)}")
-println(f"Range:    {max(expression) - min(expression)}")
+println(f"Range:    {round(max(expression) - min(expression), 2)}")
 println(f"Q25:      {round(quantile(expression, 0.25), 2)}")
 println(f"Q75:      {round(quantile(expression, 0.75), 2)}")
 ```
@@ -56,8 +56,8 @@ Expected output:
 ```
 Mean:     5.89
 Median:   5.95
-Stdev:    2.32
-Variance: 5.37
+Stdev:    2.37
+Variance: 5.6
 Min:      2.8
 Max:      9.3
 Range:    6.5
@@ -68,10 +68,10 @@ Q75:      7.65
 **What to look for:**
 
 - **Mean vs median:** If they are far apart, the data may be skewed. Here they are close (5.89 vs 5.95), suggesting roughly symmetric data.
-- **Standard deviation:** Gives a sense of how spread out the data is. Here stdev = 2.32 on a mean of 5.89 means moderate variability.
+- **Standard deviation:** Gives a sense of how spread out the data is. Here stdev = 2.37 on a mean of 5.89 means moderate variability. `stdev()` and `variance()` are the sample versions (dividing by n - 1), the ones R's `sd()` and `var()` compute.
 - **Range and quartiles:** Min/max reveal outliers. The interquartile range (Q75 - Q25 = 3.72) captures the middle 50%.
 
-For a table with multiple columns, `describe()` gives a quick overview:
+For a table with multiple columns, `describe()` gives a quick overview of every column: its type, how many values and missing values it has, and for numeric columns the mean, sample standard deviation, minimum and maximum:
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
 
@@ -83,15 +83,17 @@ println(describe(data))
 Expected output:
 
 ```
-stat      control_1  control_2  control_3  treated_1  treated_2  treated_3
-count     15         15         15         15         15         15
-mean      48.73      50.73      49.47      64.6       67.47      65.8
-stdev     26.29      27.63      26.44      29.68      32.61      30.95
-min       8.0        9.0        8.0        14.0       15.0       14.0
-q25       28.0       28.0       30.0       41.0       42.0       40.0
-median    48.0       50.0       47.0       64.0       67.0       68.0
-q75       68.0       74.0       72.0       89.0       93.0       88.0
-max       95.0       97.0       93.0       110.0      118.0      115.0
+Table: 7 rows x 8 cols
+ column    | dtype | count | null_count | mean               | std                | min   | max
+ <str>     | <str> | <int> | <int>      | <dbl>              | <dbl>              | <dbl> | <dbl>
+ ----------+-------+-------+------------+--------------------+--------------------+-------+------
+ gene      | str   | 15    | 0          | nil                | nil                | nil   | nil
+ control_1 | int   | 15    | 0          | 45.6               | 25.147564494399848 | 8.0   | 91.0
+ control_2 | int   | 15    | 0          | 52.86666666666667  | 27.709891649699664 | 9.0   | 100.0
+ control_3 | int   | 15    | 0          | 47.8               | 25.843484948545814 | 8.0   | 94.0
+ treated_1 | int   | 15    | 0          | 54.46666666666667  | 30.288768938494737 | 13.0  | 108.0
+ treated_2 | int   | 15    | 0          | 65.13333333333334  | 33.680996478868074 | 16.0  | 123.0
+ treated_3 | int   | 15    | 0          | 58.266666666666666 | 31.786040661780774 | 14.0  | 115.0
 ```
 
 Always examine your data before testing. If the mean and median diverge wildly, or the standard deviation is enormous relative to the mean, a t-test may not be appropriate.
@@ -145,12 +147,12 @@ println(f"Significant: {result.pvalue < 0.05}")
 Expected output:
 
 ```
-t-statistic: -18.908
-p-value: 0.0
+t-statistic: -16.625
+p-value: 0.0000014184663736543579
 Significant: true
 ```
 
-The t-statistic of -18.9 is very large in magnitude, meaning the groups are far apart relative to their variability. The p-value is essentially zero --- these groups are clearly different.
+The t-statistic of -16.6 is very large in magnitude, meaning the groups are far apart relative to their variability. The p-value, about 1.4 in a million, says these groups are clearly different.
 
 **Assumptions of the t-test:**
 1. Data are roughly normally distributed (or sample size > 30)
@@ -173,7 +175,7 @@ println(f"Paired t-test p-value: {result.pvalue}")
 Expected output:
 
 ```
-Paired t-test p-value: 0.0001
+Paired t-test p-value: 0.00023782949349334222
 ```
 
 Why paired? Because patient-to-patient variability is removed. Patient 1's "before" and "after" are linked. The test focuses on the *difference within each patient*, not the absolute values.
@@ -192,10 +194,10 @@ println(f"One-sample p-value: {result.pvalue}")
 Expected output:
 
 ```
-One-sample p-value: 0.3739
+One-sample p-value: 0.23019964108048815
 ```
 
-Here p = 0.37, meaning we have no evidence that the mean differs from 2.0. The small deviations (1.9, 2.1, 2.3) are consistent with random noise around 2.0.
+Here p = 0.23, meaning we have no evidence that the mean differs from 2.0. The small deviations (1.9, 2.1, 2.3) are consistent with random noise around 2.0.
 
 ---
 
@@ -215,8 +217,10 @@ println(f"Wilcoxon p-value: {result.pvalue}")
 Expected output:
 
 ```
-Wilcoxon p-value: 0.0079
+Wilcoxon p-value: 0.007936507936507936
 ```
+
+With five values per group and every treated value above every control value, this is the smallest p-value the test can give: 2 of the 252 equally likely ways to split the ten ranks are this extreme.
 
 The Wilcoxon test works by ranking all values from both groups combined, then asking whether one group's ranks are systematically higher. It is less powerful than the t-test when data *are* normal, but more reliable when they are not.
 
@@ -253,8 +257,8 @@ println(f"ANOVA p-value: {result.pvalue}")
 Expected output:
 
 ```
-ANOVA F-statistic: 107.29
-p-value: 0.0
+ANOVA F-statistic: 216.87
+ANOVA p-value: 0.00000002434470169898617
 ```
 
 The F-statistic compares the variance *between groups* to the variance *within groups*. A large F means the group means are more spread out than you would expect from within-group variability alone.
@@ -281,12 +285,12 @@ for i in range(0, len(pairs)) {
 Expected output:
 
 ```
-  control vs low: p = 0.0001
+  control vs low: p = 0.0006
   control vs high: p = 0.0
-  low vs high: p = 0.0
+  low vs high: p = 0.0001
 ```
 
-All three pairs are significantly different even after correction. The dose-response pattern is clear.
+All three pairs are significantly different even after correction (`p = 0.0` means the adjusted p-value rounds to zero at four decimal places). The dose-response pattern is clear.
 
 ---
 
@@ -310,10 +314,10 @@ println(f"Pearson r: {round(r, 3)}")
 Expected output:
 
 ```
-Pearson r: 0.998
+Pearson r: 0.993
 ```
 
-An r of 0.998 indicates a near-perfect positive linear relationship. As gene A increases, gene B increases proportionally.
+An r of 0.993 indicates a near-perfect positive linear relationship. As gene A increases, gene B increases proportionally.
 
 **Interpreting correlation coefficients:**
 
@@ -362,7 +366,7 @@ Expected output:
 
 ```
 Kendall tau: 1.0
-Kendall p-value: 0.0
+Kendall p-value: 0.0048322408688959385
 ```
 
 **Which correlation to use:**
@@ -393,18 +397,18 @@ println(f"p-value: {model.pvalue}")
 Expected output:
 
 ```
-Slope: 2.046
-Intercept: -0.01
-R-squared: 0.999
-p-value: 0.0
+Slope: 2.034
+Intercept: -0.053
+R-squared: 0.998
+p-value: 0.000001662693618304874
 ```
 
 **Interpreting the output:**
 
-- **Slope = 2.046:** For every 1-unit increase in x, y increases by about 2.05.
-- **Intercept = -0.01:** When x = 0, the predicted y is approximately 0.
-- **R-squared = 0.999:** The model explains 99.9% of the variance in y. Values closer to 1.0 indicate a better fit.
-- **p-value:** Tests whether the slope is significantly different from zero. Here it is essentially zero, confirming a strong relationship.
+- **Slope = 2.034:** For every 1-unit increase in x, y increases by about 2.03.
+- **Intercept = -0.053:** When x = 0, the predicted y is approximately 0.
+- **R-squared = 0.998:** The model explains 99.8% of the variance in y. Values closer to 1.0 indicate a better fit.
+- **p-value:** Tests whether the slope is significantly different from zero. Here it is about 1.7 in a million, confirming a strong relationship.
 
 **Example: predicting drug response from expression**
 
@@ -422,9 +426,9 @@ println(f"p-value: {model.pvalue}")
 Expected output:
 
 ```
-Slope: -8.357
+Slope: -8.492
 R-squared: 0.999
-p-value: 0.0
+p-value: 0.0000005035846384150599
 ```
 
 The negative slope tells us that higher expression of this gene predicts lower IC50 (greater drug sensitivity). This kind of analysis is the foundation of pharmacogenomics.
@@ -517,7 +521,7 @@ Expected output:
 
 ```
 Chi-square statistic: 12.5
-Chi-square p-value: 0.0059
+Chi-square p-value: 0.005852662593326766
 ```
 
 The p-value of 0.0059 indicates that the observed mutation counts differ significantly from a uniform distribution across the four regions. Some regions are mutation hotspots.
@@ -540,7 +544,7 @@ println(f"Fisher's exact p-value: {result.pvalue}")
 Expected output:
 
 ```
-Fisher's exact p-value: 0.0014
+Fisher's exact p-value: 0.005477494641581345
 ```
 
 Fisher's exact test computes the exact probability rather than relying on an approximation. With small numbers, the chi-square approximation breaks down, so Fisher's test is preferred.
@@ -610,7 +614,7 @@ for i in range(0, nrow(data)) {
         ctrl_mean: round(ctrl_mean, 1),
         trt_mean: round(trt_mean, 1),
         log2fc: round(log2fc, 2),
-        pvalue: test.p_value,
+        pvalue: test.pvalue,
     }]
 }
 
@@ -683,55 +687,58 @@ Expected output:
 
 Step 1: Data overview
   Genes: 15
-stat      control_1  control_2  control_3  treated_1  treated_2  treated_3
-count     15         15         15         15         15         15
-mean      48.73      50.73      49.47      64.6       67.47      65.8
-stdev     26.29      27.63      26.44      29.68      32.61      30.95
-min       8.0        9.0        8.0        14.0       15.0       14.0
-q25       28.0       28.0       30.0       41.0       42.0       40.0
-median    48.0       50.0       47.0       64.0       67.0       68.0
-q75       68.0       74.0       72.0       89.0       93.0       88.0
-max       95.0       97.0       93.0       110.0      118.0      115.0
+Table: 7 rows x 8 cols
+ column    | dtype | count | null_count | mean               | std                | min   | max
+ <str>     | <str> | <int> | <int>      | <dbl>              | <dbl>              | <dbl> | <dbl>
+ ----------+-------+-------+------------+--------------------+--------------------+-------+------
+ gene      | str   | 15    | 0          | nil                | nil                | nil   | nil
+ control_1 | int   | 15    | 0          | 45.6               | 25.147564494399848 | 8.0   | 91.0
+ control_2 | int   | 15    | 0          | 52.86666666666667  | 27.709891649699664 | 9.0   | 100.0
+ control_3 | int   | 15    | 0          | 47.8               | 25.843484948545814 | 8.0   | 94.0
+ treated_1 | int   | 15    | 0          | 54.46666666666667  | 30.288768938494737 | 13.0  | 108.0
+ treated_2 | int   | 15    | 0          | 65.13333333333334  | 33.680996478868074 | 16.0  | 123.0
+ treated_3 | int   | 15    | 0          | 58.266666666666666 | 31.786040661780774 | 14.0  | 115.0
+
 
 Step 2: Per-gene test results (with FDR correction)
 gene       | ctrl_mean | trt_mean | log2fc | raw_p    | adj_p
 -----------|-----------|----------|--------|----------|------
-GENE01  | 8.3  | 14.3  | 0.78  | 0.0199  | 0.0498
-GENE02  | 22.0  | 24.7  | 0.17  | 0.5834  | 0.6563
-GENE03  | 95.0  | 114.3  | 0.27  | 0.0462  | 0.0866
-GENE04  | 30.0  | 42.3  | 0.5  | 0.019  | 0.0498
-GENE05  | 48.0  | 64.3  | 0.42  | 0.0105  | 0.0394
-GENE06  | 68.0  | 89.7  | 0.4  | 0.0138  | 0.0414
-GENE07  | 42.0  | 14.7  | -1.52  | 0.0024  | 0.018
-GENE08  | 74.0  | 93.0  | 0.33  | 0.0262  | 0.0561
-GENE09  | 12.0  | 42.3  | 1.82  | 0.0015  | 0.018
-GENE10  | 55.0  | 68.0  | 0.31  | 0.0725  | 0.1088
-GENE11  | 28.0  | 40.7  | 0.54  | 0.0225  | 0.0498
-GENE12  | 38.0  | 52.7  | 0.47  | 0.0238  | 0.0498
-GENE13  | 85.0  | 112.3  | 0.4  | 0.0095  | 0.0394
-GENE14  | 58.0  | 60.3  | 0.06  | 0.7352  | 0.7352
-GENE15  | 68.0  | 55.7  | -0.29  | 0.1252  | 0.1627
+GENE01  | 8.3  | 14.3  | 0.78  | 0.0124  | 0.0233
+GENE02  | 22.0  | 24.7  | 0.17  | 0.5011  | 0.5369
+GENE03  | 95.0  | 114.3  | 0.27  | 0.0461  | 0.0691
+GENE04  | 30.0  | 42.3  | 0.5  | 0.0082  | 0.0175
+GENE05  | 48.0  | 64.3  | 0.42  | 0.0028  | 0.0113
+GENE06  | 68.0  | 89.7  | 0.4  | 0.002  | 0.0113
+GENE07  | 42.0  | 14.7  | -1.52  | 0.003  | 0.0113
+GENE08  | 74.0  | 93.0  | 0.33  | 0.0412  | 0.0686
+GENE09  | 12.0  | 42.3  | 1.82  | 0.0025  | 0.0113
+GENE10  | 55.0  | 68.0  | 0.31  | 0.1767  | 0.2039
+GENE11  | 28.0  | 40.7  | 0.54  | 0.0064  | 0.0159
+GENE12  | 38.0  | 52.7  | 0.47  | 0.0535  | 0.073
+GENE13  | 85.0  | 112.3  | 0.4  | 0.0038  | 0.0115
+GENE14  | 58.0  | 60.3  | 0.06  | 0.7184  | 0.7184
+GENE15  | 68.0  | 55.7  | -0.29  | 0.1324  | 0.1655
 
-Step 3: Significant genes (FDR < 0.05): 9
+Step 3: Significant genes (FDR < 0.05): 8
   Upregulated: 7
-  Downregulated: 2
+  Downregulated: 1
 
-Step 4: Replicate correlation (control_1 vs control_2): r = 0.998
+Step 4: Replicate correlation (control_1 vs control_2): r = 0.99
 
 Step 5: Linear model (control -> treated)
-  Slope: 1.181
-  R-squared: 0.933
+  Slope: 1.077
+  R-squared: 0.784
 
 === Analysis complete ===
 ```
 
 **Interpreting these results:**
 
-- 9 out of 15 genes are significantly changed after FDR correction (several border-line raw p-values did not survive correction --- see GENE03 with raw p = 0.046 but adj p = 0.087).
-- GENE09 is strongly upregulated (log2FC = 1.82, nearly 4x increase).
-- GENE07 is strongly downregulated (log2FC = -1.52, about 3x decrease).
-- The high replicate correlation (r = 0.998) confirms good data quality.
-- The regression slope of 1.18 tells us treated expression is on average 18% higher than control, but with gene-specific variation (R-squared = 0.93).
+- 8 out of 15 genes are significantly changed after FDR correction. Several borderline raw p-values did not survive correction: GENE03 (raw p = 0.046, adjusted p = 0.069) and GENE08 (raw p = 0.041, adjusted p = 0.069).
+- GENE09 is strongly upregulated (log2FC = 1.82, about 3.5x increase).
+- GENE07 is strongly downregulated (log2FC = -1.52, about 2.9x decrease).
+- The high replicate correlation (r = 0.99) confirms good data quality.
+- The regression slope of 1.08 tells us treated expression is on average about 8% higher than control, but with a lot of gene-specific variation (R-squared = 0.78): the genes that respond to treatment pull points away from the line.
 
 ---
 

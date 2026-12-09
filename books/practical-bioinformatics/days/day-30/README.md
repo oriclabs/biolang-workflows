@@ -40,7 +40,7 @@ bl scripts/analysis.bl
 | `data/output/dotplot_human_mouse.svg` | Human-mouse dotplot |
 | `data/output/dotplot_human_fly.svg` | Human-fly dotplot |
 | `data/output/conservation_profile.svg` | Sliding window conservation plot |
-| `data/output/phylo_tree.svg` | Neighbor-joining phylogenetic tree |
+| `data/output/phylo_tree.svg` | Illustrative species tree drawn from a Newick string |
 | `data/output/rate_dbd.svg` | DBD substitution rate vs divergence |
 | `data/output/rate_tad.svg` | TAD substitution rate vs divergence |
 | `data/output/summary.txt` | Pipeline summary statistics |

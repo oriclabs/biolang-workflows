@@ -30,8 +30,8 @@ bl scripts/analysis.bl
 
 | File | Description |
 |------|-------------|
-| `init.bl` | Generates `data/gene_list.csv` with 20 differentially expressed genes |
-| `scripts/analysis.bl` | BioLang annotation pipeline (clean, no comments) |
+| `init.bl` | Generates `data/gene_list.csv` (30 pancreatic cancer genes) and `data/variants.csv` (10 ClinVar variants) |
+| `scripts/analysis.bl` | BioLang annotation pipeline (needs the internet) |
 | `scripts/analysis.py` | Python equivalent (requests, Biopython) |
 | `scripts/analysis.R` | R equivalent (httr2, biomaRt, rentrez) |
 | `python/requirements.txt` | Python dependencies |

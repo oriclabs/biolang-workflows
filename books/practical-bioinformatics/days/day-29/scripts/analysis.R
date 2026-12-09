@@ -1,4 +1,7 @@
-library(dplyr)
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(ggplot2)
+})
 
 counts <- read.delim("data/counts.tsv", sep = "\t", stringsAsFactors = FALSE)
 samples <- read.delim("data/samples.tsv", sep = "\t", stringsAsFactors = FALSE)
@@ -73,6 +76,30 @@ down_genes <- significant %>% filter(direction == "down")
 
 dir.create("data/output", showWarnings = FALSE, recursive = TRUE)
 
+volcano <- ggplot(de_results, aes(x = log2fc, y = -log10(pmax(padj, 1e-10)),
+                                  color = gene %in% significant$gene)) +
+  geom_point(size = 1.5) +
+  scale_color_manual(values = c("grey60", "red"), guide = "none") +
+  geom_hline(yintercept = -log10(fdr_threshold), linetype = "dashed") +
+  geom_vline(xintercept = c(-fc_threshold, fc_threshold), linetype = "dashed") +
+  labs(x = "log2 fold change", y = "-log10(padj)", title = "Drug Treatment: Volcano Plot") +
+  theme_minimal()
+ggsave("data/output/volcano.svg", volcano, width = 8, height = 6, device = svg)
+
+# The 20 most significant genes (order() is stable, so ties keep table
+# order), drawn in count-matrix order
+top_names <- head(significant$gene[order(significant$padj)], 20)
+top <- cpm[cpm$gene %in% top_names, c("gene", sample_ids)]
+long <- data.frame(gene = factor(rep(top$gene, length(sample_ids)), levels = rev(top$gene)),
+                   sample = factor(rep(sample_ids, each = nrow(top)), levels = sample_ids),
+                   cpm = unlist(top[, sample_ids], use.names = FALSE))
+heatmap <- ggplot(long, aes(x = sample, y = gene, fill = cpm)) +
+  geom_tile() +
+  labs(x = NULL, y = NULL, title = "Top DE Genes: Expression Heatmap") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+ggsave("data/output/heatmap.svg", heatmap, width = 8, height = 8, device = svg)
+
 write.table(significant, "data/output/de_genes.tsv",
             sep = "\t", row.names = FALSE, quote = FALSE)
 
@@ -93,8 +120,10 @@ summary_lines <- c(
   "",
   "Output files:",
   "  data/output/de_genes.tsv       - Significant DE gene table",
+  "  data/output/volcano.svg        - Volcano plot",
+  "  data/output/heatmap.svg        - Top gene heatmap",
   "  data/output/summary.txt        - This summary"
 )
 
 writeLines(summary_lines, "data/output/summary.txt")
-cat(paste(summary_lines, collapse = "\n"), "\n")
+cat(summary_lines, sep = "\n")

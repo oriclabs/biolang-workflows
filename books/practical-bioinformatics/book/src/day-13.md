@@ -86,13 +86,16 @@ Expected output:
 
 ```
 Genes: 5
-Columns: ["gene", "normal_1", "normal_2", "normal_3", "tumor_1", "tumor_2", "tumor_3"]
-gene    normal_1  normal_2  normal_3  tumor_1  tumor_2  tumor_3
-BRCA1   120       135       128       340      380      355
-TP53    450       420       440       890      920      850
-GAPDH   5000      5200      4800      5100     4900     5300
-MYC     80        75        85        450      480      420
-ACTB    3000      3100      2900      3050     2950     3100
+Columns: [gene, normal_1, normal_2, normal_3, tumor_1, tumor_2, tumor_3]
+Table: 5 rows x 7 cols
+ gene  | normal_1 | normal_2 | normal_3 | tumor_1 | tumor_2 | tumor_3
+ <str> | <int>    | <int>    | <int>    | <int>   | <int>   | <int>
+ ------+----------+----------+----------+---------+---------+--------
+ BRCA1 | 120      | 135      | 128      | 340     | 380     | 355
+ TP53  | 450      | 420      | 440      | 890     | 920     | 850
+ GAPDH | 5000     | 5200     | 4800     | 5100    | 4900    | 5300
+ MYC   | 80       | 75       | 85       | 450     | 480     | 420
+ ACTB  | 3000     | 3100     | 2900     | 3050    | 2950    | 3100
 ```
 
 In practice, count matrices come from tools like featureCounts or HTSeq, and you would load them from a CSV file:
@@ -112,12 +115,15 @@ Expected output:
 ```
 Genes: 20
 Samples: 6
-gene    normal_1  normal_2  normal_3  tumor_1  tumor_2  tumor_3
-BRCA1   120       135       128       340      380      355
-TP53    450       420       440       890      920      850
-GAPDH   5000      5200      4800      5100     4900     5300
-MYC     80        75        85        450      480      420
-ACTB    3000      3100      2900      3050     2950     3100
+Table: 5 rows x 7 cols
+ gene  | normal_1 | normal_2 | normal_3 | tumor_1 | tumor_2 | tumor_3
+ <str> | <int>    | <int>    | <int>    | <int>   | <int>   | <int>
+ ------+----------+----------+----------+---------+---------+--------
+ BRCA1 | 120      | 135      | 128      | 340     | 380     | 355
+ TP53  | 450      | 420      | 440      | 890     | 920     | 850
+ GAPDH | 5000     | 5200     | 4800     | 5100    | 4900    | 5300
+ MYC   | 80       | 75       | 85       | 450     | 480     | 420
+ ACTB  | 3000     | 3100     | 2900     | 3050    | 2950    | 3100
 ```
 
 ---
@@ -143,10 +149,15 @@ Formula: CPM = (count / total reads in sample) x 1,000,000
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
 
 ```bio
-# CPM normalization
+# CPM normalization, one sample column at a time
 # requires: data/counts.csv in working directory
 let counts = csv("data/counts.csv")
-let normalized_cpm = cpm(counts)
+let samples = ["normal_1", "normal_2", "normal_3", "tumor_1", "tumor_2", "tumor_3"]
+let normalized_cpm = counts
+for s in samples {
+    let total = col(counts, s) |> sum()
+    normalized_cpm = normalized_cpm |> mutate(s, |r| round(r[s] / total * 1000000, 1))
+}
 println("CPM normalized (first 5 genes):")
 println(normalized_cpm |> head(5))
 ```
@@ -155,12 +166,28 @@ Expected output:
 
 ```
 CPM normalized (first 5 genes):
-gene    normal_1    normal_2    normal_3    tumor_1    tumor_2    tumor_3
-BRCA1   5765.2      6311.5      6111.5      14475.9    16174.9    15191.3
-TP53    21619.5     19630.3     21002.4     37889.0    39163.5    36369.3
-GAPDH   240217.1    243034.7    229095.5    217107.5   208617.1   226786.8
-MYC     3843.3      3505.5      4057.6      19156.6    20432.3    17972.8
-ACTB    144130.2    144875.9    138431.6    129848.3   125558.6   132638.9
+Table: 5 rows x 7 cols
+ gene  | normal_1 | normal_2 | normal_3 | tumor_1  | tumor_2  | tumor_3
+ <str> | <dbl>    | <dbl>    | <dbl>    | <dbl>    | <dbl>    | <dbl>
+ ------+----------+----------+----------+----------+----------+---------
+ BRCA1 | 10450.2  | 11130.3  | 11276.5  | 23992.7  | 26016.7  | 24268.5
+ TP53  | 39188.4  | 34627.8  | 38763.1  | 62804.3  | 62987.8  | 58107.7
+ GAPDH | 435426.3 | 428724.5 | 422870.2 | 359889.9 | 335478.6 | 362318.8
+ MYC   | 6966.8   | 6183.5   | 7488.3   | 31755.0  | 32863.2  | 28712.1
+ ACTB  | 261255.8 | 255585.8 | 255484.1 | 215228.3 | 201971.8 | 211922.3
+```
+
+`r[s]` reads the column whose name is held in `s`. BioLang's `cpm()` builtin does the same for a single sample: give it a table with a gene column and one count column, and it returns a `gene`/`cpm` table.
+
+```bio
+let cpm_normal_1 = cpm(counts |> select("gene", "normal_1"))
+println(f"cpm() for BRCA1 in normal_1: {round(first(col(cpm_normal_1, "cpm")), 1)}")
+```
+
+Expected output:
+
+```
+cpm() for BRCA1 in normal_1: 10450.2
 ```
 
 CPM is good for comparing the same gene across samples but does not account for gene length.
@@ -181,7 +208,21 @@ Steps:
 # requires: data/counts.csv, data/gene_lengths.csv in working directory
 let counts = csv("data/counts.csv")
 let gene_lengths = csv("data/gene_lengths.csv")
-let normalized_tpm = tpm(counts, gene_lengths)
+
+# Line each gene up with its length
+let with_lengths = counts |> inner_join(gene_lengths, "gene")
+
+# tpm_matrix() takes the sample columns and a list of lengths, one per gene
+let tpm_values = tpm_matrix(
+    with_lengths |> select("normal_1", "normal_2", "normal_3", "tumor_1", "tumor_2", "tumor_3"),
+    col(with_lengths, "length")
+)
+let normalized_tpm = bind_cols(with_lengths |> select("gene"), tpm_values)
+
+# Round to one decimal place for display
+for s in ["normal_1", "normal_2", "normal_3", "tumor_1", "tumor_2", "tumor_3"] {
+    normalized_tpm = normalized_tpm |> mutate(s, |r| round(r[s], 1))
+}
 println("TPM normalized (first 5 genes):")
 println(normalized_tpm |> head(5))
 ```
@@ -190,13 +231,18 @@ Expected output:
 
 ```
 TPM normalized (first 5 genes):
-gene    normal_1    normal_2    normal_3    tumor_1    tumor_2    tumor_3
-BRCA1   3214.8      3518.9      3401.5      8150.2     9116.3     8550.1
-TP53    26971.3     24483.4     26179.1     47620.3    48967.0    45584.2
-GAPDH   238641.5    241543.0    226895.7    216413.8   207590.7   225700.3
-MYC     9607.1      8759.6      10130.4     48220.9    51524.5    45301.2
-ACTB    143201.7    143969.6    137264.8    129348.5   124933.4   131946.3
+Table: 5 rows x 7 cols
+ gene  | normal_1 | normal_2 | normal_3 | tumor_1  | tumor_2  | tumor_3
+ <str> | <dbl>    | <dbl>    | <dbl>    | <dbl>    | <dbl>    | <dbl>
+ ------+----------+----------+----------+----------+----------+---------
+ BRCA1 | 2061.5   | 2197.0   | 2232.8   | 4879.2   | 5326.6   | 4937.9
+ TP53  | 36572.7  | 32336.7  | 36310.8  | 60423.8  | 61010.7  | 55934.7
+ GAPDH | 476509.0 | 469468.4 | 464495.5 | 406017.9 | 381040.4 | 408973.5
+ MYC   | 5822.1   | 5170.7   | 6281.2   | 27357.4  | 28503.8  | 24748.9
+ ACTB  | 255489.9 | 250101.4 | 250778.2 | 216983.3 | 204997.4 | 213762.9
 ```
+
+Compare BRCA1 with CPM: its coding sequence is 5,592 bp, far longer than average for this gene set, so its TPM is about a fifth of its CPM.
 
 **TPM is preferred** for most analyses because it accounts for gene length. CPM is simpler and appropriate when comparing the same gene across samples.
 
@@ -229,16 +275,19 @@ Expected output:
 
 ```
 Library sizes:
-sample    total
-normal_1  20813
-normal_2  21389
-normal_3  20958
-tumor_1   23486
-tumor_2   23497
-tumor_3   23376
+Table: 6 rows x 2 cols
+ sample   | total
+ <str>    | <int>
+ ---------+------
+ normal_1 | 11483
+ normal_2 | 12129
+ normal_3 | 11351
+ tumor_1  | 14171
+ tumor_2  | 14606
+ tumor_3  | 14628
 ```
 
-Library sizes should be roughly similar. If one sample has far fewer reads, it may be a failed library and should be excluded.
+These totals are tiny because our matrix holds only 20 genes; a real library has tens of millions of reads. Library sizes should be roughly similar. If one sample has far fewer reads, it may be a failed library and should be excluded.
 
 ```bio
 # Mean expression per gene across conditions
@@ -254,27 +303,30 @@ Expected output:
 
 ```
 Mean expression per gene:
-gene      normal_mean  tumor_mean
-BRCA1     127.7        358.3
-TP53      436.7        886.7
-GAPDH     5000.0       5100.0
-MYC       80.0         450.0
-ACTB      3000.0       3033.3
-VEGFA     200.0        620.0
-EGFR      310.0        780.0
-CDH1      520.0        155.0
-RB1       380.0        115.0
-PTEN      290.0        90.0
-APC       150.0        50.0
-KRAS      95.0         420.0
-HER2      60.0         540.0
-BCL2      340.0        120.0
-CDKN2A    260.0        70.0
-MDM2      180.0        500.0
-PIK3CA    110.0        370.0
-TERT      15.0         310.0
-IL6       45.0         380.0
-TNF       55.0         120.0
+Table: 20 rows x 3 cols
+ gene   | normal_mean | tumor_mean
+ <str>  | <dbl>       | <dbl>
+ -------+-------------+-----------
+ BRCA1  | 127.7       | 358.3
+ TP53   | 436.7       | 886.7
+ GAPDH  | 5000.0      | 5100.0
+ MYC    | 80.0        | 450.0
+ ACTB   | 3000.0      | 3033.3
+ VEGFA  | 200.0       | 620.0
+ EGFR   | 310.0       | 780.0
+ CDH1   | 520.0       | 155.0
+ RB1    | 380.0       | 115.0
+ PTEN   | 290.0       | 90.0
+ APC    | 150.0       | 50.0
+ KRAS   | 95.0        | 420.0
+ HER2   | 60.0        | 540.0
+ BCL2   | 340.0       | 120.0
+ CDKN2A | 260.0       | 70.0
+ MDM2   | 180.0       | 500.0
+ PIK3CA | 110.0       | 370.0
+ TERT   | 15.0        | 310.0
+ IL6    | 45.0        | 380.0
+ TNF    | 55.0        | 120.0
 ```
 
 Genes like GAPDH and ACTB show similar expression in both conditions --- they are housekeeping genes. Genes like MYC, TERT, and IL6 show large differences, suggesting they may be differentially expressed.
@@ -283,7 +335,7 @@ Genes like GAPDH and ACTB show similar expression in both conditions --- they ar
 
 ## Differential Expression
 
-Differential expression analysis identifies genes whose expression differs significantly between two conditions. It uses statistical tests that account for biological variability across replicates.
+Differential expression analysis identifies genes whose expression differs significantly between two conditions. It uses statistical tests that account for biological variability across replicates. BioLang's `diff_expr()` runs Welch's t-test on each gene; the second argument labels each sample column as group 0 (here normal) or group 1 (tumor).
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
 
@@ -294,27 +346,40 @@ let counts = csv("data/counts.csv")
 # Run differential expression analysis
 let de_results = diff_expr(counts, [0, 0, 0, 1, 1, 1])
 println(f"DE results: {nrow(de_results)} genes")
-println(de_results |> head(5))
+
+# Round the columns for display
+fn show_de(table) {
+    table
+        |> mutate("log2fc", |r| round(r.log2fc, 2))
+        |> mutate("pvalue", |r| round(r.pvalue, 6))
+        |> mutate("padj", |r| round(r.padj, 6))
+        |> mutate("mean_a", |r| round(r.mean_a, 1))
+        |> mutate("mean_b", |r| round(r.mean_b, 1))
+}
+println(show_de(de_results) |> head(5))
 ```
 
 Expected output:
 
 ```
 DE results: 20 genes
-gene    log2fc    pvalue      padj        mean_ctrl  mean_treat
-TERT    4.37      0.000012    0.000240    15.0       310.0
-MYC     2.49      0.000035    0.000350    80.0       450.0
-HER2    3.17      0.000041    0.000273    60.0       540.0
-IL6     3.08      0.000058    0.000290    45.0       380.0
-KRAS    2.14      0.000089    0.000356    95.0       420.0
+Table: 5 rows x 6 cols
+ gene  | log2fc | pvalue   | padj     | mean_a | mean_b
+ <str> | <dbl>  | <dbl>    | <dbl>    | <dbl>  | <dbl>
+ ------+--------+----------+----------+--------+-------
+ BRCA1 | 1.48   | 0.000884 | 0.001769 | 127.7  | 358.3
+ TP53  | 1.02   | 0.000461 | 0.001422 | 436.7  | 886.7
+ GAPDH | 0.03   | 0.573392 | 0.603571 | 5000.0 | 5100.0
+ MYC   | 2.48   | 0.001723 | 0.00203  | 80.0   | 450.0
+ ACTB  | 0.02   | 0.671737 | 0.671737 | 3000.0 | 3033.3
 ```
 
 The result table includes:
-- **log2fc**: log2 fold change (positive = higher in treatment/tumor)
-- **pvalue**: raw p-value from the statistical test
+- **log2fc**: log2 fold change of group 1 over group 0 (positive = higher in tumor), computed as log2((mean_b + 1) / (mean_a + 1)); the pseudocount of 1 keeps genes with zero counts finite
+- **pvalue**: raw p-value from Welch's t-test
 - **padj**: p-value adjusted for multiple testing (Benjamini-Hochberg)
-- **mean_ctrl**: mean expression in control samples
-- **mean_treat**: mean expression in treatment samples
+- **mean_a**: mean count in group 0 (normal)
+- **mean_b**: mean count in group 1 (tumor)
 
 ```bio
 # Filter significant results
@@ -322,8 +387,8 @@ let significant = de_results
     |> filter(|r| r.padj < 0.05 and abs(r.log2fc) > 1.0)
     |> arrange("padj")
 
-println(f"\nSignificant DE genes (|log2FC| > 1, padj < 0.05):")
-println(significant)
+println(f"\nSignificant DE genes (|log2FC| > 1, padj < 0.05): {nrow(significant)}")
+println(show_de(significant))
 
 # Count up vs down regulated
 let up = significant |> filter(|r| r.log2fc > 0) |> nrow()
@@ -335,30 +400,38 @@ println(f"Downregulated in tumor: {down}")
 Expected output:
 
 ```
-Significant DE genes (|log2FC| > 1, padj < 0.05):
-gene      log2fc    pvalue      padj        mean_ctrl  mean_treat
-TERT      4.37      0.000012    0.000240    15.0       310.0
-HER2      3.17      0.000041    0.000273    60.0       540.0
-IL6       3.08      0.000058    0.000290    45.0       380.0
-MYC       2.49      0.000035    0.000350    80.0       450.0
-KRAS      2.14      0.000089    0.000356    95.0       420.0
-PIK3CA    1.75      0.000150    0.000500    110.0      370.0
-MDM2      1.47      0.000210    0.000600    180.0      500.0
-VEGFA     1.63      0.000180    0.000514    200.0      620.0
-EGFR      1.33      0.000320    0.000800    310.0      780.0
-TP53      1.02      0.000450    0.001000    436.7      886.7
-CDKN2A    -1.89     0.000095    0.000380    260.0      70.0
-APC       -1.58     0.000120    0.000400    150.0      50.0
-PTEN      -1.69     0.000110    0.000393    290.0      90.0
-CDH1      -1.75     0.000085    0.000356    520.0      155.0
-RB1       -1.72     0.000130    0.000433    380.0      115.0
-BCL2      -1.50     0.000200    0.000571    340.0      120.0
 
-Upregulated in tumor: 10
+Significant DE genes (|log2FC| > 1, padj < 0.05): 18
+Table: 18 rows x 6 cols
+ gene   | log2fc | pvalue   | padj     | mean_a | mean_b
+ <str>  | <dbl>  | <dbl>    | <dbl>    | <dbl>  | <dbl>
+ -------+--------+----------+----------+--------+-------
+ CDH1   | -1.74  | 0.000067 | 0.000881 | 520.0  | 155.0
+ RB1    | -1.72  | 0.000088 | 0.000881 | 380.0  | 115.0
+ PTEN   | -1.68  | 0.000231 | 0.001156 | 290.0  | 90.0
+ BCL2   | -1.49  | 0.000196 | 0.001156 | 340.0  | 120.0
+ TP53   | 1.02   | 0.000461 | 0.001422 | 436.7  | 886.7
+ VEGFA  | 1.63   | 0.000553 | 0.001422 | 200.0  | 620.0
+ EGFR   | 1.33   | 0.000535 | 0.001422 | 310.0  | 780.0
+ APC    | -1.57  | 0.000602 | 0.001422 | 150.0  | 50.0
+ CDKN2A | -1.88  | 0.00064  | 0.001422 | 260.0  | 70.0
+ BRCA1  | 1.48   | 0.000884 | 0.001769 | 127.7  | 358.3
+ MDM2   | 1.47   | 0.001043 | 0.001896 | 180.0  | 500.0
+ KRAS   | 2.13   | 0.001217 | 0.001941 | 95.0   | 420.0
+ HER2   | 3.15   | 0.001359 | 0.001941 | 60.0   | 540.0
+ PIK3CA | 1.74   | 0.001321 | 0.001941 | 110.0  | 370.0
+ MYC    | 2.48   | 0.001723 | 0.00203  | 80.0   | 450.0
+ TERT   | 4.28   | 0.001726 | 0.00203  | 15.0   | 310.0
+ IL6    | 3.05   | 0.001641 | 0.00203  | 45.0   | 380.0
+ TNF    | 1.11   | 0.004919 | 0.005466 | 55.0   | 120.0
+
+Upregulated in tumor: 12
 Downregulated in tumor: 6
 ```
 
-The upregulated genes (MYC, TERT, HER2, KRAS, EGFR, VEGFA) are well-known oncogenes. The downregulated genes (PTEN, RB1, APC, CDH1, CDKN2A, BCL2) are tumor suppressors. This pattern is biologically consistent with cancer biology.
+Every gene except the two housekeeping genes passes. That is because this teaching dataset has tidy replicates; in a real experiment with 20,000 genes, most genes do not change. Notice that the genes with the largest fold changes (TERT, HER2) are not the most significant: with so few replicates, the p-value depends as much on how consistent the replicates are as on the size of the change.
+
+The upregulated genes include well-known oncogenes (MYC, TERT, HER2, KRAS, EGFR, VEGFA, PIK3CA). Most of the downregulated genes (PTEN, RB1, APC, CDH1, CDKN2A) are tumor suppressors; BCL2, an anti-apoptotic gene, is also lower in these tumors. This pattern is consistent with cancer biology.
 
 ---
 
@@ -392,27 +465,34 @@ let fc_table = counts
     |> select("gene", "normal_mean", "tumor_mean", "log2fc")
 
 println("Fold changes:")
-println(fc_table |> head(10))
+println(fc_table
+    |> mutate("normal_mean", |r| round(r.normal_mean, 1))
+    |> mutate("tumor_mean", |r| round(r.tumor_mean, 1))
+    |> mutate("log2fc", |r| round(r.log2fc, 2))
+    |> head(10))
 ```
 
 Expected output:
 
 ```
 Fold changes:
-gene    normal_mean  tumor_mean  log2fc
-BRCA1   127.7        358.3       1.49
-TP53    436.7        886.7       1.02
-GAPDH   5000.0       5100.0      0.03
-MYC     80.0         450.0       2.49
-ACTB    3000.0       3033.3      0.02
-VEGFA   200.0        620.0       1.63
-EGFR    310.0        780.0       1.33
-CDH1    520.0        155.0       -1.75
-RB1     380.0        115.0       -1.72
-PTEN    290.0        90.0        -1.69
+Table: 10 rows x 4 cols
+ gene  | normal_mean | tumor_mean | log2fc
+ <str> | <dbl>       | <dbl>      | <dbl>
+ ------+-------------+------------+-------
+ BRCA1 | 127.7       | 358.3      | 1.49
+ TP53  | 436.7       | 886.7      | 1.02
+ GAPDH | 5000.0      | 5100.0     | 0.03
+ MYC   | 80.0        | 450.0      | 2.49
+ ACTB  | 3000.0      | 3033.3     | 0.02
+ VEGFA | 200.0       | 620.0      | 1.63
+ EGFR  | 310.0       | 780.0      | 1.33
+ CDH1  | 520.0       | 155.0      | -1.75
+ RB1   | 380.0       | 115.0      | -1.72
+ PTEN  | 290.0       | 90.0       | -1.69
 ```
 
-Notice: GAPDH and ACTB have log2FC near 0 (housekeeping genes, stable expression). MYC has log2FC = 2.49, meaning it is about 5.6x higher in tumors. CDH1 has log2FC = -1.75, meaning it is about 3.4x lower in tumors (a tumor suppressor being silenced).
+Notice: GAPDH and ACTB have log2FC near 0 (housekeeping genes, stable expression). MYC has log2FC = 2.49, meaning it is about 5.6x higher in tumors. CDH1 has log2FC = -1.75, meaning it is about 3.4x lower in tumors (a tumor suppressor being silenced). These differ slightly from `diff_expr()`'s values (MYC 2.48, CDH1 -1.74) because `diff_expr()` adds a pseudocount of 1 to each mean.
 
 ---
 
@@ -429,11 +509,9 @@ The **volcano plot** is the classic differential expression visualization. It pl
 let counts = csv("data/counts.csv")
 let de_results = diff_expr(counts, [0, 0, 0, 1, 1, 1])
 
-# Basic volcano plot
-volcano(de_results)
-
-# With thresholds highlighted
-volcano(de_results, {fc_threshold: 1.0, p_threshold: 0.05})
+# volcano() returns the plot as SVG text; save_svg() writes it to a file
+let volcano_svg = volcano(de_results, {fc_threshold: 1.0, p_threshold: 0.05})
+save_svg(volcano_svg, "results/volcano.svg")
 ```
 
 The plot marks genes as:
@@ -445,9 +523,14 @@ The plot marks genes as:
 
 The **MA plot** shows the relationship between average expression (x-axis) and fold change (y-axis). It helps identify whether fold change estimates are biased by expression level.
 
+`ma_plot()` reads the mean expression from a column named `baseMean` (the name DESeq2 uses) unless you name another column with the `a` option. `diff_expr()` gives the two group means, so average them first:
+
 ```bio
 # MA plot
-ma_plot(de_results)
+let ma_svg = de_results
+    |> mutate("base_mean", |r| (r.mean_a + r.mean_b) / 2.0)
+    |> ma_plot({a: "base_mean"})
+save_svg(ma_svg, "results/ma_plot.svg")
 ```
 
 In a well-behaved experiment, the cloud of points should be centered on log2FC = 0 across all expression levels. If low-expression genes show systematically larger fold changes, additional normalization may be needed.
@@ -476,8 +559,8 @@ Expected output:
 Raw vs Adjusted p-values:
   0.001 -> 0.007
   0.01 -> 0.035
-  0.03 -> 0.07
-  0.04 -> 0.07
+  0.03 -> 0.0686
+  0.04 -> 0.0686
   0.049 -> 0.0686
   0.06 -> 0.07
   0.1 -> 0.1
@@ -519,7 +602,8 @@ println(lib_sizes)
 
 # Step 3: Normalize
 let gene_lengths = csv("data/gene_lengths.csv")
-let norm = tpm(counts, gene_lengths)
+let with_lengths = counts |> inner_join(gene_lengths, "gene")
+let norm = tpm_matrix(with_lengths |> select("normal_1", "normal_2", "normal_3", "tumor_1", "tumor_2", "tumor_3"), col(with_lengths, "length"))
 println(f"3. TPM normalization complete")
 
 # Step 4: Differential expression
@@ -545,7 +629,7 @@ println(top_down)
 
 # Step 7: Visualize
 println("\n5. Generating volcano plot...")
-volcano(de, {fc_threshold: 1.0, p_threshold: 0.05})
+save_svg(volcano(de, {fc_threshold: 1.0, p_threshold: 0.05}), "results/volcano.svg")
 
 # Step 8: Export
 write_csv(sig, "results/significant_genes.csv")
@@ -557,7 +641,7 @@ println("\n=== Pipeline complete ===")
 
 ## Exercises
 
-1. **Build a count matrix.** Create a count matrix for 8 genes across 4 samples (2 treated, 2 control) using `to_table()`. Calculate CPM for each sample manually (divide by column sum, multiply by 1,000,000) and verify your results match the `cpm()` function.
+1. **Build a count matrix.** Create a count matrix for 8 genes across 4 samples (2 treated, 2 control) using `to_table()`. Calculate CPM for each sample manually (divide by column sum, multiply by 1,000,000) and verify that one sample matches the `cpm()` function.
 
 2. **Compute fold change.** For your 8-gene matrix, calculate the mean expression in each condition and the log2 fold change. Which genes have the largest positive fold change? Which have the largest negative?
 

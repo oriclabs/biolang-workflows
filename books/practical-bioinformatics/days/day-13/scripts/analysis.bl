@@ -1,64 +1,100 @@
 # Day 13: Gene Expression and RNA-seq — Complete Analysis Pipeline
 # Requires: data/counts.csv, data/gene_lengths.csv (run init.bl first)
 #
-# Demonstrates: csv, to_table, nrow, ncol, colnames, head, select, mutate,
-# filter, arrange, col, sum, mean, round, abs, log2, cpm, tpm, diff_expr,
-# p_adjust, volcano, ma_plot, write_csv, print, map, len, range
+# Demonstrates: csv, to_table, nrow, colnames, head, select, mutate,
+# filter, arrange, col, sum, round, abs, log2, cpm, tpm_matrix, inner_join,
+# bind_cols, diff_expr, p_adjust, volcano, ma_plot, save_svg, write_csv,
+# println, map, len, range
+
+let samples = ["normal_1", "normal_2", "normal_3", "tumor_1", "tumor_2", "tumor_3"]
+
+# Round every sample column to one decimal place, for display
+fn round_samples(table) {
+    let out = table
+    for s in samples {
+        out = out |> mutate(s, |r| round(r[s], 1))
+    }
+    out
+}
+
+# Round the columns of a diff_expr() table, for display
+fn show_de(table) {
+    table
+        |> mutate("log2fc", |r| round(r.log2fc, 2))
+        |> mutate("pvalue", |r| round(r.pvalue, 6))
+        |> mutate("padj", |r| round(r.padj, 6))
+        |> mutate("mean_a", |r| round(r.mean_a, 1))
+        |> mutate("mean_b", |r| round(r.mean_b, 1))
+}
 
 # ── Step 1: Load and Explore Count Matrix ─────────────────────────────────
 
-print("=== Step 1: Loading Count Matrix ===")
+println("=== Step 1: Loading Count Matrix ===")
 
 let counts = csv("data/counts.csv")
-print(f"Genes: {nrow(counts)}")
-print(f"Columns: {colnames(counts)}")
-print(counts |> head(5))
-print("")
+println(f"Genes: {nrow(counts)}")
+println(f"Columns: {colnames(counts)}")
+println(counts |> head(5))
+println("")
 
 # ── Step 2: Library Sizes ─────────────────────────────────────────────────
 
-print("=== Step 2: Library Sizes ===")
+println("=== Step 2: Library Sizes ===")
 
-let samples = ["normal_1", "normal_2", "normal_3", "tumor_1", "tumor_2", "tumor_3"]
 let sample_sums = samples
     |> map(|s| {sample: s, total: col(counts, s) |> sum()})
     |> to_table()
-print(sample_sums)
-print("")
+println(sample_sums)
+println("")
 
 # ── Step 3: CPM Normalization ─────────────────────────────────────────────
 
-print("=== Step 3: CPM Normalization ===")
+println("=== Step 3: CPM Normalization ===")
 
-let normalized_cpm = cpm(counts)
-print("CPM normalized (first 5 genes):")
-print(normalized_cpm |> head(5))
-print("")
+# CPM = count / total reads in the sample x 1,000,000, for every sample
+let normalized_cpm = counts
+for s in samples {
+    let total = col(counts, s) |> sum()
+    normalized_cpm = normalized_cpm |> mutate(s, |r| round(r[s] / total * 1000000, 1))
+}
+println("CPM normalized (first 5 genes):")
+println(normalized_cpm |> head(5))
+
+# cpm() normalizes one sample: a table of a gene column and one count column
+let cpm_normal_1 = cpm(counts |> select("gene", "normal_1"))
+println(f"cpm() for BRCA1 in normal_1: {round(first(col(cpm_normal_1, "cpm")), 1)}")
+println("")
 
 # ── Step 4: TPM Normalization ─────────────────────────────────────────────
 
-print("=== Step 4: TPM Normalization ===")
+println("=== Step 4: TPM Normalization ===")
 
+# Line each gene up with its length, then convert every sample to TPM
 let gene_lengths = csv("data/gene_lengths.csv")
-let normalized_tpm = tpm(counts, gene_lengths)
-print("TPM normalized (first 5 genes):")
-print(normalized_tpm |> head(5))
-print("")
+let with_lengths = counts |> inner_join(gene_lengths, "gene")
+let tpm_values = tpm_matrix(
+    with_lengths |> select("normal_1", "normal_2", "normal_3", "tumor_1", "tumor_2", "tumor_3"),
+    col(with_lengths, "length")
+)
+let normalized_tpm = bind_cols(with_lengths |> select("gene"), tpm_values)
+println("TPM normalized (first 5 genes):")
+println(round_samples(normalized_tpm) |> head(5))
+println("")
 
 # ── Step 5: Mean Expression per Condition ─────────────────────────────────
 
-print("=== Step 5: Mean Expression per Condition ===")
+println("=== Step 5: Mean Expression per Condition ===")
 
 let gene_means = counts
     |> mutate("normal_mean", |r| round((r.normal_1 + r.normal_2 + r.normal_3) / 3.0, 1))
     |> mutate("tumor_mean", |r| round((r.tumor_1 + r.tumor_2 + r.tumor_3) / 3.0, 1))
     |> select("gene", "normal_mean", "tumor_mean")
-print(gene_means)
-print("")
+println(gene_means)
+println("")
 
 # ── Step 6: Manual Fold Change ────────────────────────────────────────────
 
-print("=== Step 6: Fold Change ===")
+println("=== Step 6: Fold Change ===")
 
 let fc_table = counts
     |> mutate("normal_mean", |r| (r.normal_1 + r.normal_2 + r.normal_3) / 3.0)
@@ -66,71 +102,82 @@ let fc_table = counts
     |> mutate("log2fc", |r| log2(r.tumor_mean / r.normal_mean))
     |> select("gene", "normal_mean", "tumor_mean", "log2fc")
 
-print("Fold changes (first 10):")
-print(fc_table |> head(10))
-print("")
+println("Fold changes (first 10):")
+println(fc_table
+    |> mutate("normal_mean", |r| round(r.normal_mean, 1))
+    |> mutate("tumor_mean", |r| round(r.tumor_mean, 1))
+    |> mutate("log2fc", |r| round(r.log2fc, 2))
+    |> head(10))
+println("")
 
 # ── Step 7: Differential Expression ──────────────────────────────────────
 
-print("=== Step 7: Differential Expression ===")
+println("=== Step 7: Differential Expression ===")
 
+# Welch's t-test per gene; group 0 = normal (mean_a), group 1 = tumor (mean_b)
 let de_results = diff_expr(counts, [0, 0, 0, 1, 1, 1])
-print(f"DE results: {nrow(de_results)} genes")
-print(de_results |> head(5))
-print("")
+println(f"DE results: {nrow(de_results)} genes")
+println(show_de(de_results) |> head(5))
+println("")
 
 # ── Step 8: Filter Significant Results ───────────────────────────────────
 
-print("=== Step 8: Significant DE Genes ===")
+println("=== Step 8: Significant DE Genes ===")
 
 let significant = de_results
     |> filter(|r| r.padj < 0.05 and abs(r.log2fc) > 1.0)
     |> arrange("padj")
 
-print(f"Significant DE genes (|log2FC| > 1, padj < 0.05): {nrow(significant)}")
-print(significant)
+println(f"Significant DE genes (|log2FC| > 1, padj < 0.05): {nrow(significant)}")
+println(show_de(significant))
 
 let up = significant |> filter(|r| r.log2fc > 0) |> nrow()
 let down = significant |> filter(|r| r.log2fc < 0) |> nrow()
-print(f"Upregulated in tumor: {up}")
-print(f"Downregulated in tumor: {down}")
-print("")
+println(f"Upregulated in tumor: {up}")
+println(f"Downregulated in tumor: {down}")
+println("")
 
 # ── Step 9: Multiple Testing Correction ──────────────────────────────────
 
-print("=== Step 9: Multiple Testing Correction ===")
+println("=== Step 9: Multiple Testing Correction ===")
 
 let raw_pvals = [0.001, 0.01, 0.03, 0.04, 0.049, 0.06, 0.1]
 let adjusted = p_adjust(raw_pvals, "BH")
-print("Raw vs Adjusted p-values:")
+println("Raw vs Adjusted p-values:")
 for i in range(0, len(raw_pvals)) {
-    print(f"  {raw_pvals[i]} -> {round(adjusted[i], 4)}")
+    println(f"  {raw_pvals[i]} -> {round(adjusted[i], 4)}")
 }
-print("")
+println("")
 
 # ── Step 10: Visualization ───────────────────────────────────────────────
 
-print("=== Step 10: Visualization ===")
+println("=== Step 10: Visualization ===")
 
-print("Generating volcano plot...")
-volcano(de_results, {
+println("Generating volcano plot...")
+let volcano_svg = volcano(de_results, {
     fc_threshold: 1.0,
     p_threshold: 0.05,
     title: "Tumor vs Normal DE"
 })
+save_svg(volcano_svg, "results/volcano.svg")
 
-print("Generating MA plot...")
-ma_plot(de_results)
-print("")
+# The MA plot's x-axis is mean expression across both groups
+println("Generating MA plot...")
+let ma_svg = de_results
+    |> mutate("base_mean", |r| (r.mean_a + r.mean_b) / 2.0)
+    |> ma_plot({a: "base_mean", title: "Tumor vs Normal MA plot"})
+save_svg(ma_svg, "results/ma_plot.svg")
+println("Saved results/volcano.svg and results/ma_plot.svg")
+println("")
 
 # ── Step 11: Export Results ──────────────────────────────────────────────
 
-print("=== Step 11: Export Results ===")
+println("=== Step 11: Export Results ===")
 
 write_csv(significant, "results/significant_genes.csv")
-print(f"Saved {nrow(significant)} significant genes to results/significant_genes.csv")
+println(f"Saved {nrow(significant)} significant genes to results/significant_genes.csv")
 
 write_csv(fc_table, "results/fold_changes.csv")
-print(f"Saved fold changes for {nrow(fc_table)} genes to results/fold_changes.csv")
+println(f"Saved fold changes for {nrow(fc_table)} genes to results/fold_changes.csv")
 
-print("\n=== Pipeline complete ===")
+println("\n=== Pipeline complete ===")

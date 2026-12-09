@@ -228,4 +228,4 @@ range(0, 100) |> each(|i| {
 })
 write_lines("data/gene_info.tsv", gene_info_lines)
 
-print("Day 29 data initialized: MCF-7 doxorubicin RNA-seq counts (100 genes, 6 samples)")
+println("Day 29 data initialized: MCF-7 doxorubicin RNA-seq counts (100 genes, 6 samples)")

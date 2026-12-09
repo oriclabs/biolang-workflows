@@ -120,9 +120,11 @@ Here is our pipeline's config file:
     "log_dir": "logs",
     "min_quality": 20,
     "min_length": 50,
-    "gc_low": 0.3,
-    "gc_high": 0.7,
-    "kmer_size": 5
+    "gc_low": 0.35,
+    "gc_high": 0.55,
+    "kmer_size": 5,
+    "organism": "Bacillus_subtilis_168",
+    "genome_accession": "AL009126.3"
 }
 ```
 
@@ -130,8 +132,7 @@ In BioLang, we load this config at the start of every pipeline run:
 
 ```bio
 # Load and parse the configuration file
-let config_text = read_lines("config.json") |> reduce(|a, b| a + b)
-let config = json_decode(config_text)
+let config = json_parse(read_text("config.json"))
 
 # Now every parameter is accessible:
 # config.min_quality  → 20
@@ -180,7 +181,7 @@ fn validate_config(config) {
 let errors = validate_config(config)
 if len(errors) > 0 then {
     println("Configuration errors:")
-    errors |> map(|e| println("  - " + e))
+    errors |> each(|e| println("  - " + e))
     error("Invalid configuration. Fix errors above and re-run.")
 }
 println("Configuration validated successfully.")
@@ -192,7 +193,7 @@ This validation step catches mistakes *before* the pipeline spends hours process
 
 ### Why JSON?
 
-We use JSON for config files because BioLang has built-in `json_encode()` and `json_decode()` functions. JSON is also readable by Python, R, and every other language, which matters when collaborators use different tools.
+We use JSON for config files because BioLang has built-in `json_parse()` and `json_stringify()` functions (and `read_json()` / `write_json()` to do the file step too). JSON is also readable by Python, R, and every other language, which matters when collaborators use different tools.
 
 Some teams prefer YAML for its readability. Others use TOML for its simplicity. The format matters less than the principle: **parameters live outside the code**.
 
@@ -202,13 +203,13 @@ Some teams prefer YAML for its readability. Others use TOML for its simplicity. 
 
 A checksum is a fingerprint for a file. If even a single byte changes, the checksum changes. This gives us a reliable way to detect whether inputs or outputs have been modified.
 
-BioLang provides `sha256()` for computing checksums:
+BioLang provides `sha256()` for computing checksums. It hashes the string you give it, so to fingerprint a file, read the file and hash its contents (hashing the path would only fingerprint the file's name):
 
 ```bio
-# Compute SHA-256 checksum of a file
-let checksum = sha256("data/sample_A.fastq")
+# Compute SHA-256 checksum of a file's contents
+let checksum = sha256(read_text("data/sample_A.fastq"))
 println("SHA-256: " + checksum)
-# → SHA-256: a3f2b8c91d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0
+# → SHA-256: 8de070ce81eb0950b85368c6e9646a8fac38813b9239c496a09b2ac0d94546b1
 ```
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
@@ -224,14 +225,14 @@ Here is a function that checksums a list of files and returns a record:
 fn checksum_files(file_paths) {
     file_paths |> map(|path| {
         file: path,
-        sha256: sha256(path)
+        sha256: sha256(read_text(path))
     })
 }
 
 # Checksum all inputs
 let input_checksums = checksum_files(config.input_files)
 println("Input checksums:")
-input_checksums |> map(|c| println("  " + c.file + ": " + c.sha256))
+input_checksums |> each(|c| println("  " + c.file + ": " + c.sha256))
 ```
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
@@ -240,8 +241,8 @@ Expected output:
 
 ```
 Input checksums:
-  data/sample_A.fastq: e3b0c44298fc1c149afbf4c8996fb924
-  data/sample_B.fastq: 7d865e959b2466918c9863afca942d0f
+  data/sample_A.fastq: 8de070ce81eb0950b85368c6e9646a8fac38813b9239c496a09b2ac0d94546b1
+  data/sample_B.fastq: ef63a2f09b3f1b9dcc5fa987b97619639a2bcaf6b4406e885a619349bd7030d2
 ```
 
 ### Detecting Data Changes
@@ -288,7 +289,7 @@ fn create_provenance(config) {
     {
         pipeline: config.pipeline_name,
         version: config.version,
-        started_at: now() |> format_date("%Y-%m-%d %H:%M:%S"),
+        started_at: date_format(now(), "%Y-%m-%d %H:%M:%S"),
         parameters: config,
         input_checksums: [],
         steps: [],
@@ -301,7 +302,7 @@ fn create_provenance(config) {
 fn log_step(prov, step_name, details) {
     let step = {
         name: step_name,
-        timestamp: now() |> format_date("%Y-%m-%d %H:%M:%S"),
+        timestamp: date_format(now(), "%Y-%m-%d %H:%M:%S"),
         details: details
     }
     let new_steps = prov.steps + [step]
@@ -327,7 +328,7 @@ fn finish_provenance(prov, status) {
         input_checksums: prov.input_checksums,
         steps: prov.steps,
         output_checksums: prov.output_checksums,
-        finished_at: now() |> format_date("%Y-%m-%d %H:%M:%S"),
+        finished_at: date_format(now(), "%Y-%m-%d %H:%M:%S"),
         status: status
     }
 }
@@ -337,9 +338,9 @@ Each `log_step` call adds a timestamped entry with a step name and a details rec
 
 ```bio
 fn save_provenance(prov, log_dir) {
-    let filename = log_dir + "/provenance_" + str(now()) + ".json"
-    let json_text = json_encode(prov)
-    write_lines(filename, [json_text])
+    let filename = log_dir + "/provenance_" + date_format(now(), "%Y%m%d_%H%M%S") + ".json"
+    let json_text = json_stringify(prov)
+    write_text(filename, json_text)
     filename
 }
 ```
@@ -358,13 +359,12 @@ Now we combine everything into a complete, reproducible QC pipeline. We will bui
 
 ```bio
 # Load configuration
-let config_text = read_lines("config.json") |> reduce(|a, b| a + b)
-let config = json_decode(config_text)
+let config = json_parse(read_text("config.json"))
 
 # Validate
 let errors = validate_config(config)
 if len(errors) > 0 then {
-    errors |> map(|e| println("ERROR: " + e))
+    errors |> each(|e| println("ERROR: " + e))
     error("Configuration invalid")
 }
 
@@ -398,7 +398,8 @@ let prov = {
 let prov = log_step(prov, "checksum_inputs", {
     file_count: len(input_checksums)
 })
-println("Checksummed " + str(len(input_checksums)) + " input files")
+println("Input checksums:")
+input_checksums |> each(|c| println("  " + c.file + ": " + c.sha256))
 ```
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
@@ -409,7 +410,7 @@ This is the core of the pipeline. For each input file, we filter reads, compute 
 
 ```bio
 fn process_sample(file_path, config) {
-    let t = timer_start()
+    let t = timestamp_ms()
 
     # Read and filter
     let reads = read_fastq(file_path)
@@ -422,9 +423,9 @@ fn process_sample(file_path, config) {
     # Compute statistics on passing reads
     let gc_values = length_filtered |> map(|r| gc_content(r.seq))
     let lengths = length_filtered |> map(|r| len(r.seq))
-    let qualities = length_filtered |> map(|r| mean(r.qual))
+    let qualities = length_filtered |> map(|r| mean_phred(r.quality))
 
-    let elapsed = timer_elapsed(t)
+    let elapsed = (timestamp_ms() - t) / 1000.0
 
     # Return results as a record
     {
@@ -464,9 +465,9 @@ Expected output:
 
 ```
 Processing: data/sample_A.fastq
-  387/500 reads passed (77%)
+  400/500 reads passed (80%)
 Processing: data/sample_B.fastq
-  392/500 reads passed (78%)
+  375/500 reads passed (75%)
 ```
 
 ### Step 4: Write Results
@@ -503,7 +504,7 @@ For a deeper quality check, we compute k-mer profiles. Unusual k-mer distributio
 fn kmer_profile(reads, k) {
     let all_kmers = reads |> map(|r| kmers(r.seq, k)) |> flatten()
     let freq = frequencies(all_kmers)
-    let kmer_counts = keys(freq) |> map(|k| {kmer: k, count: freq[k]})
+    let kmer_counts = keys(freq) |> map(|km| {kmer: km, count: freq[km]})
         |> sort(|a, b| b.count - a.count)
     kmer_counts
 }
@@ -511,7 +512,7 @@ fn kmer_profile(reads, k) {
 let kmer_results = config.input_files |> map(|f| {
     let reads = read_fastq(f) |> filter(|r| mean_phred(r.quality) >= config.min_quality)
     let profile = kmer_profile(reads, config.kmer_size)
-    let top_10 = profile |> filter(|_k, i| i < 10)
+    let top_10 = take(profile, 10)
     {file: f, top_kmers: top_10, unique_kmers: len(profile)}
 })
 
@@ -521,11 +522,19 @@ let prov = log_step(prov, "kmer_analysis", {
 })
 
 println("K-mer analysis complete (" + str(config.kmer_size) + "-mers)")
-kmer_results |> map(|r| println("  " + r.file + ": " + str(r.unique_kmers) + " unique " +
+kmer_results |> each(|r| println("  " + r.file + ": " + str(r.unique_kmers) + " unique " +
     str(config.kmer_size) + "-mers"))
 ```
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
+
+Expected output:
+
+```
+K-mer analysis complete (5-mers)
+  data/sample_A.fastq: 354 unique 5-mers
+  data/sample_B.fastq: 253 unique 5-mers
+```
 
 ### Step 6: GC Distribution Check
 
@@ -546,10 +555,11 @@ fn gc_distribution(reads, gc_low, gc_high) {
     }
 }
 
+println("GC distribution (expected " + str(config.gc_low) + "-" + str(config.gc_high) + "):")
 let gc_results = config.input_files |> map(|f| {
     let reads = read_fastq(f) |> filter(|r| mean_phred(r.quality) >= config.min_quality)
     let gc = gc_distribution(reads, config.gc_low, config.gc_high)
-    println("  " + f + ": GC mean=" + str(int(gc.mean * 1000) / 10) +
+    println("  " + f + ": GC mean=" + str(round(gc.mean * 100, 1)) +
           "%, " + str(gc.outliers) + " outlier reads")
     {file: f, gc: gc}
 })
@@ -561,6 +571,16 @@ let prov = log_step(prov, "gc_distribution", {
 ```
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
+
+Expected output:
+
+```
+GC distribution (expected 0.35-0.55):
+  data/sample_A.fastq: GC mean=40.3%, 56 outlier reads
+  data/sample_B.fastq: GC mean=37.8%, 124 outlier reads
+```
+
+B. subtilis is a low-GC genome (about 43% overall), and every outlier here is an AT-rich read below the 35% floor; none exceed the 55% ceiling.
 
 ### Step 7: Checksum Outputs and Finalize
 
@@ -590,7 +610,7 @@ println("Pipeline completed successfully.")
 
 > **Requires CLI:** This example uses file I/O / network APIs not available in the browser. Run with `bl run`.
 
-The complete pipeline, combining all seven steps above, is in the companion file `days/day-22/scripts/analysis.bl`. It is a clean script (no comments, no print statements) that you can run directly with `bl run scripts/analysis.bl`. The Python and R equivalents are in `scripts/analysis.py` and `scripts/analysis.R` respectively.
+The complete pipeline, combining all seven steps above, is in the companion file `days/day-22/scripts/analysis.bl`. It prints the same progress lines as the steps above, ending with the name of the provenance file it wrote, and you can run it directly with `bl run scripts/analysis.bl`. The Python and R equivalents are in `scripts/analysis.py` and `scripts/analysis.R` respectively.
 
 ---
 
@@ -617,8 +637,7 @@ import "lib/provenance" as prov
 import "lib/qc" as qc
 import "lib/checksums" as check
 
-let config_text = read_lines("config.json") |> reduce(|a, b| a + b)
-let config = json_decode(config_text)
+let config = json_parse(read_text("config.json"))
 
 let tracker = prov.create(config)
 let input_sums = check.checksum_files(config.input_files)
@@ -687,8 +706,8 @@ When debugging a failed reproduction, load two provenance files and compare them
 
 ```bio
 fn compare_provenance(file_a, file_b) {
-    let a = json_decode(read_lines(file_a) |> reduce(|acc, l| acc + l))
-    let b = json_decode(read_lines(file_b) |> reduce(|acc, l| acc + l))
+    let a = json_parse(read_text(file_a))
+    let b = json_parse(read_text(file_b))
 
     # Compare parameters
     let a_keys = keys(a.parameters)
@@ -744,7 +763,7 @@ Write a script that runs the pipeline with three different `min_quality` setting
 *Hint*: You can modify the config programmatically:
 ```text
 # Conceptual or diagnostic example; not directly executable.
-let base_config = json_decode(read_lines("config.json") |> reduce(|a, b| a + b))
+let base_config = json_parse(read_text("config.json"))
 let thresholds = [10, 20, 30]
 let sweep_results = thresholds |> map(|q| {
     # Create modified config with new threshold
@@ -757,7 +776,7 @@ let sweep_results = thresholds |> map(|q| {
 
 Write a standalone script called `verify.bl` that takes a provenance JSON file, re-checksums the input and output files, and reports whether the data is still intact. It should print "PASS" or "FAIL" for each file.
 
-*Hint*: Load the provenance file, extract the checksums, and compare against fresh `sha256()` calls.
+*Hint*: Load the provenance file with `json_parse(read_text(path))`, extract the checksums, and compare against fresh `sha256(read_text(file))` calls.
 
 ### Exercise 4: Multi-Run Comparison
 

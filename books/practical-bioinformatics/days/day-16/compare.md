@@ -10,7 +10,7 @@ let sig_genes = de
     |> filter(|r| r.padj < 0.05 and abs(r.log2fc) > 1.0)
     |> col("gene") |> collect()
 let results = enrich(sig_genes, gene_sets, 20000)
-print(results |> filter(|r| r.fdr < 0.05) |> arrange("fdr"))
+println(results |> filter(|r| r.fdr < 0.05) |> arrange("fdr"))
 ```
 
 ### Python (gseapy + scipy)

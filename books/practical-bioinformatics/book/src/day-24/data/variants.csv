@@ -1,0 +1,11 @@
+hgvs,gene,clinvar_accession,clinical_significance,condition,review_status,chromosome,position_grch38
+NM_007294.4:c.5266dupC,BRCA1,VCV000017661,Pathogenic,Hereditary breast and ovarian cancer,reviewed by expert panel,chr17,43057062
+NM_004985.5:c.35G>A,KRAS,VCV000012583,Pathogenic,Noonan syndrome / RASopathy,reviewed by expert panel,chr12,25245350
+NM_000546.6:c.524G>A,TP53,VCV000142212,Pathogenic,Li-Fraumeni syndrome,reviewed by expert panel,chr17,7674220
+NM_000546.6:c.743G>A,TP53,VCV000012366,Pathogenic,Li-Fraumeni syndrome,reviewed by expert panel,chr17,7673802
+NM_005228.5:c.2573T>G,EGFR,VCV000016613,Pathogenic,Non-small cell lung cancer,reviewed by expert panel,chr7,55191822
+NM_005228.5:c.2369C>T,EGFR,VCV000033570,drug response,Non-small cell lung cancer (erlotinib sensitivity),reviewed by expert panel,chr7,55181378
+NM_004333.6:c.1799T>A,BRAF,VCV000013961,Pathogenic,Melanoma / colorectal cancer / Noonan syndrome,reviewed by expert panel,chr7,140753336
+NM_000059.4:c.5946delT,BRCA2,VCV000009345,Pathogenic,Hereditary breast and ovarian cancer,reviewed by expert panel,chr13,32340301
+NM_000249.4:c.1799T>A,MLH1,VCV000089437,Pathogenic,Lynch syndrome,reviewed by expert panel,chr3,37050340
+NM_000051.4:c.8545C>T,ATM,VCV000128486,Pathogenic,Ataxia-telangiectasia,reviewed by expert panel,chr11,108289623

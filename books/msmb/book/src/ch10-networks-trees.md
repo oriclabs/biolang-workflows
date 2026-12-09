@@ -76,8 +76,8 @@ Resample alignment columns with replacement, rebuild, and count how often each
 grouping reappears — the bootstrap from Chapter 4, applied to a tree:
 
 ```
-  human + chimp together:        42% of replicates
-  great apes apart from mouse:   98% of replicates
+  human + chimp together:        42.0% of replicates
+  great apes apart from mouse:   98.5% of replicates
 ```
 
 The deep split is rock solid. The recent one is not, because it rests on fewer

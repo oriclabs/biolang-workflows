@@ -1,0 +1,12 @@
+{
+  "day": 7,
+  "title": "Bioinformatics File Formats",
+  "data_sources": "NCBI RefSeq, ClinVar, GRCh38",
+  "files": {
+    "sequences.fasta": {"format": "FASTA", "records": 5, "description": "INS, BRCA1, TP53, 16S rRNA, EGFR"},
+    "variants.vcf": {"format": "VCF", "records": 10, "description": "ClinVar TP53 pathogenic variants"},
+    "regions.bed": {"format": "BED", "records": 10, "description": "TP53 exon coordinates (GRCh38)"},
+    "annotations.gff": {"format": "GFF3", "records": 15, "description": "BRCA1 + TP53 gene annotations"},
+    "alignments.sam": {"format": "SAM", "records": 20, "description": "TP53 region alignments (17 mapped, 3 unmapped)"}
+  }
+}

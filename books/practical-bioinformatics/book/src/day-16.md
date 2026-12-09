@@ -111,6 +111,8 @@ First 5: [BRCA1, BRCA2, RAD51, ATM, ATR]
 
 The `read_gmt()` function returns a Map where each key is a gene set name and each value is a list of gene symbols. This is the format that `enrich()` and `gsea()` expect.
 
+The file `init.bl` writes is a small teaching version: eight Hallmark-style sets of 15 well-known genes each. The real Hallmark sets hold up to 200 genes with different members, and two of our names are stand-ins: the closest real sets to HALLMARK_CELL_CYCLE and HALLMARK_RAS_SIGNALING are HALLMARK_G2M_CHECKPOINT (or HALLMARK_E2F_TARGETS) and HALLMARK_KRAS_SIGNALING_UP. The DE results that go with them compare tumor with normal tissue: oncogenes up, tumour suppressors down, cell cycle genes up a little.
+
 ---
 
 ## Over-Representation Analysis (ORA)
@@ -134,10 +136,14 @@ let gene_sets = read_gmt("data/hallmark.gmt")
 let results = enrich(de_genes, gene_sets, 20000)
 println(f"Total terms tested: {nrow(results)}")
 
-# Filter for significant results and sort by FDR
-let sig = results |> filter(|r| r.fdr < 0.05) |> arrange("fdr")
+# Filter for significant results and sort by FDR (then by name, to break ties)
+let sig = results |> filter(|r| r.fdr < 0.05) |> arrange("fdr", "term")
 println(f"\nSignificant terms (FDR < 0.05): {nrow(sig)}")
-println(sig)
+
+# Tiny p-values read best in scientific notation
+println(sig
+    |> mutate("p_value", |r| f"{r.p_value:.2e}")
+    |> mutate("fdr", |r| f"{r.fdr:.2e}"))
 ```
 
 Expected output:
@@ -145,12 +151,20 @@ Expected output:
 ```
 Total terms tested: 8
 
-Significant terms (FDR < 0.05): 3
-term                     overlap  p_value   fdr       genes
-HALLMARK_P53_PATHWAY     6        0.00001   0.00008   TP53,MDM2,CDKN1A,BAX,PTEN,RB1
-HALLMARK_DNA_REPAIR      4        0.00023   0.00092   BRCA1,RAD51,ATM,CHEK2
-HALLMARK_APOPTOSIS       4        0.00031   0.00083   BCL2,BAX,CASP3,CASP9
+Significant terms (FDR < 0.05): 6
+Table: 6 rows x 5 cols
+ term                             | overlap | p_value  | fdr      | genes
+ <str>                            | <int>   | <str>    | <str>    | <str>
+ ---------------------------------+---------+----------+----------+------------------------------
+ HALLMARK_P53_PATHWAY             | 6       | 1.04e-15 | 8.33e-15 | TP53,MDM2,CDKN1A,BAX,RB1,PTEN
+ HALLMARK_APOPTOSIS               | 4       | 6.23e-10 | 1.66e-09 | BCL2,BAX,CASP3,CASP9
+ HALLMARK_DNA_REPAIR              | 4       | 6.23e-10 | 1.66e-09 | BRCA1,RAD51,ATM,CHEK2
+ HALLMARK_RAS_SIGNALING           | 2       | 7.98e-05 | 1.60e-04 | KRAS,EGFR
+ HALLMARK_CELL_CYCLE              | 1       | 1.34e-02 | 1.79e-02 | E2F1
+ HALLMARK_PI3K_AKT_MTOR_SIGNALING | 1       | 1.34e-02 | 1.79e-02 | PTEN
 ```
+
+Look at the last two rows: a single shared gene passes FDR < 0.05. Drawing 18 genes from 20,000, you would expect only 18 × 15 / 20,000 ≈ 0.01 of them to fall in a 15-gene set by chance, so even one hit looks surprising. Real gene sets hold hundreds of genes and real DE lists hundreds of genes, which makes chance overlaps far more common; be wary of terms that rest on one or two genes.
 
 The output table has five columns:
 
@@ -188,35 +202,57 @@ println(f"\nGSEA results: {nrow(gsea_results)}")
 # Filter for significant results
 let gsea_sig = gsea_results |> filter(|r| r.fdr < 0.25)
 println(f"Significant terms (FDR < 0.25): {nrow(gsea_sig)}")
-println(gsea_sig)
+println(gsea_sig
+    |> select("term", "es", "nes", "p_value", "fdr")
+    |> mutate("es", |r| round(r.es, 3))
+    |> mutate("nes", |r| round(r.nes, 3))
+    |> mutate("p_value", |r| round(r.p_value, 4))
+    |> mutate("fdr", |r| round(r.fdr, 4)))
+
+# The leading edge is long, so print it on its own
+for r in gsea_sig |> collect() {
+    println(f"  {r.term}: {r.leading_edge}")
+}
 ```
 
 Expected output:
 
 ```
 Total ranked genes: 100
-gene    score
-EGFR    3.12
-ERBB2   2.91
-KRAS    2.67
-CDKN2A  2.53
-BRCA1   2.45
+Table: 5 rows x 2 cols
+ gene  | score
+ <str> | <dbl>
+ ------+------
+ EGFR  | 3.12
+ ERBB2 | 2.91
+ KRAS  | 2.67
+ BRCA1 | 2.45
+ MDM2  | 2.08
+
 
 GSEA results: 8
-Significant terms (FDR < 0.25): 4
-term                       es      nes     p_value  fdr     leading_edge
-HALLMARK_P53_PATHWAY       0.72    1.85    0.001    0.004   TP53,MDM2,CDKN1A,BAX,PTEN,RB1
-HALLMARK_DNA_REPAIR        0.68    1.72    0.003    0.008   BRCA1,RAD51,ATM,CHEK2,ATR
-HALLMARK_APOPTOSIS         0.55    1.41    0.012    0.032   BCL2,BAX,CASP3,CASP9
-HALLMARK_CELL_CYCLE       -0.48    -1.23   0.045    0.12    CDK4,E2F1,CCND1,CDK2
+Significant terms (FDR < 0.25): 3
+Table: 3 rows x 5 cols
+ term                   | es     | nes    | p_value | fdr
+ <str>                  | <dbl>  | <dbl>  | <dbl>   | <dbl>
+ -----------------------+--------+--------+---------+------
+ HALLMARK_CELL_CYCLE    | 0.871  | 1.898  | 0.001   | 0.004
+ HALLMARK_RAS_SIGNALING | 0.791  | 1.709  | 0.001   | 0.004
+ HALLMARK_P53_PATHWAY   | -0.658 | -1.624 | 0.003   | 0.008
+
+  HALLMARK_CELL_CYCLE: TOP2A,PLK1,CCNB1,MKI67,CDK1,E2F1,CCNA2,AURKA,CDK2,MCM2,CDC20,CCNE1,BUB1,PCNA,MCM3
+  HALLMARK_RAS_SIGNALING: EGFR,ERBB2,KRAS,PIK3CA,BRAF
+  HALLMARK_P53_PATHWAY: PTEN,RB1,TP53,CDKN2A
 ```
+
+The ranked list here is scored by log2 fold change, so a positive ES means the set's genes cluster among the most upregulated genes and a negative ES among the most downregulated. The cell cycle and RAS genes sit near the top; the p53 pathway's tumour suppressors (TP53, RB1, PTEN, CDKN2A) sit at the bottom.
 
 The GSEA output table has six columns:
 
 - **term**: the gene set name
 - **es**: enrichment score (positive = enriched at top of ranked list, negative = enriched at bottom)
-- **nes**: normalized enrichment score (ES normalized to null distribution)
-- **p_value**: permutation-based p-value
+- **nes**: normalized enrichment score (ES divided by the average size of the scores from shuffled rankings)
+- **p_value**: permutation-based p-value from 1,000 shuffles of the scores, so the smallest possible value is 1/1001 ≈ 0.001. The shuffles use a fixed seed, so a rerun gives the same numbers; pass a seed as a third argument, `gsea(ranked, gene_sets, 7)`, to draw a different set
 - **fdr**: Benjamini-Hochberg adjusted p-value
 - **leading_edge**: the genes driving the enrichment signal
 
@@ -244,8 +280,10 @@ Expected output:
 ```
 Term: DNA repair
 Namespace: biological_process
-Definition: The process of restoring DNA after damage...
+Definition: The process of restoring DNA after damage. Genomes are subject to damage by chemical and physical agents in the environment ...
 ```
+
+(The definition prints in full; it is shortened here. The online examples in this chapter show what the services returned when it was written; their numbers change as the databases are updated.)
 
 The `go_term()` function returns a record with fields: `id`, `name`, `aspect`, `definition`, `is_obsolete`.
 
@@ -273,17 +311,17 @@ Expected output:
 
 ```
 Total annotations: 25
-Biological processes: 12
-Molecular functions: 8
-Cellular components: 5
-  GO:0006281: DNA repair [IDA]
-  GO:0006302: double-strand break repair [IDA]
-  GO:0006974: cellular response to DNA damage stimulus [IEA]
-  GO:0010165: response to X-ray [IMP]
-  GO:0045893: positive regulation of transcription [IDA]
+Biological processes: 3
+Molecular functions: 22
+Cellular components: 0
+  GO:0051726: regulation of cell cycle [IDA]
+  GO:0008630: intrinsic apoptotic signaling pathway in response to DNA damage [IDA]
+  GO:0044027: negative regulation of gene expression via chromosomal CpG island methylation [IMP]
 ```
 
 Each annotation record has fields: `go_id`, `go_name`, `aspect`, `evidence`, `gene_product_id`.
+
+`go_annotations()` returns the first 25 annotations unless you pass a larger limit as a second argument, such as `go_annotations("P38398", 200)`. Most of BRCA1's annotations are "protein binding" records, one per partner protein, which is why molecular functions dominate this first batch.
 
 ---
 
@@ -295,8 +333,8 @@ KEGG provides metabolic and signaling pathway maps. You can search for pathways 
 
 ```bio
 # requires: internet connection
-# Search for DNA repair pathways
-let kegg_result = kegg_find("pathway", "DNA repair")
+# Search for DNA repair pathways (KEGG matches the words of the name)
+let kegg_result = kegg_find("pathway", "repair")
 println(f"DNA repair pathways found: {len(kegg_result)}")
 for entry in kegg_result |> take(5) {
     println(f"  {entry.id}: {entry.description}")
@@ -306,12 +344,13 @@ for entry in kegg_result |> take(5) {
 Expected output:
 
 ```
-DNA repair pathways found: 4
-  hsa03410: Base excision repair
-  hsa03420: Nucleotide excision repair
-  hsa03430: Mismatch repair
-  hsa03440: Homologous recombination
+DNA repair pathways found: 3
+  map03410: Base excision repair
+  map03420: Nucleotide excision repair
+  map03430: Mismatch repair
 ```
+
+`map` IDs are the reference pathways, shared by all organisms; replace `map` with an organism code, such as `hsa` for human, to get that organism's version. (Homologous recombination, `map03440`, is a DNA repair pathway too, but its name does not contain "repair".)
 
 ```bio
 # requires: internet connection
@@ -328,16 +367,24 @@ NAME        Base excision repair - Homo sapiens (human)
 ...
 ```
 
-The `kegg_find()` function takes a database name ("pathway", "genes", "compound") and a search query. It returns a list of records with `id` and `description` fields. The `kegg_get()` function returns the raw KEGG flat-file text for an entry.
+The `kegg_find()` function takes a database name ("pathway", "genes", "compound") and a search query; an entry matches when its name contains every word of the query. It returns a list of records with `id` and `description` fields. The `kegg_get()` function returns the raw KEGG flat-file text for an entry.
 
 You can also use `kegg_link()` to find cross-references between KEGG databases:
 
 ```bio
 # requires: internet connection
-# Find genes linked to a pathway
-let genes_in_pathway = kegg_link("genes", "hsa03410")
+# Find the human genes linked to a pathway ("hsa" is the human gene database)
+let genes_in_pathway = kegg_link("hsa", "hsa03410")
 println(f"Genes in base excision repair: {len(genes_in_pathway)}")
 ```
+
+Expected output:
+
+```
+Genes in base excision repair: 44
+```
+
+Each link record has a `source` (here `path:hsa03410`) and a `target`, the KEGG gene ID such as `hsa:142` (PARP1).
 
 ---
 
@@ -360,12 +407,12 @@ for p in pathways |> take(5) {
 Expected output:
 
 ```
-BRCA1 pathways: 12
-  [R-HSA-73894] DNA Repair
-  [R-HSA-5685942] HDR through Homologous Recombination (HRR)
-  [R-HSA-5693532] DNA Double-Strand Break Repair
-  [R-HSA-69473] G2/M DNA damage checkpoint
-  [R-HSA-73886] Chromosome Maintenance
+BRCA1 pathways: 23
+  [R-HSA-9701192] Defective homologous recombination repair (HRR) due to BRCA1 loss of function
+  [R-HSA-9663199] Defective DNA double strand break response due to BRCA1 loss of function
+  [R-HSA-9704331] Defective HDR through Homologous Recombination Repair (HRR) due to PALB2 loss of BRCA1 binding function
+  [R-HSA-9699150] Defective DNA double strand break response due to BARD1 loss of function
+  [R-HSA-9974237] Negative Regulation of DNA Double Strand Break Response
 ```
 
 Each pathway record has fields: `id`, `name`, `species`.
@@ -379,6 +426,17 @@ for r in results |> take(3) {
     println(f"  [{r.id}] {r.name} ({r.species})")
 }
 ```
+
+Expected output:
+
+```
+Apoptosis entries: 70
+  [R-HSA-109581] Apoptosis (Homo sapiens)
+  [R-DDI-109581] Apoptosis (Dictyostelium discoideum)
+  [R-SPO-109581] Apoptosis (Schizosaccharomyces pombe)
+```
+
+The search covers every species Reactome curates; keep the `R-HSA-` entries for human.
 
 ---
 
@@ -398,20 +456,23 @@ let de_genes = ["BRCA1", "RAD51", "ATM", "CHEK2", "TP53", "MDM2",
 let results = enrich(de_genes, gene_sets, 20000)
 let top_terms = results
     |> filter(|r| r.fdr < 0.05)
-    |> arrange("fdr")
+    |> arrange("fdr", "term")
     |> head(10)
 
-# Create a bar chart of overlap counts
-let chart_data = top_terms |> map(|r| {category: r.term, count: r.overlap})
-bar_chart(chart_data)
+# Create a bar chart of overlap counts: labels come from the first column,
+# values from the second
+bar_chart(top_terms |> select("term", "overlap"))
 ```
 
 Expected output:
 
 ```
-HALLMARK_P53_PATHWAY   ██████████████████████████████ 6
-HALLMARK_DNA_REPAIR    ████████████████████ 4
-HALLMARK_APOPTOSIS     ████████████████████ 4
+              HALLMARK_P53_PATHWAY |████████████████████████████████████████ 6
+                HALLMARK_APOPTOSIS |███████████████████████████ 4
+               HALLMARK_DNA_REPAIR |███████████████████████████ 4
+            HALLMARK_RAS_SIGNALING |█████████████ 2
+               HALLMARK_CELL_CYCLE |███████ 1
+  HALLMARK_PI3K_AKT_MTOR_SIGNALING |███████ 1
 ```
 
 ---
@@ -437,27 +498,27 @@ for edge in network |> take(5) {
 Expected output:
 
 ```
-Interactions found: 8
-  BRCA1 -- RAD51 (score: 0.999)
-  BRCA1 -- ATM (score: 0.998)
-  BRCA1 -- CHEK2 (score: 0.997)
-  ATM -- TP53 (score: 0.999)
-  ATM -- CHEK2 (score: 0.999)
+Interactions found: 10
+  TP53 -- ATM (score: 0.999)
+  TP53 -- CHEK2 (score: 0.999)
+  TP53 -- BRCA1 (score: 0.999)
+  TP53 -- RAD51 (score: 0.999)
+  ATM -- RAD51 (score: 0.997)
 ```
 
-Each interaction record has fields: `protein_a`, `protein_b`, `score`.
+Each interaction record has fields: `protein_a`, `protein_b`, `score`. Ten interactions among five genes is every possible pair: these DNA repair proteins are so well studied that STRING links each of them to all the others.
 
-You can build a graph from these interactions to analyze network properties:
+A network where everything connects to everything has no hub, so the next example takes six cancer genes from different pathways and keeps only the high-confidence interactions (score 0.9 or more). You can build a graph from these interactions to analyze network properties:
 
 ```bio
 # requires: internet connection
-# Build a graph from STRING interactions
-let dna_repair_genes = ["BRCA1", "RAD51", "ATM", "CHEK2", "TP53"]
-let network = string_network(dna_repair_genes, 9606)
+# Build a graph from the high-confidence STRING interactions of six cancer genes
+let cancer_genes = ["TP53", "MDM2", "ATM", "BRCA1", "KRAS", "VHL"]
+let network = string_network(cancer_genes, 9606) |> filter(|e| e.score >= 0.9)
 
 let g = graph()
 for edge in network {
-    let g = add_edge(g, edge.protein_a, edge.protein_b)
+    g = add_edge(g, edge.protein_a, edge.protein_b)
 }
 println(f"Nodes: {node_count(g)}, Edges: {edge_count(g)}")
 
@@ -471,15 +532,15 @@ for gene in gene_nodes {
 Expected output:
 
 ```
-Nodes: 5, Edges: 8
-  ATM: 4 connections
-  BRCA1: 3 connections
-  TP53: 3 connections
-  CHEK2: 2 connections
-  RAD51: 2 connections
+Nodes: 5, Edges: 6
+  ATM: 3 connections
+  BRCA1: 2 connections
+  KRAS: 1 connections
+  MDM2: 2 connections
+  TP53: 4 connections
 ```
 
-The most connected node (highest degree) is often a hub gene --- a central regulator in the pathway. In this case, ATM is the hub: it is a kinase that phosphorylates both CHEK2 and TP53 in the DNA damage response.
+VHL has no interaction above the cutoff, so it never becomes a node. The most connected node (highest degree) is often a hub gene --- a central regulator in the pathway. In this case, TP53 is the hub: MDM2 is its main negative regulator, ATM phosphorylates it after DNA damage, and BRCA1 works with it in the damage response; KRAS's only high-confidence link in this set is to TP53.
 
 ---
 
@@ -495,6 +556,13 @@ Here is a full pipeline that takes DE results, runs both ORA and GSEA, queries p
 # (run init.bl first)
 
 println("=== Enrichment Analysis Pipeline ===\n")
+
+# Show tiny p-values in scientific notation
+fn show_p(table) {
+    table
+        |> mutate("p_value", |r| f"{r.p_value:.2e}")
+        |> mutate("fdr", |r| f"{r.fdr:.2e}")
+}
 
 # Step 1: Load DE results and extract significant genes
 let de = csv("data/de_results.csv")
@@ -516,7 +584,7 @@ let ora_sig = ora_results |> filter(|r| r.fdr < 0.05) |> arrange("fdr")
 println(f"\n3. ORA results:")
 println(f"   Terms tested: {nrow(ora_results)}")
 println(f"   Significant (FDR < 0.05): {nrow(ora_sig)}")
-println(ora_sig |> head(5))
+println(ora_sig |> head(5) |> show_p())
 
 # Step 4: Gene Set Enrichment Analysis
 let ranked = csv("data/ranked_genes.csv")
@@ -525,7 +593,13 @@ let gsea_sig = gsea_results |> filter(|r| r.fdr < 0.25)
 println(f"\n4. GSEA results:")
 println(f"   Terms tested: {nrow(gsea_results)}")
 println(f"   Significant (FDR < 0.25): {nrow(gsea_sig)}")
-println(gsea_sig |> head(5))
+println(gsea_sig
+    |> head(5)
+    |> select("term", "es", "nes", "p_value", "fdr")
+    |> mutate("es", |r| round(r.es, 3))
+    |> mutate("nes", |r| round(r.nes, 3))
+    |> mutate("p_value", |r| round(r.p_value, 4))
+    |> mutate("fdr", |r| round(r.fdr, 4)))
 
 # Step 5: Compare ORA and GSEA
 let ora_terms = ora_sig |> col("term") |> collect()
@@ -556,24 +630,32 @@ Expected output:
 
 3. ORA results:
    Terms tested: 8
-   Significant (FDR < 0.05): 3
-   term                     overlap  p_value   fdr       genes
-   HALLMARK_P53_PATHWAY     5        0.00003   0.00024   TP53,MDM2,CDKN2A,RB1,PTEN
-   HALLMARK_DNA_REPAIR      4        0.00018   0.00072   BRCA1,BRCA2,ATM,RAD51
-   HALLMARK_APOPTOSIS       3        0.00095   0.0025    BCL2,BAX,CASP3
+   Significant (FDR < 0.05): 4
+Table: 4 rows x 5 cols
+ term                             | overlap | p_value  | fdr      | genes
+ <str>                            | <int>   | <str>    | <str>    | <str>
+ ---------------------------------+---------+----------+----------+--------------------------------
+ HALLMARK_RAS_SIGNALING           | 6       | 2.17e-15 | 1.74e-14 | KRAS,BRAF,EGFR,ERBB2,NF1,PIK3CA
+ HALLMARK_P53_PATHWAY             | 5       | 1.74e-12 | 6.94e-12 | TP53,MDM2,CDKN2A,RB1,PTEN
+ HALLMARK_DNA_REPAIR              | 4       | 9.85e-10 | 2.63e-09 | BRCA1,BRCA2,RAD51,ATM
+ HALLMARK_PI3K_AKT_MTOR_SIGNALING | 2       | 9.90e-05 | 1.98e-04 | PIK3CA,PTEN
+
 
 4. GSEA results:
    Terms tested: 8
-   Significant (FDR < 0.25): 4
-   term                       es      nes     p_value  fdr     leading_edge
-   HALLMARK_P53_PATHWAY       0.71    1.82    0.001    0.005   TP53,MDM2,CDKN2A,RB1,PTEN
-   HALLMARK_DNA_REPAIR        0.65    1.68    0.004    0.011   BRCA1,BRCA2,ATM,RAD51,ATR
-   HALLMARK_APOPTOSIS         0.52    1.35    0.015    0.04    BCL2,BAX,CASP3
-   HALLMARK_CELL_CYCLE       -0.45   -1.18    0.048    0.13    CDK4,E2F1,CCND1
+   Significant (FDR < 0.25): 3
+Table: 3 rows x 5 cols
+ term                   | es     | nes    | p_value | fdr
+ <str>                  | <dbl>  | <dbl>  | <dbl>   | <dbl>
+ -----------------------+--------+--------+---------+------
+ HALLMARK_CELL_CYCLE    | 0.871  | 1.898  | 0.001   | 0.004
+ HALLMARK_RAS_SIGNALING | 0.791  | 1.709  | 0.001   | 0.004
+ HALLMARK_P53_PATHWAY   | -0.658 | -1.624 | 0.003   | 0.008
+
 
 5. Comparison:
-   ORA significant terms: [HALLMARK_P53_PATHWAY, HALLMARK_DNA_REPAIR, HALLMARK_APOPTOSIS]
-   GSEA significant terms: [HALLMARK_P53_PATHWAY, HALLMARK_DNA_REPAIR, HALLMARK_APOPTOSIS, HALLMARK_CELL_CYCLE]
+   ORA significant terms: [HALLMARK_RAS_SIGNALING, HALLMARK_P53_PATHWAY, HALLMARK_DNA_REPAIR, HALLMARK_PI3K_AKT_MTOR_SIGNALING]
+   GSEA significant terms: [HALLMARK_CELL_CYCLE, HALLMARK_RAS_SIGNALING, HALLMARK_P53_PATHWAY]
 
 6. Results saved:
    results/ora_results.csv
@@ -582,7 +664,9 @@ Expected output:
 === Pipeline complete ===
 ```
 
-Notice that GSEA detected HALLMARK_CELL_CYCLE as significant even though ORA did not. This is because the cell cycle genes in this dataset had moderate fold changes that did not pass the |log2FC| > 1 cutoff for ORA, but their coordinated downward shift was detectable by GSEA. This is the key advantage of GSEA: it catches subtle but coordinated changes.
+Notice that GSEA detected HALLMARK_CELL_CYCLE as significant even though ORA did not. Every cell cycle gene in this dataset rose in the tumors, and most of them have padj well below 0.05, but each rose by less than 2-fold (log2FC 0.63 to 0.96), so none passed the |log2FC| > 1 cutoff and ORA saw nothing. Their coordinated upward shift was detectable by GSEA. This is the key advantage of GSEA: it catches subtle but coordinated changes.
+
+The disagreement runs the other way too. ORA flags HALLMARK_DNA_REPAIR because four of its genes changed strongly, but two went up (BRCA1, RAD51) and two went down (BRCA2, ATM). ORA ignores direction; GSEA, scoring by signed fold change, sees no consistent shift and does not call the set. The same happens to HALLMARK_PI3K_AKT_MTOR_SIGNALING, where PIK3CA rose and PTEN fell. When the two methods disagree, look at which way the genes moved.
 
 ---
 

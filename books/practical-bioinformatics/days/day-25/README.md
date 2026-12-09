@@ -32,7 +32,7 @@ bl scripts/analysis.bl
 | File | Description |
 |------|-------------|
 | `init.bl` | Generates test FASTQ files including intentionally corrupted data |
-| `scripts/analysis.bl` | BioLang resilient pipeline (clean, no comments) |
+| `scripts/analysis.bl` | BioLang resilient pipeline |
 | `scripts/analysis.py` | Python equivalent (try/except, logging, tenacity) |
 | `scripts/analysis.R` | R equivalent (tryCatch, futile.logger) |
 | `python/requirements.txt` | Python dependencies |
@@ -51,3 +51,4 @@ The `init.bl` script generates these intentionally varied files:
 | `empty.fastq` | Zero content (triggers empty file check) |
 | `bad_quality.fastq` | Valid format, all low-quality bases (triggers QC filter) |
 | `mismatched.fastq` | Sequence/quality length mismatch (triggers validation) |
+| `binary_garbage.fastq` | Not FASTQ at all (triggers parse error) |

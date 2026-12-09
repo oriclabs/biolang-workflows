@@ -1,5 +1,8 @@
-# Day 30 Init: Capstone — Multi-Species TP53 Gene Family Analysis — Real Biological Data
-# Sources:
+# Day 30 Init: Capstone — Multi-Species TP53 Gene Family Analysis
+# Note: the protein sequences below are synthetic. They carry UniProt accessions,
+#   but only the first ~100 residues of the human sequence match UniProt P04637;
+#   the others do not match their accessions, and Q9VB32 is not p53 at all.
+# Labelled sources:
 #   Protein sequences: UniProt reference proteomes, DNA-binding domain + flanking regions
 #     Human P04637, Mouse P02340, Rat P10361, Dog Q29537, Chicken P10360,
 #     Zebrafish P79734, Frog P07193, Fruit fly Q9VB32 (Dmp53)
@@ -9,9 +12,8 @@
 mkdir("data")
 mkdir("data/output")
 
-# --- Real TP53 ortholog protein sequences from UniProt ---
-# Each is the actual amino acid sequence covering transactivation + DNA-binding domain
-# Truncated to ~200-300 residues for practical analysis
+# --- Synthetic TP53-like protein sequences (see the note at the top) ---
+# ~230-260 residues each, standing in for the transactivation + DNA-binding region
 
 let fasta_lines = [
     ">tp53_human P04637 Homo sapiens TP53 [1-250]",
@@ -128,4 +130,4 @@ let domain_lines = [
 ]
 write_lines("data/domain_annotations.tsv", domain_lines)
 
-print("Day 30 data initialized: TP53 orthologs from 8 species (UniProt), domain annotations, taxonomy")
+println("Day 30 data initialized: synthetic TP53 sequences for 8 species, domain annotations, taxonomy")

@@ -57,13 +57,18 @@ Expected output:
 ```
 Rows: 20, Cols: 6
 Columns: [gene, log2fc, pval, padj, chr, biotype]
-gene   | log2fc | pval     | padj     | chr | biotype
-EGFR   | 3.8    | 0.000001 | 0.00001  | 7   | protein_coding
-BRCA1  | 2.4    | 0.001    | 0.005    | 17  | protein_coding
-VEGFA  | 2.1    | 0.002    | 0.008    | 6   | protein_coding
+Table: 3 rows x 6 cols
+ gene  | log2fc | pval     | padj    | chr   | biotype
+ <str> | <dbl>  | <dbl>    | <dbl>   | <str> | <str>
+ ------+--------+----------+---------+-------+---------------
+ EGFR  | 3.8    | 0.000001 | 0.00002 | 7     | protein_coding
+ BRCA1 | 2.4    | 0.0002   | 0.002   | 17    | protein_coding
+ VEGFA | 2.1    | 0.0004   | 0.00267 | 6     | protein_coding
 ```
 
-`csv()` reads comma-separated files. For tab-separated files, use `tsv()`. Both auto-detect headers and infer column types (integers, floats, strings).
+`csv()` reads comma-separated files. For tab-separated files, use `tsv()`. Both auto-detect headers and infer column types (integers, floats, strings). Printing a table shows its size, then the column names, then each column's type: `<str>` text, `<int>` whole numbers, `<dbl>` decimals, `<bool>` true/false. The `chr` column is text because chromosome X is not a number.
+
+The file holds differential expression results for 20 cancer-related genes, tumour against normal: the fold change on a log2 scale, the raw p-value, and `padj`, the p-value after Benjamini-Hochberg correction for testing 20 genes at once.
 
 ### From a List of Records
 
@@ -84,12 +89,15 @@ println(data)
 Expected output:
 
 ```
-gene  | log2fc | pval     | chr
-BRCA1 | 2.4    | 0.001    | 17
-TP53  | -1.1   | 0.23     | 17
-EGFR  | 3.8    | 0.000001 | 7
-MYC   | 1.9    | 0.04     | 8
-KRAS  | -0.3   | 0.67     | 12
+Table: 5 rows x 4 cols
+ gene  | log2fc | pval     | chr
+ <str> | <dbl>  | <dbl>    | <str>
+ ------+--------+----------+------
+ BRCA1 | 2.4    | 0.001    | 17
+ TP53  | -1.1   | 0.23     | 17
+ EGFR  | 3.8    | 0.000001 | 7
+ MYC   | 1.9    | 0.04     | 8
+ KRAS  | -0.3   | 0.67     | 12
 ```
 
 ### From Column Vectors
@@ -107,10 +115,13 @@ println(t)
 Expected output:
 
 ```
-gene  | value
-BRCA1 | 1.0
-TP53  | 2.0
-EGFR  | 3.0
+Table: 3 rows x 2 cols
+ gene  | value
+ <str> | <dbl>
+ ------+------
+ BRCA1 | 1.0
+ TP53  | 2.0
+ EGFR  | 3.0
 ```
 
 This is the Polars/R column-oriented style. Each key is a column name, each value is a list of that column's data. All lists must have the same length.
@@ -136,10 +147,13 @@ println(slim)
 Expected output:
 
 ```
-gene  | pval
-BRCA1 | 0.001
-TP53  | 0.23
-EGFR  | 0.000001
+Table: 3 rows x 2 cols
+ gene  | pval
+ <str> | <dbl>
+ ------+---------
+ BRCA1 | 0.001
+ TP53  | 0.23
+ EGFR  | 0.000001
 ```
 
 ```bio
@@ -151,10 +165,13 @@ println(no_chr)
 Expected output:
 
 ```
-gene  | log2fc | pval
-BRCA1 | 2.4    | 0.001
-TP53  | -1.1   | 0.23
-EGFR  | 3.8    | 0.000001
+Table: 3 rows x 3 cols
+ gene  | log2fc | pval
+ <str> | <dbl>  | <dbl>
+ ------+--------+---------
+ BRCA1 | 2.4    | 0.001
+ TP53  | -1.1   | 0.23
+ EGFR  | 3.8    | 0.000001
 ```
 
 ```bio
@@ -166,10 +183,13 @@ println(renamed)
 Expected output:
 
 ```
-gene  | fold_change | pval     | chr
-BRCA1 | 2.4         | 0.001    | 17
-TP53  | -1.1        | 0.23     | 17
-EGFR  | 3.8         | 0.000001 | 7
+Table: 3 rows x 4 cols
+ gene  | fold_change | pval     | chr
+ <str> | <dbl>       | <dbl>    | <str>
+ ------+-------------+----------+------
+ BRCA1 | 2.4         | 0.001    | 17
+ TP53  | -1.1        | 0.23     | 17
+ EGFR  | 3.8         | 0.000001 | 7
 ```
 
 `select()` takes the table as the first argument (piped) and column names as the remaining arguments. `rename()` takes the old name and the new name.
@@ -197,10 +217,13 @@ println(sig)
 Expected output:
 
 ```
-gene  | log2fc | pval     | chr
-BRCA1 | 2.4    | 0.001    | 17
-EGFR  | 3.8    | 0.000001 | 7
-MYC   | 1.9    | 0.04     | 8
+Table: 3 rows x 4 cols
+ gene  | log2fc | pval     | chr
+ <str> | <dbl>  | <dbl>    | <str>
+ ------+--------+----------+------
+ BRCA1 | 2.4    | 0.001    | 17
+ EGFR  | 3.8    | 0.000001 | 7
+ MYC   | 1.9    | 0.04     | 8
 ```
 
 ```bio
@@ -212,10 +235,13 @@ println(sig_up)
 Expected output:
 
 ```
-gene  | log2fc | pval     | chr
-BRCA1 | 2.4    | 0.001    | 17
-EGFR  | 3.8    | 0.000001 | 7
-MYC   | 1.9    | 0.04     | 8
+Table: 3 rows x 4 cols
+ gene  | log2fc | pval     | chr
+ <str> | <dbl>  | <dbl>    | <str>
+ ------+--------+----------+------
+ BRCA1 | 2.4    | 0.001    | 17
+ EGFR  | 3.8    | 0.000001 | 7
+ MYC   | 1.9    | 0.04     | 8
 ```
 
 ```bio
@@ -227,9 +253,12 @@ println(chr17)
 Expected output:
 
 ```
-gene  | log2fc | pval  | chr
-BRCA1 | 2.4    | 0.001 | 17
-TP53  | -1.1   | 0.23  | 17
+Table: 2 rows x 4 cols
+ gene  | log2fc | pval  | chr
+ <str> | <dbl>  | <dbl> | <str>
+ ------+--------+-------+------
+ BRCA1 | 2.4    | 0.001 | 17
+ TP53  | -1.1   | 0.23  | 17
 ```
 
 You can combine conditions with `and` and `or`. Parentheses clarify precedence when mixing them:
@@ -243,10 +272,13 @@ println(subset)
 Expected output:
 
 ```
-gene  | log2fc | pval     | chr
-BRCA1 | 2.4    | 0.001    | 17
-TP53  | -1.1   | 0.23     | 17
-EGFR  | 3.8    | 0.000001 | 7
+Table: 3 rows x 4 cols
+ gene  | log2fc | pval     | chr
+ <str> | <dbl>  | <dbl>    | <str>
+ ------+--------+----------+------
+ BRCA1 | 2.4    | 0.001    | 17
+ TP53  | -1.1   | 0.23     | 17
+ EGFR  | 3.8    | 0.000001 | 7
 ```
 
 ---
@@ -272,12 +304,15 @@ println(with_sig)
 Expected output:
 
 ```
-gene  | log2fc | pval     | significant
-BRCA1 | 2.4    | 0.001    | true
-TP53  | -1.1   | 0.23     | false
-EGFR  | 3.8    | 0.000001 | true
-MYC   | 1.9    | 0.04     | true
-KRAS  | -0.3   | 0.67     | false
+Table: 5 rows x 4 cols
+ gene  | log2fc | pval     | significant
+ <str> | <dbl>  | <dbl>    | <bool>
+ ------+--------+----------+------------
+ BRCA1 | 2.4    | 0.001    | true
+ TP53  | -1.1   | 0.23     | false
+ EGFR  | 3.8    | 0.000001 | true
+ MYC   | 1.9    | 0.04     | true
+ KRAS  | -0.3   | 0.67     | false
 ```
 
 ```bio
@@ -289,12 +324,15 @@ println(with_dir)
 Expected output:
 
 ```
-gene  | log2fc | pval     | direction
-BRCA1 | 2.4    | 0.001    | up
-TP53  | -1.1   | 0.23     | down
-EGFR  | 3.8    | 0.000001 | up
-MYC   | 1.9    | 0.04     | up
-KRAS  | -0.3   | 0.67     | down
+Table: 5 rows x 4 cols
+ gene  | log2fc | pval     | direction
+ <str> | <dbl>  | <dbl>    | <str>
+ ------+--------+----------+----------
+ BRCA1 | 2.4    | 0.001    | up
+ TP53  | -1.1   | 0.23     | down
+ EGFR  | 3.8    | 0.000001 | up
+ MYC   | 1.9    | 0.04     | up
+ KRAS  | -0.3   | 0.67     | down
 ```
 
 ```bio
@@ -306,12 +344,15 @@ println(with_nlp)
 Expected output:
 
 ```
-gene  | log2fc | pval     | neg_log_p
-BRCA1 | 2.4    | 0.001    | 3.0
-TP53  | -1.1   | 0.23     | 0.638...
-EGFR  | 3.8    | 0.000001 | 6.0
-MYC   | 1.9    | 0.04     | 1.397...
-KRAS  | -0.3   | 0.67     | 0.173...
+Table: 5 rows x 4 cols
+ gene  | log2fc | pval     | neg_log_p
+ <str> | <dbl>  | <dbl>    | <dbl>
+ ------+--------+----------+--------------------
+ BRCA1 | 2.4    | 0.001    | 3.0
+ TP53  | -1.1   | 0.23     | 0.638272163982407
+ EGFR  | 3.8    | 0.000001 | 6.0
+ MYC   | 1.9    | 0.04     | 1.3979400086720375
+ KRAS  | -0.3   | 0.67     | 0.17392519729917355
 ```
 
 To add multiple columns, chain `mutate()` calls:
@@ -348,11 +389,14 @@ println(by_pval)
 Expected output:
 
 ```
-gene  | log2fc | pval
-EGFR  | 3.8    | 0.000001
-BRCA1 | 2.4    | 0.001
-MYC   | 1.9    | 0.04
-TP53  | -1.1   | 0.23
+Table: 4 rows x 3 cols
+ gene  | log2fc | pval
+ <str> | <dbl>  | <dbl>
+ ------+--------+---------
+ EGFR  | 3.8    | 0.000001
+ BRCA1 | 2.4    | 0.001
+ MYC   | 1.9    | 0.04
+ TP53  | -1.1   | 0.23
 ```
 
 ```bio
@@ -364,11 +408,14 @@ println(by_fc_desc)
 Expected output:
 
 ```
-gene  | log2fc | pval
-EGFR  | 3.8    | 0.000001
-BRCA1 | 2.4    | 0.001
-MYC   | 1.9    | 0.04
-TP53  | -1.1   | 0.23
+Table: 4 rows x 3 cols
+ gene  | log2fc | pval
+ <str> | <dbl>  | <dbl>
+ ------+--------+---------
+ EGFR  | 3.8    | 0.000001
+ BRCA1 | 2.4    | 0.001
+ MYC   | 1.9    | 0.04
+ TP53  | -1.1   | 0.23
 ```
 
 Combine with `head()` to get top-N results:
@@ -382,9 +429,12 @@ println(top2)
 Expected output:
 
 ```
-gene  | log2fc | pval
-EGFR  | 3.8    | 0.000001
-BRCA1 | 2.4    | 0.001
+Table: 2 rows x 3 cols
+ gene  | log2fc | pval
+ <str> | <dbl>  | <dbl>
+ ------+--------+---------
+ EGFR  | 3.8    | 0.000001
+ BRCA1 | 2.4    | 0.001
 ```
 
 ---
@@ -421,11 +471,14 @@ println(chr_counts)
 Expected output:
 
 ```
-chr | gene_count
-7   | 1
-8   | 1
-12  | 1
-17  | 2
+Table: 4 rows x 2 cols
+ chr   | gene_count
+ <str> | <int>
+ ------+-----------
+ 12    | 1
+ 17    | 2
+ 7     | 1
+ 8     | 1
 ```
 
 ```bio
@@ -443,18 +496,23 @@ println(chr_means)
 Expected output:
 
 ```
-chr | mean_fc | n_genes
-7   | 3.8     | 1
-8   | 1.9     | 1
-12  | -0.3    | 1
-17  | 0.65    | 2
+Table: 4 rows x 3 cols
+ chr   | mean_fc            | n_genes
+ <str> | <dbl>              | <int>
+ ------+--------------------+--------
+ 12    | -0.3               | 1
+ 17    | 0.6499999999999999 | 2
+ 7     | 3.8                | 1
+ 8     | 1.9                | 1
 ```
+
+The groups come back in sorted order of their key. The keys are text, so `"12"` sorts before `"7"`. `0.6499999999999999` is the mean of 2.4 and -1.1 as the computer's floating-point arithmetic gives it; `round(x, 2)` shows it as 0.65.
 
 The summarize function can compute any aggregation you want. Use `col_mean()`, `col_sum()`, `col_min()`, `col_max()`, `col_stdev()` for numeric columns, and `nrow()` for counts.
 
 ### Quick Counts with count_by
 
-For the common case of just counting groups, `count_by()` is a shortcut:
+For the common case of just counting groups, `count_by()` is a shortcut. It names the group column `key` and lists the largest groups first:
 
 ```bio
 let chr_counts = data |> count_by("chr")
@@ -464,11 +522,14 @@ println(chr_counts)
 Expected output:
 
 ```
-chr | count
-7   | 1
-8   | 1
-12  | 1
-17  | 2
+Table: 4 rows x 2 cols
+ count | key
+ <int> | <str>
+ ------+------
+ 2     | 17
+ 1     | 12
+ 1     | 8
+ 1     | 7
 ```
 
 ---
@@ -512,11 +573,15 @@ println(f"Inner join: {nrow(annotated)} rows")
 Expected output:
 
 ```
-gene  | log2fc | pval     | full_name         | pathway
-BRCA1 | 2.4    | 0.001    | BRCA1 DNA repair  | DNA repair
-TP53  | -1.1   | 0.23     | Tumor protein p53 | Apoptosis
-EGFR  | 3.8    | 0.000001 | EGF receptor      | Signaling
-MYC   | 1.9    | 0.04     | MYC proto-oncogene | Cell cycle
+Table: 4 rows x 5 cols
+ gene  | log2fc | pval     | full_name          | pathway
+ <str> | <dbl>  | <dbl>    | <str>              | <str>
+ ------+--------+----------+--------------------+-----------
+ BRCA1 | 2.4    | 0.001    | BRCA1 DNA repair   | DNA repair
+ TP53  | -1.1   | 0.23     | Tumor protein p53  | Apoptosis
+ EGFR  | 3.8    | 0.000001 | EGF receptor       | Signaling
+ MYC   | 1.9    | 0.04     | MYC proto-oncogene | Cell cycle
+
 Inner join: 4 rows
 ```
 
@@ -535,12 +600,16 @@ println(f"Left join: {nrow(full)} rows")
 Expected output:
 
 ```
-gene  | log2fc | pval     | full_name         | pathway
-BRCA1 | 2.4    | 0.001    | BRCA1 DNA repair  | DNA repair
-TP53  | -1.1   | 0.23     | Tumor protein p53 | Apoptosis
-EGFR  | 3.8    | 0.000001 | EGF receptor      | Signaling
-MYC   | 1.9    | 0.04     | MYC proto-oncogene | Cell cycle
-KRAS  | -0.3   | 0.67     | nil               | nil
+Table: 5 rows x 5 cols
+ gene  | log2fc | pval     | full_name          | pathway
+ <str> | <dbl>  | <dbl>    | <str>              | <str>
+ ------+--------+----------+--------------------+-----------
+ BRCA1 | 2.4    | 0.001    | BRCA1 DNA repair   | DNA repair
+ TP53  | -1.1   | 0.23     | Tumor protein p53  | Apoptosis
+ EGFR  | 3.8    | 0.000001 | EGF receptor       | Signaling
+ MYC   | 1.9    | 0.04     | MYC proto-oncogene | Cell cycle
+ KRAS  | -0.3   | 0.67     | nil                | nil
+
 Left join: 5 rows
 ```
 
@@ -559,8 +628,12 @@ println(f"Missing annotations: {nrow(missing)} genes")
 Expected output:
 
 ```
-gene  | log2fc | pval
-KRAS  | -0.3   | 0.67
+Table: 1 rows x 3 cols
+ gene  | log2fc | pval
+ <str> | <dbl>  | <dbl>
+ ------+--------+------
+ KRAS  | -0.3   | 0.67
+
 Missing annotations: 1 genes
 ```
 
@@ -576,11 +649,14 @@ println(has_annotation)
 Expected output:
 
 ```
-gene  | log2fc | pval
-BRCA1 | 2.4    | 0.001
-TP53  | -1.1   | 0.23
-EGFR  | 3.8    | 0.000001
-MYC   | 1.9    | 0.04
+Table: 4 rows x 3 cols
+ gene  | log2fc | pval
+ <str> | <dbl>  | <dbl>
+ ------+--------+---------
+ BRCA1 | 2.4    | 0.001
+ TP53  | -1.1   | 0.23
+ EGFR  | 3.8    | 0.000001
+ MYC   | 1.9    | 0.04
 ```
 
 ### All Join Types at a Glance
@@ -630,11 +706,14 @@ Expected output:
 
 ```
 Long format:
-gene  | sample | expression
-BRCA1 | S1     | 5.2
-BRCA1 | S2     | 8.1
-TP53  | S1     | 3.4
-TP53  | S2     | 7.6
+Table: 4 rows x 3 cols
+ gene  | sample | expression
+ <str> | <str>  | <dbl>
+ ------+--------+-----------
+ BRCA1 | S1     | 5.2
+ BRCA1 | S2     | 8.1
+ TP53  | S1     | 3.4
+ TP53  | S2     | 7.6
 ```
 
 `pivot_wider()` spreads the sample names into columns:
@@ -649,9 +728,12 @@ Expected output:
 
 ```
 Wide format:
-gene  | S1  | S2
-BRCA1 | 5.2 | 8.1
-TP53  | 3.4 | 7.6
+Table: 2 rows x 3 cols
+ gene  | S1    | S2
+ <str> | <dbl> | <dbl>
+ ------+-------+------
+ BRCA1 | 5.2   | 8.1
+ TP53  | 3.4   | 7.6
 ```
 
 The first argument (piped) is the table. The second argument is the column whose values become new column names. The third argument is the column whose values fill those new columns. All other columns (here, `gene`) become the row identifiers.
@@ -670,11 +752,14 @@ Expected output:
 
 ```
 Back to long:
-gene  | sample | expression
-BRCA1 | S1     | 5.2
-BRCA1 | S2     | 8.1
-TP53  | S1     | 3.4
-TP53  | S2     | 7.6
+Table: 4 rows x 3 cols
+ gene  | sample | expression
+ <str> | <str>  | <dbl>
+ ------+--------+-----------
+ BRCA1 | S1     | 5.2
+ BRCA1 | S2     | 8.1
+ TP53  | S1     | 3.4
+ TP53  | S2     | 7.6
 ```
 
 The first argument (piped) is the table. The second argument is a list of column names to gather. The third argument is the name for the new "names" column. The fourth argument is the name for the new "values" column.
@@ -724,11 +809,14 @@ println(numbered)
 Expected output:
 
 ```
-gene  | pval     | row_number
-BRCA1 | 0.001    | 1
-EGFR  | 0.000001 | 2
-MYC   | 0.04     | 3
-TP53  | 0.23     | 4
+Table: 4 rows x 3 cols
+ gene  | pval     | row_number
+ <str> | <dbl>    | <int>
+ ------+----------+-----------
+ BRCA1 | 0.001    | 1
+ EGFR  | 0.000001 | 2
+ MYC   | 0.04     | 3
+ TP53  | 0.23     | 4
 ```
 
 ```bio
@@ -740,11 +828,14 @@ println(ranked)
 Expected output:
 
 ```
-gene  | pval     | rank
-BRCA1 | 0.001    | 2
-EGFR  | 0.000001 | 1
-MYC   | 0.04     | 3
-TP53  | 0.23     | 4
+Table: 4 rows x 3 cols
+ gene  | pval     | rank
+ <str> | <dbl>    | <int>
+ ------+----------+------
+ BRCA1 | 0.001    | 2
+ EGFR  | 0.000001 | 1
+ MYC   | 0.04     | 3
+ TP53  | 0.23     | 4
 ```
 
 ### Cumulative Functions
@@ -765,11 +856,14 @@ println(with_cumsum)
 Expected output:
 
 ```
-gene | count | cumsum
-A    | 10    | 10
-B    | 25    | 35
-C    | 15    | 50
-D    | 30    | 80
+Table: 4 rows x 3 cols
+ gene  | count | count_cumsum
+ <str> | <int> | <int>
+ ------+-------+-------------
+ A     | 10    | 10
+ B     | 25    | 35
+ C     | 15    | 50
+ D     | 30    | 80
 ```
 
 ### Rolling Mean
@@ -793,16 +887,19 @@ println(smoothed)
 Expected output:
 
 ```
-day | value | rolling_mean
-1   | 10.0  | 10.0
-2   | 12.0  | 11.0
-3   | 8.0   | 10.0
-4   | 15.0  | 11.666...
-5   | 11.0  | 11.333...
-6   | 14.0  | 13.333...
+Table: 6 rows x 3 cols
+ day   | value | value_rmean3
+ <int> | <dbl> | <dbl>
+ ------+-------+-------------------
+ 1     | 10.0  | nil
+ 2     | 12.0  | nil
+ 3     | 8.0   | 10.0
+ 4     | 15.0  | 11.666666666666666
+ 5     | 11.0  | 11.333333333333334
+ 6     | 14.0  | 13.333333333333334
 ```
 
-The third argument is the window size. The first few rows use a smaller window (whatever data is available).
+The third argument is the window size. The new column is named after the column and the window (`value_rmean3`). The first two rows are nil: a window of three needs two earlier rows. `cumsum()` and `lag()` name their columns the same way, `count_cumsum` and `expression_lag1`.
 
 ### Lag and Lead
 
@@ -824,11 +921,14 @@ println(with_lag)
 Expected output:
 
 ```
-day | expression | lag
-1   | 2.0        | nil
-2   | 4.5        | 2.0
-3   | 3.8        | 4.5
-4   | 6.1        | 3.8
+Table: 4 rows x 3 cols
+ day   | expression | expression_lag1
+ <int> | <dbl>      | <dbl>
+ ------+------------+----------------
+ 1     | 2.0        | nil
+ 2     | 4.5        | 2.0
+ 3     | 3.8        | 4.5
+ 4     | 6.1        | 3.8
 ```
 
 ---

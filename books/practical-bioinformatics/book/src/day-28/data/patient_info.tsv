@@ -1,0 +1,2 @@
+patient_id	sample_id	indication	gender	age	ordering_physician	report_date	sequencing_platform	mean_coverage	panel
+EDU-2024-001	WES-S-04872	Suspected hereditary cancer syndrome; family history of breast and ovarian cancer	Female	42	Dr. Example (Educational Demo)	2024-11-15	Illumina NovaSeq 6000	250x	MSK-IMPACT 505

@@ -23,7 +23,7 @@ let p_values = range(0, n_genes) |> map(|_| {
 let naive = p_values |> count_if(|p| p < 0.05)
 println(f"  genes with p < 0.05: {naive}")
 println("")
-println(f"Five per cent of {n_genes} is {n_genes / 20}, and that is what we got.")
+println(f"Five per cent of {n_genes} is {idiv(n_genes, 20)}, and that is what we got.")
 println("Every one is a false positive - we generated the data with no effects.")
 println("Publish that list and it is 500 genes, a pathway analysis, and a story.")
 println("")

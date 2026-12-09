@@ -18,18 +18,19 @@ println(rbinom(15, 1, 0.5))
 println("")
 println("== 12 flips of a coin that lands heads 2/3 of the time ==")
 
-# A trap worth hitting once on purpose: `2 / 3` is integer division and gives 0,
-# so this would silently become a coin that never lands heads.
-println(f"2 / 3     = {2 / 3}        <- integer division, wrong here")
-println(f"2.0 / 3.0 = {2.0 / 3.0}")
+# `/` always gives a Float, so `2 / 3` is the probability we want even though
+# both numbers are whole. `idiv` is the whole-number division, when that is the
+# point.
+println(f"2 / 3       = {2 / 3}")
+println(f"idiv(7, 2)  = {idiv(7, 2)}")
 
 set_seed(11)
-println(rbinom(12, 1, 2.0 / 3.0))
+println(rbinom(12, 1, 2 / 3))
 
 println("")
 println("== The same 12 trials, reported as one number ==")
 set_seed(11)
-let successes = rbinom(1, 12, 2.0 / 3.0)
+let successes = rbinom(1, 12, 2 / 3)
 println(successes)
 
 # Nothing changed about the experiment. Only the bookkeeping: instead of

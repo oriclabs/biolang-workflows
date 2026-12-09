@@ -1,0 +1,6 @@
+sample_id,fastq_r1,fastq_r2,condition,patient_id,tissue,expected_status
+CLIN-001,data/fastq/good_001.fastq,data/fastq/good_002.fastq,treatment,PAT-2024-001,tumor_biopsy,pass
+CLIN-002,data/fastq/good_003.fastq,data/fastq/good_004.fastq,treatment,PAT-2024-002,tumor_biopsy,pass
+CLIN-003,data/fastq/good_005.fastq,data/fastq/truncated.fastq,control,PAT-2024-003,blood,fail_truncated
+CLIN-004,data/fastq/empty.fastq,data/fastq/bad_quality.fastq,control,PAT-2024-004,blood,fail_empty_and_lowqual
+CLIN-005,data/fastq/mismatched.fastq,data/fastq/binary_garbage.fastq,treatment,PAT-2024-005,tumor_biopsy,fail_corrupt

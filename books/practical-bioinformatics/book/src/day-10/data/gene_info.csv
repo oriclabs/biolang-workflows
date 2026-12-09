@@ -1,0 +1,21 @@
+gene,full_name,chromosome,gene_type,pathway
+EGFR,Epidermal growth factor receptor,7,protein_coding,RTK signaling
+BRCA1,BRCA1 DNA repair associated,17,protein_coding,DNA repair
+VEGFA,Vascular endothelial growth factor A,6,protein_coding,Angiogenesis
+MYC,MYC proto-oncogene bHLH transcription factor,8,protein_coding,Cell cycle
+PTEN,Phosphatase and tensin homolog,10,protein_coding,PI3K/AKT signaling
+FOXP3,Forkhead box P3,X,protein_coding,Immune regulation
+CDK4,Cyclin dependent kinase 4,12,protein_coding,Cell cycle
+RB1,RB transcriptional corepressor 1,13,protein_coding,Cell cycle
+ERBB2,Erb-b2 receptor tyrosine kinase 2 (HER2),17,protein_coding,RTK signaling
+TP53,Tumor protein p53,17,protein_coding,Apoptosis
+STAT3,Signal transducer and activator of transcription 3,17,protein_coding,JAK-STAT signaling
+KRAS,KRAS proto-oncogene GTPase,12,protein_coding,RAS/MAPK signaling
+APC,APC regulator of WNT signaling pathway,5,protein_coding,WNT signaling
+HOTAIR,HOX transcript antisense RNA,12,lncRNA,Chromatin regulation
+MALAT1,Metastasis associated lung adenocarcinoma transcript 1,11,lncRNA,RNA processing
+CDKN2A,Cyclin dependent kinase inhibitor 2A (p16),9,protein_coding,Cell cycle
+NEAT1,Nuclear paraspeckle assembly transcript 1,11,lncRNA,RNA processing
+PIK3CA,PI3K catalytic subunit alpha,3,protein_coding,PI3K/AKT signaling
+BRAF,B-Raf proto-oncogene serine/threonine kinase,7,protein_coding,RAS/MAPK signaling
+ATM,ATM serine/threonine kinase,11,protein_coding,DNA repair

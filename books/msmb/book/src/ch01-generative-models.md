@@ -86,9 +86,9 @@ product:                                   0.2186231313
 dbinom(4, 15, 0.3):                        0.2186231313
 ```
 
-> **A trap worth hitting on purpose.** In BioLang `2 / 3` is integer division and
-> gives `0`. Written into `rbinom(12, 1, 2 / 3)` it silently becomes a coin that
-> never lands heads — no error, just wrong results. Write `2.0 / 3.0`.
+> **Division gives a Float.** In BioLang `2 / 3` is `0.666…`, even though both
+> numbers are whole, so `rbinom(12, 1, 2 / 3)` is the coin you meant. When you
+> do want whole-number division, `idiv(7, 2)` gives `3`.
 
 ---
 

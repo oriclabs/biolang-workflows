@@ -1,0 +1,82 @@
+gene	category	condition	inheritance
+BRCA1	Hereditary cancer	Hereditary breast/ovarian cancer	AD
+BRCA2	Hereditary cancer	Hereditary breast/ovarian cancer	AD
+TP53	Hereditary cancer	Li-Fraumeni syndrome	AD
+MLH1	Hereditary cancer	Lynch syndrome	AD
+MSH2	Hereditary cancer	Lynch syndrome	AD
+MSH6	Hereditary cancer	Lynch syndrome	AD
+PMS2	Hereditary cancer	Lynch syndrome	AD
+APC	Hereditary cancer	Familial adenomatous polyposis	AD
+MUTYH	Hereditary cancer	MUTYH-associated polyposis	AR
+VHL	Hereditary cancer	Von Hippel-Lindau syndrome	AD
+MEN1	Hereditary cancer	Multiple endocrine neoplasia type 1	AD
+RET	Hereditary cancer	Multiple endocrine neoplasia type 2	AD
+PTEN	Hereditary cancer	PTEN hamartoma tumor syndrome	AD
+RB1	Hereditary cancer	Retinoblastoma	AD
+SDHD	Hereditary cancer	Paraganglioma-pheochromocytoma	AD
+SDHAF2	Hereditary cancer	Paraganglioma-pheochromocytoma	AD
+SDHC	Hereditary cancer	Paraganglioma-pheochromocytoma	AD
+SDHB	Hereditary cancer	Paraganglioma-pheochromocytoma	AD
+STK11	Hereditary cancer	Peutz-Jeghers syndrome	AD
+TSC1	Hereditary cancer	Tuberous sclerosis complex	AD
+TSC2	Hereditary cancer	Tuberous sclerosis complex	AD
+WT1	Hereditary cancer	Wilms tumor	AD
+NF2	Hereditary cancer	Neurofibromatosis type 2	AD
+CDH1	Hereditary cancer	Hereditary diffuse gastric cancer	AD
+BAP1	Hereditary cancer	Tumor predisposition syndrome	AD
+BMPR1A	Hereditary cancer	Juvenile polyposis syndrome	AD
+SMAD4	Hereditary cancer	Juvenile polyposis syndrome	AD
+PALB2	Hereditary cancer	Breast cancer susceptibility	AD
+ATP7B	Hereditary cancer	Wilson disease	AR
+DICER1	Hereditary cancer	DICER1 syndrome	AD
+CDKN2A	Hereditary cancer	Familial melanoma	AD
+FLCN	Hereditary cancer	Birt-Hogg-Dube syndrome	AD
+FH	Hereditary cancer	Hereditary leiomyomatosis and renal cell cancer	AD
+MAX	Hereditary cancer	Paraganglioma-pheochromocytoma	AD
+TMEM127	Hereditary cancer	Paraganglioma-pheochromocytoma	AD
+HOXB13	Hereditary cancer	Hereditary prostate cancer	AD
+DIS3L2	Hereditary cancer	Perlman syndrome	AR
+CHEK2	Hereditary cancer	Breast cancer susceptibility	AD
+ATM	Hereditary cancer	Breast cancer susceptibility	AD
+MYH7	Cardiomyopathy	Hypertrophic cardiomyopathy	AD
+MYBPC3	Cardiomyopathy	Hypertrophic cardiomyopathy	AD
+TNNT2	Cardiomyopathy	Hypertrophic cardiomyopathy	AD
+TNNI3	Cardiomyopathy	Hypertrophic cardiomyopathy	AD
+TPM1	Cardiomyopathy	Hypertrophic cardiomyopathy	AD
+MYL3	Cardiomyopathy	Hypertrophic cardiomyopathy	AD
+ACTC1	Cardiomyopathy	Hypertrophic cardiomyopathy	AD
+PRKAG2	Cardiomyopathy	Hypertrophic cardiomyopathy	AD
+GLA	Cardiomyopathy	Fabry disease	XL
+MYL2	Cardiomyopathy	Hypertrophic cardiomyopathy	AD
+LMNA	Cardiomyopathy	Dilated cardiomyopathy	AD
+FLNC	Cardiomyopathy	Dilated cardiomyopathy	AD
+TTN	Cardiomyopathy	Dilated cardiomyopathy	AD
+RYR2	Arrhythmia	Catecholaminergic polymorphic VT	AD
+PKP2	Arrhythmia	Arrhythmogenic right ventricular cardiomyopathy	AD
+DSP	Arrhythmia	Arrhythmogenic cardiomyopathy	AD
+DSC2	Arrhythmia	Arrhythmogenic cardiomyopathy	AD
+TMEM43	Arrhythmia	Arrhythmogenic cardiomyopathy	AD
+DSG2	Arrhythmia	Arrhythmogenic cardiomyopathy	AD
+KCNQ1	Arrhythmia	Long QT syndrome type 1	AD
+KCNH2	Arrhythmia	Long QT syndrome type 2	AD
+SCN5A	Arrhythmia	Long QT / Brugada syndrome	AD
+LDLR	Cardiovascular	Familial hypercholesterolemia	AD/AR
+APOB	Cardiovascular	Familial hypercholesterolemia	AD
+PCSK9	Cardiovascular	Familial hypercholesterolemia	AD
+FBN1	Aortopathy	Marfan syndrome	AD
+TGFBR1	Aortopathy	Loeys-Dietz syndrome	AD
+TGFBR2	Aortopathy	Loeys-Dietz syndrome	AD
+SMAD3	Aortopathy	Loeys-Dietz syndrome	AD
+ACTA2	Aortopathy	Familial thoracic aortic aneurysm	AD
+MYH11	Aortopathy	Familial thoracic aortic aneurysm	AD
+COL3A1	Connective tissue	Ehlers-Danlos syndrome vascular type	AD
+OTC	Metabolic	Ornithine transcarbamylase deficiency	XL
+GAA	Metabolic	Pompe disease	AR
+BTD	Metabolic	Biotinidase deficiency	AR
+RPE65	Vision	Leber congenital amaurosis / retinitis pigmentosa	AR
+HFE	Metabolic	Hereditary hemochromatosis	AR
+CACNA1A	Neurological	Familial hemiplegic migraine	AD
+TRDN	Arrhythmia	Catecholaminergic polymorphic VT	AR
+CASQ2	Arrhythmia	Catecholaminergic polymorphic VT	AR
+TTR	Amyloidosis	Hereditary transthyretin amyloidosis	AD
+HBB	Hemoglobinopathy	Sickle cell disease / beta-thalassemia	AR

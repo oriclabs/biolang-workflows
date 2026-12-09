@@ -13,14 +13,8 @@ from typing import Any, Callable, TypeVar
 
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(message)s",
-    handlers=[
-        logging.FileHandler("data/output/pipeline.log"),
-        logging.StreamHandler(),
-    ],
-)
+# Errors are logged with timestamps to data/output/pipeline.log (set up in
+# main); the terminal gets one plain line per file.
 logger = logging.getLogger(__name__)
 
 T = TypeVar("T")
@@ -72,9 +66,13 @@ def parse_fastq(path: str) -> list[dict]:
         lines = [line.rstrip("\n") for line in f if line.strip()]
 
     i = 0
-    while i + 3 < len(lines):
+    while i < len(lines):
         if not lines[i].startswith("@"):
             raise DataError(f"Expected @ at line {i + 1}, got: {lines[i][:20]}")
+        if i + 3 >= len(lines):
+            raise DataError(f"Record at line {i + 1} is truncated")
+        if not lines[i + 2].startswith("+"):
+            raise DataError(f"Expected + at line {i + 3}, got: {lines[i + 2][:20]}")
         record = {
             "id": lines[i][1:],
             "sequence": lines[i + 1],
@@ -151,31 +149,39 @@ def process_file(path: str, error_log: ErrorLog) -> dict | None:
 
     try:
         validate_fastq_file(path)
-    except (FileNotFoundError, ValueError) as e:
+    except FileNotFoundError as e:
         error_log.log(filename, "ERROR", str(e))
+        print(f"  {filename}: failed (see error log)")
+        return None
+    except ValueError:
+        error_log.log(filename, "WARN", "Empty file, skipping")
+        print(f"  {filename}: skipped (empty file)")
         return None
 
     try:
         records = parse_fastq(path)
     except DataError as e:
         error_log.log(filename, "ERROR", f"FASTQ parse failed: {e}")
+        print(f"  {filename}: failed (not valid FASTQ)")
         return None
     except Exception as e:
-        error_log.log(filename, "ERROR", f"Unexpected read error: {e}")
+        error_log.log(filename, "ERROR", f"Processing failed: {e}")
+        print(f"  {filename}: failed (see error log)")
         return None
 
     if len(records) == 0:
         error_log.log(filename, "WARN", "No records found, skipping")
+        print(f"  {filename}: skipped (no FASTQ records)")
         return None
 
     valid = [r for r in records if len(r["sequence"]) == len(r["quality"])]
+    filtered = quality_filter(valid, min_qual=20)
+    print(f"  {filename}: {len(records)} records, {len(valid)} valid, {len(filtered)} passed QC")
     if len(valid) < len(records):
         dropped = len(records) - len(valid)
         error_log.log(
             filename, "WARN", f"{dropped} records had seq/qual length mismatch"
         )
-
-    filtered = quality_filter(valid, min_qual=20)
     if len(filtered) == 0:
         error_log.log(filename, "WARN", "All records filtered out by quality threshold")
 
@@ -187,8 +193,8 @@ def process_file(path: str, error_log: ErrorLog) -> dict | None:
         "total_records": len(records),
         "valid_records": len(valid),
         "passed_qc": len(filtered),
-        "pct_passed": (len(filtered) * 100 // len(valid)) if valid else 0,
-        "mean_gc": round(mean_gc, 4),
+        "pct_passed": (len(filtered) * 100 / len(valid)) if valid else 0,
+        "mean_gc": mean_gc,
     }
 
 
@@ -196,7 +202,7 @@ def summarize_run(
     total: int, successes: int, failures: int, error_log: ErrorLog
 ) -> dict:
     """Generate pipeline run summary."""
-    success_rate = (successes * 100 // total) if total > 0 else 0
+    success_rate = (successes * 100 / total) if total > 0 else 0
     if failures == 0:
         status = "COMPLETE"
     elif success_rate > 90:
@@ -218,6 +224,11 @@ def main():
     input_dir = "data/fastq"
     output_dir = "data/output"
     os.makedirs(output_dir, exist_ok=True)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        handlers=[logging.FileHandler(f"{output_dir}/pipeline.log")],
+    )
 
     error_log = ErrorLog()
     results = []
@@ -235,8 +246,9 @@ def main():
         logger.error(f"No FASTQ files found in {input_dir}")
         sys.exit(1)
 
+    print(f"Processing {len(files)} FASTQ files from {input_dir}")
     for filename in files:
-        path = os.path.join(input_dir, filename)
+        path = f"{input_dir}/{filename}"
         result = process_file(path, error_log)
         if result is not None:
             results.append(result)
@@ -261,6 +273,14 @@ def main():
     with open(os.path.join(output_dir, "summary.json"), "w") as f:
         json.dump(summary, f, indent=2)
 
+    print()
+    print(f"Error log: {len(error_log.entries)} entries ({output_dir}/error_log.csv)")
+    for e in error_log.entries:
+        print(f"  {e['severity']}  {e['source']}: {e['message']}")
+    print()
+    print(f"Summary: {summary['succeeded']}/{summary['total_samples']} files processed, "
+          f"{summary['failed']} failed ({summary['success_rate_pct']}% success)")
+    print(f"Status: {summary['status']}")
     logger.info(
         f"Pipeline {summary['status']}: "
         f"{summary['succeeded']}/{summary['total_samples']} samples processed"

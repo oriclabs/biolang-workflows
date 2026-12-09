@@ -62,14 +62,14 @@ Expected output (approximate --- NCBI data is updated regularly):
 
 ```
 Symbol: BRCA1
-Name: BRCA1 DNA repair associated
+Name: BRCA1
 Description: BRCA1 DNA repair associated
 Chromosome: 17
 Location: 17q21.31
 Organism: Homo sapiens
 ```
 
-`ncbi_gene()` returns a record with fields: `id`, `symbol`, `name`, `description`, `organism`, `chromosome`, `location`, `summary`. When the search matches a single gene, you get the full record directly. When it matches multiple genes, you get a list of NCBI Gene IDs.
+`ncbi_gene()` returns a record with fields: `id`, `symbol`, `name`, `description`, `organism`, `chromosome`, `location`, `summary`. NCBI's `name` is the official symbol again; the full gene name is in `description`. When the search matches a single gene, you get the full record directly. When it matches multiple genes, you get a list of NCBI Gene IDs.
 
 ### Searching NCBI Databases
 
@@ -108,7 +108,7 @@ Retrieve a sequence by its accession number:
 # Fetch BRCA1 mRNA sequence (RefSeq accession)
 let fasta = ncbi_sequence("NM_007294")
 println(f"Sequence (first 100 chars):")
-println(fasta |> take(200))
+println(substr(fasta, 0, 100))
 ```
 
 `ncbi_sequence()` returns the raw FASTA text. You can parse it further or write it to a file.
@@ -143,7 +143,7 @@ Ensembl ID: ENSG00000012048
 Symbol: BRCA1
 Biotype: protein_coding
 Chromosome: 17
-Start: 43044295
+Start: 43044292
 End: 43170245
 Strand: -1
 ```
@@ -164,7 +164,7 @@ let gene = ensembl_symbol("homo_sapiens", "BRCA1")
 # Get the protein sequence
 let protein = ensembl_sequence(gene.canonical_transcript, "protein")
 println(f"Protein length: {len(protein.seq)} amino acids")
-println(f"First 50 aa: {protein.seq |> take(50)}")
+println(f"First 50 aa: {substr(protein.seq, 0, 50)}")
 
 # Get the coding sequence (CDS)
 let cds = ensembl_sequence(gene.canonical_transcript, "cds")
@@ -183,7 +183,7 @@ One of Ensembl's most powerful features is VEP --- the Variant Effect Predictor.
 # requires: internet connection
 
 # Predict the effect of a BRCA1 variant (HGVS notation)
-let results = ensembl_vep("17:g.43091434G>A")
+let results = ensembl_vep("17:g.43091434C>T")
 for r in results {
     println(f"Alleles: {r.allele_string}")
     println(f"Most severe: {r.most_severe_consequence}")
@@ -195,7 +195,7 @@ for r in results {
 }
 ```
 
-VEP accepts HGVS notation (e.g., `"17:g.43091434G>A"`) and returns a list of result records, each containing transcript-level consequence predictions with impact severity (HIGH, MODERATE, LOW, MODIFIER).
+VEP accepts HGVS notation (e.g., `"17:g.43091434C>T"`; the reference base must match the genome's forward strand, or Ensembl refuses the variant) and returns a list of result records, each containing transcript-level consequence predictions with impact severity (HIGH, MODERATE, LOW, MODIFIER).
 
 ---
 
@@ -222,14 +222,14 @@ println(f"Function: {entry.function}")
 Expected output (approximate):
 
 ```
-Name: BRCA1_HUMAN
-Organism: Homo sapiens (Human)
+Name: Breast cancer type 1 susceptibility protein
+Organism: Homo sapiens
 Length: 1863 aa
-Gene names: ["BRCA1", "RNF53"]
-Function: E3 ubiquitin-protein ligase that...
+Gene names: [BRCA1]
+Function: E3 ubiquitin-protein ligase that specifically mediates the formation of 'Lys-6'-linked polyubiquitin chains...
 ```
 
-`uniprot_entry()` returns a record with `accession`, `name`, `organism`, `sequence_length`, `gene_names` (a list), and `function`.
+`uniprot_entry()` returns a record with `accession`, `name` (the recommended protein name), `organism`, `sequence_length`, `gene_names` (a list), and `function`.
 
 ### Searching UniProt
 
@@ -321,7 +321,7 @@ for r in results |> take(5) {
 # Get detailed entry for human BRCA1
 let entry = kegg_get("hsa:672")
 println(f"KEGG entry (first 500 chars):")
-println(entry |> take(500))
+println(substr(entry, 0, 500))
 ```
 
 `kegg_get()` returns the raw KEGG flat-file text for any KEGG identifier. KEGG IDs use an organism prefix: `hsa` for Homo sapiens, `mmu` for Mus musculus, etc.
@@ -358,7 +358,7 @@ The Protein Data Bank (PDB) contains experimentally determined 3D structures of 
 ```bio
 # requires: internet connection
 
-# Get information about BRCA1 BRCT domain structure
+# Get information about the BRCA1/BARD1 RING-domain structure
 let structure = pdb_entry("1JM7")
 println(f"Title: {structure.title}")
 println(f"Method: {structure.method}")
@@ -370,14 +370,14 @@ println(f"Organism: {structure.organism}")
 Expected output (approximate):
 
 ```
-Title: Crystal structure of the BRCT repeat region from...
-Method: X-RAY DIFFRACTION
-Resolution: 2.5
-Release date: 2001-07-06
+Title: Solution structure of the BRCA1/BARD1 RING-domain heterodimer
+Method: SOLUTION NMR
+Resolution: nil
+Release date: 2001-10-03T00:00:00.000+00:00
 Organism: Homo sapiens
 ```
 
-`pdb_entry()` returns a record with `id`, `title`, `method`, `resolution` (may be nil for NMR structures), `release_date`, and `organism`.
+1JM7 was solved by NMR, so it has no resolution. `pdb_entry()` returns a record with `id`, `title`, `method`, `resolution` (may be nil for NMR structures), `release_date`, and `organism`.
 
 ### Searching for Structures
 
@@ -430,10 +430,14 @@ STRING (Search Tool for Recurring Instances of Neighbouring Genes) maps known an
 # Get interaction partners for BRCA1
 # string_network takes a list of protein identifiers and a species taxonomy ID
 let network = string_network(["BRCA1"], 9606)
-println(f"Interaction partners: {len(network)}")
+println(f"Interactions in the network: {len(network)}")
+
+# The network also links the partners to each other; keep BRCA1's own edges
+let direct = network |> filter(|n| n.protein_a == "BRCA1" or n.protein_b == "BRCA1")
+println(f"Interaction partners: {len(direct)}")
 
 # Show top interactors by score
-let top = network
+let top = direct
     |> sort_by(|n| n.score)
     |> reverse()
     |> take(5)
@@ -442,6 +446,20 @@ for partner in top {
     println(f"  {partner.protein_a} <-> {partner.protein_b}: score={partner.score}")
 }
 ```
+
+Expected output (approximate):
+
+```
+Interactions in the network: 36
+Interaction partners: 10
+  NBN <-> BRCA1: score=0.999
+  EP300 <-> BRCA1: score=0.999
+  CREBBP <-> BRCA1: score=0.999
+  PALB2 <-> BRCA1: score=0.999
+  BARD1 <-> BRCA1: score=0.999
+```
+
+STRING returns BRCA1's ten strongest partners together with the interactions among those partners, which is why the network has more edges than BRCA1 has partners.
 
 Note that `string_network()` takes a **list** of protein identifiers (not a single string) and a species taxonomy ID. Common taxonomy IDs: 9606 (human), 10090 (mouse), 7955 (zebrafish), 6239 (C. elegans), 7227 (D. melanogaster).
 
@@ -580,15 +598,14 @@ The real power of programmatic database access is **cross-referencing**. A singl
 
 > **Requires CLI:** This example uses network APIs not available in the browser. Run with `bl run`.
 
-```text
-# Conceptual or diagnostic example; not directly executable.
+```bio
 # requires: internet connection
 # optional: NCBI_API_KEY for higher rate limits
 
 fn gene_profile(symbol) {
-    println(f"\n{'=' * 50}")
+    println(f"\n{"=" * 50}")
     println(f"  Gene Profile: {symbol}")
-    println(f"{'=' * 50}")
+    println(f"{"=" * 50}")
 
     # NCBI: basic gene info
     let gene = ncbi_gene(symbol)
@@ -608,8 +625,8 @@ fn gene_profile(symbol) {
     let protein = ensembl_sequence(ens.canonical_transcript, "protein")
     println(f"  Protein: {len(protein.seq)} amino acids")
 
-    # UniProt: function
-    let results = uniprot_search(f"{symbol} AND organism_name:human", 1)
+    # UniProt: function (the reviewed human entry whose gene is exactly this symbol)
+    let results = uniprot_search(f"gene_exact:{symbol} AND organism_id:9606 AND reviewed:true", 1)
     if len(results) > 0 {
         let entry = results |> first()
         println(f"\n[UniProt]")
@@ -620,14 +637,16 @@ fn gene_profile(symbol) {
 
     # STRING: interactions
     let network = string_network([symbol], 9606)
+    let partners = network |> filter(|n| n.protein_a == symbol or n.protein_b == symbol)
     println(f"\n[STRING]")
-    println(f"  Interaction partners: {len(network)}")
-    let top3 = network
+    println(f"  Interaction partners: {len(partners)}")
+    let top3 = partners
         |> sort_by(|n| n.score)
         |> reverse()
         |> take(3)
-    for partner in top3 {
-        println(f"    {partner.protein_b}: {partner.score}")
+    for edge in top3 {
+        let other = if edge.protein_a == symbol { edge.protein_b } else { edge.protein_a }
+        println(f"    {other}: {edge.score}")
     }
 
     # PDB: structures
@@ -643,7 +662,7 @@ fn gene_profile(symbol) {
         println(f"    {p.name}")
     }
 
-    sleep(1)  # respect rate limits between genes
+    sleep(1000)  # milliseconds: respect rate limits between genes
 }
 ```
 
@@ -678,17 +697,18 @@ for symbol in genes {
     let ens = ensembl_symbol("homo_sapiens", symbol)
     let protein = ensembl_sequence(ens.canonical_transcript, "protein")
     let network = string_network([symbol], 9606)
+    let partners = network |> filter(|n| n.protein_a == symbol or n.protein_b == symbol)
     let pathways = reactome_pathways(symbol)
 
     rows = push(rows, {
         gene: symbol,
         chromosome: gene.chromosome,
         protein_length: len(protein.seq),
-        interactions: len(network),
+        interactions: len(partners),
         pathways: len(pathways)
     })
 
-    sleep(0.5)  # be respectful
+    sleep(500)  # milliseconds: be respectful
 }
 
 let results = rows |> to_table()
@@ -698,14 +718,18 @@ println(results)
 Expected output (approximate):
 
 ```
-gene   | chromosome | protein_length | interactions | pathways
--------|------------|----------------|--------------|--------
-BRCA1  | 17         | 1863           | 10           | 25
-TP53   | 17         | 393            | 10           | 18
-EGFR   | 7          | 1210           | 10           | 30
-KRAS   | 12         | 189            | 10           | 22
-MYC    | 8          | 439            | 10           | 15
+Table: 5 rows x 5 cols
+ gene  | chromosome | protein_length | interactions | pathways
+ <str> | <str>      | <int>          | <int>        | <int>
+ ------+------------+----------------+--------------+---------
+ BRCA1 | 17         | 1863           | 10           | 23
+ TP53  | 17         | 393            | 10           | 55
+ EGFR  | 7          | 1210           | 10           | 54
+ KRAS  | 12         | 188            | 10           | 5
+ MYC   | 8          | 454            | 10           | 31
 ```
+
+STRING gives each gene its ten strongest partners by default, so the interactions column is 10 throughout. The protein lengths are those of Ensembl's canonical transcripts.
 
 ---
 
@@ -757,7 +781,7 @@ let results = []
 for gene in genes {
     let info = ncbi_gene(gene)
     results = push(results, {gene: gene, chrom: info.chromosome, desc: info.description})
-    sleep(0.5)  # be respectful
+    sleep(500)  # milliseconds: be respectful
 }
 
 let results_table = results |> to_table()
@@ -768,7 +792,7 @@ println(results_table)
 
 1. **Cache results** --- if you are going to query the same gene repeatedly during development, save the result to a variable or file instead of calling the API each time.
 
-2. **Use `sleep()` in loops** --- add at least 0.3--0.5 seconds between requests when iterating over a list of genes.
+2. **Use `sleep()` in loops** --- add at least 0.3--0.5 seconds between requests (`sleep` counts milliseconds, so `sleep(500)` is half a second) when iterating over a list of genes.
 
 3. **Handle errors gracefully** --- API calls can fail due to network issues, maintenance windows, or invalid identifiers. Use `try/catch` for production scripts.
 
@@ -788,13 +812,13 @@ let results = []
 let errors = []
 
 for gene in genes {
-    let result = try {
+    try {
         let info = ncbi_gene(gene)
-        push(results, {gene: gene, chrom: info.chromosome})
+        results = push(results, {gene: gene, chrom: info.chromosome})
     } catch e {
-        push(errors, {gene: gene, error: e})
+        errors = push(errors, {gene: gene, error: e})
     }
-    sleep(0.5)
+    sleep(500)
 }
 
 println(f"Successful: {len(results)}")
@@ -803,6 +827,8 @@ for err in errors {
     println(f"  {err.gene}: {err.error}")
 }
 ```
+
+`push()` returns a new list rather than changing the old one, which is why each branch assigns its result back. `ncbi_gene("INVALID_GENE")` does not fail by itself: it finds no gene and returns an empty list of IDs, and reading `.chromosome` from that list is the error the `catch` receives.
 
 ---
 

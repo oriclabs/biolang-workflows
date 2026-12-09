@@ -1,19 +1,52 @@
 #!/usr/bin/env Rscript
 # Day 13: Gene Expression and RNA-seq — R equivalent
 #
-# Uses DESeq2 for differential expression and edgeR for normalization.
-# Falls back to base R t-tests if Bioconductor packages are unavailable.
+# Uses base R: per-gene Welch t-tests and Benjamini-Hochberg correction,
+# the analysis BioLang's diff_expr() runs. For real experiments DESeq2 or
+# edgeR model counts properly (negative binomial) and give other numbers.
 #
 # Usage:
 #   cd days/day-13
 #   Rscript scripts/analysis.R
 
+# A float written the way BioLang prints it: the fewest digits that read
+# back as the same number, never in e-notation, 1.0 rather than 1, NA as nil
+num <- function(x) vapply(x, function(v) {
+  if (is.na(v)) return("nil")
+  if (is.finite(v) && v == round(v) && abs(v) < 1e15) return(sprintf("%.1f", v))
+  for (d in 15:17) if (as.numeric(sprintf("%.*g", d, v)) == v) break
+  trimws(formatC(v, digits = d, format = "fg"))
+}, "")
+
+# Print a data frame the way BioLang prints a table
+print_table <- function(df) {
+  df <- as.data.frame(df)
+  tag <- function(x) {
+    if (is.logical(x)) "<bool>" else if (is.integer(x)) "<int>"
+    else if (is.numeric(x)) "<dbl>" else "<str>"
+  }
+  show <- function(x) {
+    if (is.logical(x)) tolower(x) else if (is.double(x)) num(x) else as.character(x)
+  }
+  header <- names(df)
+  types <- vapply(df, tag, "")
+  cells <- lapply(df, show)
+  widths <- pmax(nchar(header), nchar(types), vapply(cells, function(x) max(0L, nchar(x)), 0L))
+  line <- function(v) sub(" +$", "", paste(sprintf(" %-*s ", widths, v), collapse = "|"))
+  cat(sprintf("Table: %d rows x %d cols\n", nrow(df), ncol(df)))
+  cat(line(header), "\n", line(types), "\n", sep = "")
+  rule <- paste(strrep("-", widths + 2), collapse = "+")
+  cat(" ", substr(rule, 2, nchar(rule) - 1), "\n", sep = "")
+  for (i in seq_len(nrow(df))) cat(line(vapply(cells, `[`, "", i)), "\n", sep = "")
+  cat("\n")
+}
+
 cat("=== Step 1: Loading Count Matrix ===\n")
 
 counts <- read.csv("data/counts.csv", stringsAsFactors = FALSE)
 cat(sprintf("Genes: %d\n", nrow(counts)))
-cat(sprintf("Columns: %s\n", paste(colnames(counts), collapse = ", ")))
-print(head(counts, 5))
+cat(sprintf("Columns: %s\n", paste0("[", paste(colnames(counts), collapse = ", "), "]")))
+print_table(head(counts, 5))
 cat("\n")
 
 # ── Step 2: Library Sizes ─────────────────────────────────────────────────
@@ -23,9 +56,9 @@ cat("=== Step 2: Library Sizes ===\n")
 samples <- c("normal_1", "normal_2", "normal_3", "tumor_1", "tumor_2", "tumor_3")
 lib_sizes <- data.frame(
   sample = samples,
-  total = colSums(counts[, samples])
+  total = as.integer(colSums(counts[, samples]))
 )
-print(lib_sizes)
+print_table(lib_sizes)
 cat("\n")
 
 # ── Step 3: CPM Normalization ─────────────────────────────────────────────
@@ -35,19 +68,12 @@ cat("=== Step 3: CPM Normalization ===\n")
 count_matrix <- as.matrix(counts[, samples])
 rownames(count_matrix) <- counts$gene
 
-# Manual CPM
+# CPM = count / total reads in the sample x 1,000,000 (edgeR::cpm() gives the same)
 cpm_manual <- sweep(count_matrix, 2, colSums(count_matrix), "/") * 1e6
 
-# If edgeR is available, compare
-if (requireNamespace("edgeR", quietly = TRUE)) {
-  library(edgeR)
-  cpm_edger <- cpm(count_matrix)
-  cat("CPM (edgeR, first 5 genes):\n")
-  print(round(cpm_edger[1:5, ], 1))
-} else {
-  cat("CPM (manual, first 5 genes):\n")
-  print(round(cpm_manual[1:5, ], 1))
-}
+cat("CPM normalized (first 5 genes):\n")
+print_table(data.frame(gene = counts$gene, round(cpm_manual, 1))[1:5, ])
+cat(sprintf("cpm() for BRCA1 in normal_1: %s\n", num(round(cpm_manual["BRCA1", "normal_1"], 1))))
 cat("\n")
 
 # ── Step 4: TPM Normalization ─────────────────────────────────────────────
@@ -65,7 +91,7 @@ rpk <- sweep(count_matrix, 1, lengths_kb, "/")
 tpm_matrix <- sweep(rpk, 2, colSums(rpk), "/") * 1e6
 
 cat("TPM normalized (first 5 genes):\n")
-print(round(tpm_matrix[1:5, ], 1))
+print_table(data.frame(gene = counts$gene, round(tpm_matrix, 1))[1:5, ])
 cat("\n")
 
 # ── Step 5: Mean Expression per Condition ─────────────────────────────────
@@ -80,7 +106,7 @@ gene_means <- data.frame(
   normal_mean = round(rowMeans(count_matrix[, normals]), 1),
   tumor_mean = round(rowMeans(count_matrix[, tumors]), 1)
 )
-print(gene_means)
+print_table(gene_means)
 cat("\n")
 
 # ── Step 6: Fold Change ──────────────────────────────────────────────────
@@ -98,62 +124,36 @@ fc_table <- data.frame(
   log2fc = round(log2fc, 2)
 )
 cat("Fold changes (first 10):\n")
-print(head(fc_table, 10))
+print_table(head(fc_table, 10))
 cat("\n")
 
 # ── Step 7: Differential Expression ─────────────────────────────────────
 
 cat("=== Step 7: Differential Expression ===\n")
 
-# Try DESeq2 first, fall back to t-test
-if (requireNamespace("DESeq2", quietly = TRUE)) {
-  library(DESeq2)
+# Welch's t-test per gene (t.test() does not assume equal variances), as
+# BioLang's diff_expr() runs it; log2 fold change with a pseudocount of 1
+pvalues <- sapply(seq_len(nrow(count_matrix)), function(i) {
+  t.test(count_matrix[i, normals], count_matrix[i, tumors])$p.value
+})
 
-  col_data <- data.frame(
-    condition = factor(c(rep("normal", 3), rep("tumor", 3))),
-    row.names = samples
-  )
+de <- data.frame(
+  gene = counts$gene,
+  log2fc = log2((tumor_means + 1) / (normal_means + 1)),
+  pvalue = pvalues,
+  padj = p.adjust(pvalues, method = "BH"),
+  mean_a = normal_means,
+  mean_b = tumor_means
+)
 
-  dds <- DESeqDataSetFromMatrix(
-    countData = count_matrix,
-    colData = col_data,
-    design = ~ condition
-  )
-  dds$condition <- relevel(dds$condition, ref = "normal")
-  dds <- DESeq(dds, quiet = TRUE)
-  res <- results(dds, contrast = c("condition", "tumor", "normal"))
-
-  de <- data.frame(
-    gene = rownames(res),
-    log2fc = round(res$log2FoldChange, 2),
-    pvalue = res$pvalue,
-    padj = res$padj,
-    mean_ctrl = round(normal_means, 1),
-    mean_treat = round(tumor_means, 1)
-  )
-  de <- de[order(de$pvalue), ]
-  cat("DE results (DESeq2):\n")
-} else {
-  # Fallback: per-gene t-test
-  pvalues <- sapply(1:nrow(count_matrix), function(i) {
-    t.test(count_matrix[i, tumors], count_matrix[i, normals])$p.value
-  })
-  padj <- p.adjust(pvalues, method = "BH")
-
-  de <- data.frame(
-    gene = counts$gene,
-    log2fc = round(log2fc, 2),
-    pvalue = pvalues,
-    padj = padj,
-    mean_ctrl = round(normal_means, 1),
-    mean_treat = round(tumor_means, 1)
-  )
-  de <- de[order(de$pvalue), ]
-  cat("DE results (t-test + BH correction):\n")
+# Round the columns of the DE table, for display
+show_de <- function(table) {
+  transform(table, log2fc = round(log2fc, 2), pvalue = round(pvalue, 6),
+            padj = round(padj, 6), mean_a = round(mean_a, 1), mean_b = round(mean_b, 1))
 }
 
-cat(sprintf("Total: %d genes\n", nrow(de)))
-print(head(de, 5))
+cat(sprintf("DE results: %d genes\n", nrow(de)))
+print_table(show_de(head(de, 5)))
 cat("\n")
 
 # ── Step 8: Filter Significant Results ───────────────────────────────────
@@ -161,10 +161,10 @@ cat("\n")
 cat("=== Step 8: Significant DE Genes ===\n")
 
 significant <- de[!is.na(de$padj) & de$padj < 0.05 & abs(de$log2fc) > 1.0, ]
-significant <- significant[order(significant$padj), ]
+significant <- significant[order(significant$padj), ]  # order() is stable
 
 cat(sprintf("Significant DE genes (|log2FC| > 1, padj < 0.05): %d\n", nrow(significant)))
-print(significant)
+print_table(show_de(significant))
 
 up <- sum(significant$log2fc > 0)
 down <- sum(significant$log2fc < 0)
@@ -180,39 +180,32 @@ raw_pvals <- c(0.001, 0.01, 0.03, 0.04, 0.049, 0.06, 0.1)
 adj <- p.adjust(raw_pvals, method = "BH")
 cat("Raw vs Adjusted p-values:\n")
 for (i in seq_along(raw_pvals)) {
-  cat(sprintf("  %s -> %s\n", raw_pvals[i], round(adj[i], 4)))
+  cat(sprintf("  %s -> %s\n", raw_pvals[i], num(round(adj[i], 4))))
 }
 cat("\n")
 
-# ── Step 10: Volcano Plot ───────────────────────────────────────────────
+# ── Step 10: Visualization ───────────────────────────────────────────────
 
-cat("=== Step 10: Volcano Plot ===\n")
+cat("=== Step 10: Visualization ===\n")
+dir.create("results", showWarnings = FALSE)
 
-if (!is.na(de$padj[1])) {
-  png("results/volcano_plot.png", width = 800, height = 600)
+cat("Generating volcano plot...\n")
+svg("results/volcano.svg", width = 8, height = 6)
+hit <- de$padj < 0.05 & abs(de$log2fc) > 1
+plot(de$log2fc, -log10(de$padj), col = ifelse(hit, "firebrick", "gray"), pch = 16,
+     xlab = "log2 fold change", ylab = "-log10 adjusted p", main = "Tumor vs Normal DE")
+abline(v = c(-1, 1), lty = 2)
+abline(h = -log10(0.05), lty = 2)
+invisible(dev.off())
 
-  de_plot <- de[!is.na(de$padj), ]
-  colors <- ifelse(de_plot$padj < 0.05 & de_plot$log2fc > 1, "red",
-            ifelse(de_plot$padj < 0.05 & de_plot$log2fc < -1, "blue", "gray"))
-
-  plot(de_plot$log2fc, -log10(de_plot$pvalue),
-       col = colors, pch = 16, cex = 1.5,
-       xlab = "log2 Fold Change",
-       ylab = "-log10(p-value)",
-       main = "Tumor vs Normal DE")
-  abline(v = c(-1, 1), lty = 2, col = "darkgray")
-  abline(h = -log10(0.05), lty = 2, col = "darkgray")
-
-  # Label significant genes
-  sig_plot <- de_plot[de_plot$padj < 0.05 & abs(de_plot$log2fc) > 1, ]
-  text(sig_plot$log2fc, -log10(sig_plot$pvalue),
-       labels = sig_plot$gene, pos = 3, cex = 0.7)
-
-  dev.off()
-  cat("Saved results/volcano_plot.png\n")
-} else {
-  cat("Skipping plot (no adjusted p-values)\n")
-}
+# The MA plot's x-axis is mean expression across both groups
+cat("Generating MA plot...\n")
+svg("results/ma_plot.svg", width = 8, height = 6)
+plot((de$mean_a + de$mean_b) / 2, de$log2fc, pch = 16, col = "gray",
+     xlab = "base_mean", ylab = "log2 fold change", main = "Tumor vs Normal MA plot")
+abline(h = 0)
+invisible(dev.off())
+cat("Saved results/volcano.svg and results/ma_plot.svg\n")
 cat("\n")
 
 # ── Step 11: Export Results ──────────────────────────────────────────────
@@ -222,7 +215,9 @@ cat("=== Step 11: Export Results ===\n")
 write.csv(significant, "results/significant_genes.csv", row.names = FALSE)
 cat(sprintf("Saved %d significant genes to results/significant_genes.csv\n", nrow(significant)))
 
-write.csv(fc_table, "results/fold_changes.csv", row.names = FALSE)
+write.csv(data.frame(gene = counts$gene, normal_mean = normal_means,
+                     tumor_mean = tumor_means, log2fc = log2fc),
+          "results/fold_changes.csv", row.names = FALSE)
 cat(sprintf("Saved fold changes for %d genes to results/fold_changes.csv\n", nrow(fc_table)))
 
 cat("\n=== Pipeline complete ===\n")

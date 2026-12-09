@@ -1,0 +1,17 @@
+##gff-version 3
+##source=NCBI_RefSeq_GRCh38
+chr17	RefSeq	gene	43044295	43125483	.	-	.	ID=gene-BRCA1;Name=BRCA1;gene_id "672"; gene_name "BRCA1"
+chr17	RefSeq	mRNA	43044295	43125483	.	-	.	ID=rna-NM_007294.4;Parent=gene-BRCA1;gene_name "BRCA1"
+chr17	RefSeq	exon	43124017	43125483	.	-	.	Parent=rna-NM_007294.4;gene_name "BRCA1"; exon_number "1"
+chr17	RefSeq	exon	43115726	43115779	.	-	.	Parent=rna-NM_007294.4;gene_name "BRCA1"; exon_number "2"
+chr17	RefSeq	exon	43104867	43104956	.	-	.	Parent=rna-NM_007294.4;gene_name "BRCA1"; exon_number "3"
+chr17	RefSeq	exon	43104122	43104261	.	-	.	Parent=rna-NM_007294.4;gene_name "BRCA1"; exon_number "4"
+chr17	RefSeq	exon	43091435	43094860	.	-	.	Parent=rna-NM_007294.4;gene_name "BRCA1"; exon_number "11"
+chr17	RefSeq	CDS	43124017	43124115	.	-	0	Parent=rna-NM_007294.4;gene_name "BRCA1"
+chr17	RefSeq	CDS	43115726	43115779	.	-	2	Parent=rna-NM_007294.4;gene_name "BRCA1"
+chr17	RefSeq	CDS	43104867	43104956	.	-	0	Parent=rna-NM_007294.4;gene_name "BRCA1"
+chr17	RefSeq	CDS	43091435	43094860	.	-	0	Parent=rna-NM_007294.4;gene_name "BRCA1"
+chr17	RefSeq	gene	7668402	7687550	.	-	.	ID=gene-TP53;Name=TP53;gene_id "7157"; gene_name "TP53"
+chr17	RefSeq	exon	7687376	7687550	.	-	.	Parent=gene-TP53;gene_name "TP53"; exon_number "1"
+chr17	RefSeq	exon	7674859	7675093	.	-	.	Parent=gene-TP53;gene_name "TP53"; exon_number "4"
+chr17	RefSeq	CDS	7674859	7675093	.	-	0	Parent=gene-TP53;gene_name "TP53"

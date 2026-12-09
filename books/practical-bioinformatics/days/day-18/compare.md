@@ -21,9 +21,9 @@
 ### Creating Intervals
 
 ```
-# BioLang — native type with literal syntax
+# BioLang — native interval type
 let brca1 = interval("chr17", 43044295, 43125483)
-print(brca1.chrom)   # field access
+println(brca1.chrom)   # field access
 
 # Python — must construct DataFrame + PyRanges
 brca1 = pr.PyRanges(pd.DataFrame({
@@ -42,8 +42,8 @@ brca1 <- GRanges(seqnames = "chr17",
 ```
 # BioLang — explicit tree + query
 let tree = interval_tree(regions)
-let hits = query_overlaps(tree, query)
-let n = count_overlaps(tree, query)
+let hits = query_overlaps(tree, query.chrom, query.start, query.end)
+let n = count_overlaps(tree, query.chrom, query.start, query.end)
 
 # Python — PyRanges has implicit overlap
 hits = regions.overlap(query)
@@ -58,7 +58,7 @@ hits <- findOverlaps(query, regions)
 # BioLang — pipe chain with coordinate conversion
 let exonic = variants |> filter(|v| {
     let vi = interval(v.chrom, v.pos - 1, v.pos)
-    count_overlaps(tree, vi) > 0
+    count_overlaps(tree, vi.chrom, vi.start, vi.end) > 0
 })
 
 # Python — construct GRanges, then overlap
@@ -73,8 +73,8 @@ exonic_idx <- unique(queryHits(overlaps))
 ### Coverage
 
 ```
-# BioLang — built-in coverage visualization
-coverage(reads, "chr1")
+# BioLang — built-in coverage over an interval tree
+let cov = coverage(interval_tree(reads |> map(|r| interval("chr1", r[0], r[1]))))
 
 # Python — requires bedtools or manual computation
 # pyranges does not have a direct coverage function

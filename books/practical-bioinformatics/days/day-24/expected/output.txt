@@ -1,46 +1,45 @@
-Created data/gene_list.csv with 20 genes
-Created data/variants.csv with 5 variants
-Created data/cache/ directory
+Annotating 30 genes from data/gene_list.csv
 
-Setup complete. Run scripts/analysis.bl next.
-NOTE: analysis.bl requires internet access for API calls.
+  KRAS: ncbi=true ensembl=ENSG00000133703 uniprot=P01116 pathways={{n}} go={{n}}
+  S100P: ncbi=true ensembl=ENSG00000163993 uniprot=P25815 pathways={{n}} go={{n}}
+  MSLN: ncbi=true ensembl=ENSG00000102854 uniprot=Q13421 pathways={{n}} go={{n}}
+  MUC1: ncbi=true ensembl=ENSG00000185499 uniprot=P15941 pathways={{n}} go={{n}}
+  CEACAM5: ncbi=true ensembl=ENSG00000105388 uniprot=P06731 pathways={{n}} go={{n}}
+  LAMC2: ncbi=true ensembl=ENSG00000058085 uniprot=Q13753 pathways={{n}} go={{n}}
+  SFN: ncbi=true ensembl=ENSG00000175793 uniprot=P31947 pathways={{n}} go={{n}}
+  ITGA2: ncbi=true ensembl=ENSG00000164171 uniprot=P17301 pathways={{n}} go={{n}}
+  MMP7: ncbi=true ensembl=ENSG00000137673 uniprot=P09237 pathways={{n}} go={{n}}
+  SERPINB5: ncbi=true ensembl=ENSG00000206075 uniprot=P36952 pathways={{n}} go={{n}}
+  S100A6: ncbi=true ensembl=ENSG00000197956 uniprot=P06703 pathways={{n}} go={{n}}
+  KRT19: ncbi=true ensembl=ENSG00000171345 uniprot=P08727 pathways={{n}} go={{n}}
+  AGR2: ncbi=true ensembl=ENSG00000106541 uniprot=O95994 pathways={{n}} go={{n}}
+  TSPAN8: ncbi=true ensembl=ENSG00000127324 uniprot=P19075 pathways={{n}} go={{n}}
+  GPRC5A: ncbi=true ensembl=ENSG00000013588 uniprot=Q8NFJ5 pathways={{n}} go={{n}}
+  TP53: ncbi=true ensembl=ENSG00000141510 uniprot=P04637 pathways={{n}} go={{n}}
+  SMAD4: ncbi=true ensembl=ENSG00000141646 uniprot=Q13485 pathways={{n}} go={{n}}
+  CDKN2A: ncbi=true ensembl=ENSG00000147889 uniprot=P42771 pathways={{n}} go={{n}}
+  BRCA2: ncbi=true ensembl=ENSG00000139618 uniprot=P51587 pathways={{n}} go={{n}}
+  RB1: ncbi=true ensembl=ENSG00000139687 uniprot=P06400 pathways={{n}} go={{n}}
+  MAP2K4: ncbi=true ensembl=ENSG00000065559 uniprot=P45985 pathways={{n}} go={{n}}
+  ARID1A: ncbi=true ensembl=ENSG00000117713 uniprot=O14497 pathways={{n}} go={{n}}
+  STK11: ncbi=true ensembl=ENSG00000118046 uniprot=Q15831 pathways={{n}} go={{n}}
+  TGFBR2: ncbi=true ensembl=ENSG00000163513 uniprot=P37173 pathways={{n}} go={{n}}
+  MLH1: ncbi=true ensembl=ENSG00000076242 uniprot=P40692 pathways={{n}} go={{n}}
+  PALB2: ncbi=true ensembl=ENSG00000083093 uniprot=Q86YC2 pathways={{n}} go={{n}}
+  ATM: ncbi=true ensembl=ENSG00000149311 uniprot=Q13315 pathways={{n}} go={{n}}
+  FANCC: ncbi=true ensembl=ENSG00000158169 uniprot=Q00597 pathways={{n}} go={{n}}
+  DPC4: ncbi=true ensembl=N/A uniprot=Q13485 pathways={{n}} go={{n}}
+  MUC4: ncbi=true ensembl=ENSG00000145113 uniprot=Q99102 pathways={{n}} go={{n}}
 
---- After running scripts/analysis.bl ---
-
-data/annotations.tsv contains 20 rows with columns:
-symbol	ncbi_found	ensembl_id	uniprot_found	pathway_count	go_term_count
-TP53	true	ENSG00000141510	true	(varies)	(varies)
-BRCA1	true	ENSG00000012048	true	(varies)	(varies)
-PTEN	true	ENSG00000171862	true	(varies)	(varies)
-RB1	true	ENSG00000139687	true	(varies)	(varies)
-APC	true	ENSG00000134982	true	(varies)	(varies)
-CDKN1A	true	ENSG00000124762	true	(varies)	(varies)
-BAX	true	ENSG00000087088	true	(varies)	(varies)
-CASP3	true	ENSG00000164305	true	(varies)	(varies)
-EGFR	true	ENSG00000146648	true	(varies)	(varies)
-MYC	true	ENSG00000136997	true	(varies)	(varies)
-KRAS	true	ENSG00000133703	true	(varies)	(varies)
-VEGFA	true	ENSG00000112715	true	(varies)	(varies)
-CDK4	true	ENSG00000135446	true	(varies)	(varies)
-ERBB2	true	ENSG00000141736	true	(varies)	(varies)
-PIK3CA	true	ENSG00000121879	true	(varies)	(varies)
-BRAF	true	ENSG00000157764	true	(varies)	(varies)
-JAK2	true	ENSG00000096968	true	(varies)	(varies)
-MDM2	true	ENSG00000135679	true	(varies)	(varies)
-BCL2	true	ENSG00000171791	true	(varies)	(varies)
-FOXP3	true	ENSG00000049768	true	(varies)	(varies)
-
-data/summary.json contains:
-{
-  "total_genes": 20,
-  "upregulated": 12,
-  "downregulated": 8,
-  "annotations_complete": 20,
-  "up_pathway_hits": (varies by API response),
-  "down_pathway_hits": (varies by API response),
-  "network_found": true
-}
-
-NOTE: pathway_count, go_term_count, and pathway hit counts vary
-because they depend on live API responses from Reactome and QuickGO.
-Ensembl IDs and ncbi_found/uniprot_found values should be stable.
+Wrote data/annotations.tsv
+Ensembl IDs that differ from the gene list: [DPC4]
+Upregulated genes: 16, Reactome pathway hits: {{n}}
+Downregulated genes: 14, Reactome pathway hits: {{n}}
+Pathways containing both up- and downregulated genes: {{n}}
+STRING network for [KRAS, S100P, MSLN, CDKN2A, MUC1]: {{n}} interactions
+  KRAS - MSLN  score {{score}}
+  KRAS - MUC1  score {{score}}
+  KRAS - CDKN2A  score {{score}}
+  MSLN - MUC1  score {{score}}
+  CDKN2A - MUC1  score {{score}}
+Wrote data/summary.json

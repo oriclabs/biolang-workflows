@@ -160,7 +160,7 @@ dna"ATGAAACCCGGG"
     |> transcribe()
     |> translate()
     |> println()
-# Output: Protein(MKPG)
+# Output: MKPG
 
 # Find start codons in a sequence
 let positions = find_motif(dna"ATGATGCCGATG", "ATG")
@@ -393,7 +393,7 @@ The real power comes from chaining these together:
     |> each(|line| println(line))
 # Output:
 # GC=1.0: DNA(GCGCGCGC)
-# GC=0.75: DNA(CCGG)
+# GC=1.0: DNA(CCGG)
 ```
 
 ## Putting It All Together
@@ -517,7 +517,7 @@ Create a list of 5 DNA sequences of different lengths. Find the longest one usin
 ```bio
 let seqs = [dna"ATG", dna"ATCGATCG", dna"ATCG", dna"AT", dna"ATCGATCGATCG"]
 # Hint: sort_by takes a lambda that returns the sort key
-# seqs |> sort_by(|s| len(s)) |> last() |> print()
+# seqs |> sort_by(|s| len(s)) |> last() |> println()
 ```
 
 **Exercise 2: Classify Bases**
@@ -534,7 +534,7 @@ Write a function `classify_base(base)` that uses `match` to return `"purine"` fo
 Use pipes to: create a DNA sequence, transcribe it to RNA, translate it to protein, and get its length — all in one pipeline:
 
 ```bio
-# dna"ATGAAACCCGGGTTTTAA" |> transcribe() |> translate() |> len() |> print()
+# dna"ATGAAACCCGGGTTTTAA" |> transcribe() |> translate() |> len() |> println()
 ```
 
 **Exercise 4: Filter Records**
@@ -549,7 +549,7 @@ let genes = [
     {gene: "KRAS", expr: 2.3},
     {gene: "MYC", expr: 4.0},
 ]
-# Hint: genes |> filter(|g| g.expr > 3.0) |> each(|g| print(f"{g.gene}: {g.expr}"))
+# Hint: genes |> filter(|g| g.expr > 3.0) |> each(|g| println(f"{g.gene}: {g.expr}"))
 ```
 
 **Exercise 5: Join vs Reduce**
@@ -558,8 +558,8 @@ Use `reduce` to concatenate a list of strings with `" | "` as separator. Then di
 
 ```bio
 let items = ["DNA", "RNA", "Protein"]
-# Hard way: items |> reduce(|a, b| a + " | " + b) |> print()
-# Easy way: join(items, " | ") |> print()
+# Hard way: items |> reduce(|a, b| a + " | " + b) |> println()
+# Easy way: join(items, " | ") |> println()
 ```
 
 ## Key Takeaways
@@ -571,14 +571,14 @@ Here is what you learned today, distilled:
 | Variable | `let x = value` | `let seq = dna"ATCG"` |
 | Function | `fn name(params) { body }` | `fn gc_rich(s) { gc_content(s) > 0.6 }` |
 | Lambda | `\|params\| expr` | `\|x\| x * 2` |
-| Pipe | `a \|> f(b)` | `seq \|> gc_content() \|> print()` |
+| Pipe | `a \|> f(b)` | `seq \|> gc_content() \|> println()` |
 | map | Transform each | `list \|> map(\|x\| x * 2)` |
 | filter | Keep matching | `list \|> filter(\|x\| x > 0)` |
 | reduce | Combine all | `list \|> reduce(\|a, b\| a + b)` |
-| each | Side effects | `list \|> each(\|x\| print(x))` |
+| each | Side effects | `list \|> each(\|x\| println(x))` |
 | Comment | `#` | `# this is a comment` |
 
-The pipe `|>` is the core of BioLang. It makes data flow visible. When you read `data |> transform() |> summarize() |> print()`, you know exactly what happens at each step. No nesting, no temporary variables, no ambiguity.
+The pipe `|>` is the core of BioLang. It makes data flow visible. When you read `data |> transform() |> summarize() |> println()`, you know exactly what happens at each step. No nesting, no temporary variables, no ambiguity.
 
 Bio types (`DNA`, `RNA`, `Protein`) are not strings. They carry meaning, and the language enforces it. You cannot accidentally transcribe a protein or translate a string.
 

@@ -1,0 +1,26 @@
+hgvs_genomic,hgvs_protein,gene,rsid,clinical_significance,condition
+NC_000017.11:g.7674220C>T,NP_000537.3:p.Arg175His,TP53,rs28934578,Pathogenic,Li-Fraumeni syndrome
+NC_000017.11:g.7674230C>T,NP_000537.3:p.Arg248Trp,TP53,rs28934576,Pathogenic,Li-Fraumeni syndrome
+NC_000017.11:g.7674885C>T,NP_000537.3:p.Gly245Ser,TP53,rs28934575,Pathogenic,Li-Fraumeni syndrome
+NC_000017.11:g.7675088G>A,NP_000537.3:p.Tyr220Cys,TP53,rs121912651,Pathogenic,Li-Fraumeni syndrome
+NC_000017.11:g.7673802C>T,NP_000537.3:p.Arg273His,TP53,rs28934574,Pathogenic,Li-Fraumeni syndrome
+NC_000017.11:g.43093449dupC,NP_009225.1:p.Gln1756ProfsTer74,BRCA1,rs80357906,Pathogenic,Hereditary breast/ovarian cancer
+NC_000017.11:g.43104121A>C,NP_009225.1:p.Cys61Gly,BRCA1,rs28897672,Pathogenic,Hereditary breast/ovarian cancer
+NC_000017.11:g.43124027_43124028delCT,NP_009225.1:p.Leu22SerfsTer24,BRCA1,rs80357914,Pathogenic,Hereditary breast/ovarian cancer
+NC_000013.11:g.32340300delT,NP_000050.3:p.Ser1982ArgfsTer22,BRCA2,rs80359550,Pathogenic,Hereditary breast/ovarian cancer
+NC_000013.11:g.32355250T>G,NP_000050.3:p.Tyr3098Asp,BRCA2,rs80358981,Pathogenic,Hereditary breast/ovarian cancer
+NC_000012.12:g.25245350C>T,NP_004976.2:p.Gly12Asp,KRAS,rs121913529,Pathogenic,RASopathy; colorectal/pancreatic cancer
+NC_000012.12:g.25245350C>A,NP_004976.2:p.Gly12Val,KRAS,rs121913529,Pathogenic,Non-small cell lung cancer
+NC_000012.12:g.25245351C>A,NP_004976.2:p.Gly12Cys,KRAS,rs121913530,Pathogenic,Bladder/lung cancer
+NC_000007.14:g.140753336A>T,NP_004324.2:p.Val600Glu,BRAF,rs113488022,Pathogenic,Melanoma; colorectal cancer
+NC_000007.14:g.140753335T>C,NP_004324.2:p.Val600Asp,BRAF,rs121913227,Pathogenic,Melanoma
+NC_000007.14:g.55191822T>G,NP_005219.2:p.Leu858Arg,EGFR,rs121434568,Pathogenic,Non-small cell lung cancer
+NC_000007.14:g.55181378C>T,NP_005219.2:p.Thr790Met,EGFR,rs121434569,Pathogenic,EGFR TKI resistance
+NC_000003.12:g.179234297A>G,NP_006209.2:p.His1047Arg,PIK3CA,rs121913279,Pathogenic,Breast/colorectal cancer
+NC_000003.12:g.179218303G>A,NP_006209.2:p.Glu545Lys,PIK3CA,rs104886003,Pathogenic,Breast/colorectal cancer
+NC_000002.12:g.208248388C>T,NP_005887.2:p.Arg132His,IDH1,rs121913500,Pathogenic,Glioma; acute myeloid leukemia
+NC_000009.12:g.5073770G>T,NP_004963.1:p.Val617Phe,JAK2,rs77375493,Pathogenic,Polycythemia vera; myelofibrosis
+NC_000010.11:g.87933147C>T,NP_000305.3:p.Arg130Ter,PTEN,rs121909218,Pathogenic,Cowden syndrome
+NC_000010.11:g.87952118_87952119insA,NP_000305.3:p.Lys267AsnfsTer9,PTEN,rs587776667,Pathogenic,PTEN hamartoma tumor syndrome
+NC_000013.11:g.48367556C>T,NP_000312.2:p.Arg320Ter,RB1,rs121913300,Pathogenic,Retinoblastoma
+NC_000005.10:g.112839514delA,NP_000029.2:p.Glu1309AspfsTer4,APC,rs121913332,Pathogenic,Familial adenomatous polyposis

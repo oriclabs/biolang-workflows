@@ -33,7 +33,8 @@ let de_results = cpm |> map(|row| {
     let treat_mean = mean(treat_vals)
     let pseudocount = 0.01
     let log2fc = log2((treat_mean + pseudocount) / (ctrl_mean + pseudocount))
-    let pval = try { t_test(ctrl_vals, treat_vals) } catch err { 1.0 }
+    # Welch's t-test; a gene with no variance in either group cannot be tested
+    let pval = try { ttest(ctrl_vals, treat_vals).pvalue } catch err { 1.0 }
     {
         gene: row.gene,
         ctrl_mean: round(ctrl_mean, 2),
@@ -81,7 +82,7 @@ let volcano_svg = volcano(corrected |> to_table(), {
     p: "padj",
     title: "Drug Treatment: Volcano Plot"
 })
-write_lines([volcano_svg], "data/output/volcano.svg")
+save_plot(volcano_svg, "data/output/volcano.svg")
 
 let top_n = 20
 let top_genes = significant |> sort_by(|a, b| {
@@ -105,7 +106,7 @@ let hm_svg = heatmap(heatmap_matrix, {
     row_labels: heatmap_data |> map(|row| row.gene),
     col_labels: sample_ids
 })
-write_lines([hm_svg], "data/output/heatmap.svg")
+save_plot(hm_svg, "data/output/heatmap.svg")
 
 let de_table = significant |> to_table()
 write_tsv(de_table, "data/output/de_genes.tsv")
@@ -131,3 +132,5 @@ let summary_lines = [
     "  data/output/summary.txt        - This summary"
 ]
 write_lines("data/output/summary.txt", summary_lines)
+
+summary_lines |> each(|line| println(line))

@@ -216,10 +216,10 @@ Gene Ontology (GO) provides a standardized vocabulary for gene function, organiz
 ```bio
 let term = go_term("GO:0006915")
 
-let annotations = go_annotations("TP53")
+let annotations = go_annotations("P04637")
 ```
 
-The `go_term()` function retrieves details about a specific GO term. The `go_annotations()` function retrieves all GO annotations for a gene, across all three domains.
+The `go_term()` function retrieves details about a specific GO term. The `go_annotations()` function retrieves GO annotations for a gene product across all three domains (QuickGO returns the first 25). QuickGO identifies gene products by UniProt accession, so pass `P04637` (the TP53 protein) rather than the symbol `TP53`; `uniprot_search()` gets you from a symbol to an accession.
 
 ---
 
@@ -278,7 +278,7 @@ let annotate_gene = |symbol| {
     }
 
     let protein_info = try {
-        uniprot_search(f"gene:{symbol} AND organism_id:9606")
+        uniprot_search(f"gene_exact:{symbol} AND organism_id:9606 AND reviewed:true")
     } catch err {
         nil
     }
@@ -289,9 +289,14 @@ let annotate_gene = |symbol| {
         nil
     }
 
-    let go = try {
-        go_annotations(symbol)
-    } catch err {
+    # QuickGO wants a UniProt accession, so use the first reviewed hit
+    let go = if protein_info != nil and len(protein_info) > 0 {
+        try {
+            go_annotations(protein_info[0].accession)
+        } catch err {
+            nil
+        }
+    } else {
         nil
     }
 
@@ -447,7 +452,7 @@ let cached_query = |name, query_fn| {
     let cache_file = f"data/cache/{name}.json"
 
     let cached = try {
-        read(cache_file) |> json_decode()
+        read_text(cache_file) |> json_parse()
     } catch err {
         nil
     }
@@ -456,8 +461,8 @@ let cached_query = |name, query_fn| {
         cached
     } else {
         let result = query_fn()
-        let json = result |> json_encode()
-        write(cache_file, json)
+        let json = result |> json_stringify()
+        write_text(cache_file, json)
         result
     }
 }
@@ -494,7 +499,7 @@ let build_annotation = |symbol| {
     let ensembl = try { ensembl_symbol("homo_sapiens", symbol) } catch err { nil }
     sleep(200)
 
-    let uniprot = try { uniprot_search(f"gene:{symbol} AND organism_id:9606") } catch err { nil }
+    let uniprot = try { uniprot_search(f"gene_exact:{symbol} AND organism_id:9606 AND reviewed:true") } catch err { nil }
     sleep(200)
 
     let pathways = try { reactome_pathways(symbol) } catch err { nil }
@@ -502,9 +507,9 @@ let build_annotation = |symbol| {
 
     {
         symbol: symbol,
-        ncbi_summary: if ncbi != nil { str(ncbi) } else { "N/A" },
-        ensembl_id: if ensembl != nil { str(ensembl) } else { "N/A" },
-        uniprot_hit: if uniprot != nil { str(uniprot) } else { "N/A" },
+        ncbi_summary: if ncbi != nil { ncbi.description } else { "N/A" },
+        ensembl_id: if ensembl != nil { ensembl.id } else { "N/A" },
+        uniprot_hit: if uniprot != nil and len(uniprot) > 0 { uniprot[0].accession } else { "N/A" },
         pathway_count: if pathways != nil { len(pathways) } else { 0 }
     }
 }
@@ -522,6 +527,23 @@ write_csv(annotation_table, "data/annotations.csv")
 ```
 
 This pipeline reads a gene list, queries four databases per gene with rate limiting, builds a structured record per gene, converts to a table, and writes the result. The entire workflow is 25 lines of BioLang.
+
+The companion script `days/day-24/scripts/analysis.bl` runs this pipeline over the 30 pancreatic cancer genes from `init.bl`, adds GO counts, and prints one line per gene:
+
+```
+Annotating 30 genes from data/gene_list.csv
+
+  KRAS: ncbi=true ensembl=ENSG00000133703 uniprot=P01116 pathways=5 go=25
+  S100P: ncbi=true ensembl=ENSG00000163993 uniprot=P25815 pathways=19 go=25
+  ...
+  DPC4: ncbi=true ensembl=N/A uniprot=Q13485 pathways=2 go=25
+  MUC4: ncbi=true ensembl=ENSG00000145113 uniprot=Q99102 pathways=155 go=25
+
+Wrote data/annotations.tsv
+Ensembl IDs that differ from the gene list: [DPC4]
+```
+
+The pathway and GO counts change as the databases are updated; the identifiers do not. The script also checks each Ensembl ID in the gene list against what Ensembl returns. DPC4 is an old alias of SMAD4: NCBI and UniProt still resolve it, but Ensembl's symbol lookup does not, which is exactly the kind of disagreement cross-database checks are for.
 
 ### The Annotation Pipeline Flow
 
@@ -553,13 +575,13 @@ Find whether a gene's protein has a solved 3D structure:
 
 ```bio
 let has_structure = |symbol| {
-    let uniprot = try { uniprot_entry(symbol) } catch err { nil }
-    let pdb_ids = if uniprot != nil {
-        try { uniprot_search(f"gene:{symbol} AND database:pdb AND organism_id:9606") } catch err { nil }
-    } else {
-        nil
+    # Reviewed human entries for this gene that cross-reference at least one PDB structure
+    let hits = try {
+        uniprot_search(f"gene_exact:{symbol} AND organism_id:9606 AND reviewed:true AND database:pdb")
+    } catch err {
+        []
     }
-    {symbol: symbol, has_pdb: pdb_ids != nil}
+    {symbol: symbol, has_pdb: len(hits) > 0}
 }
 ```
 

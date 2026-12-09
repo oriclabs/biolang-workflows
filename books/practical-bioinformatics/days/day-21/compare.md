@@ -19,7 +19,7 @@
 ### Parallel Map
 
 ```
-# BioLang — drop-in replacement, one word change
+# BioLang — one word change (reads is a list: read_fastq(...) |> to_records())
 let gc_values = reads |> par_map(|r| gc_content(r.seq))
 
 # Python — requires ProcessPoolExecutor, chunksize tuning, serialization
@@ -38,8 +38,8 @@ BioLang's `par_map` is a single function call. Python requires a context manager
 ### Streaming I/O
 
 ```
-# BioLang — callback-based streaming
-stream_fastq("file.fq", |r| {
+# BioLang — fastq() returns a stream; each() visits one record at a time
+fastq("file.fq") |> each(|r| {
     total = total + gc_content(r.seq)
     count = count + 1
 })
@@ -67,10 +67,10 @@ Python's SeqIO generator is comparable to BioLang's streaming. R has no built-in
 ### Timing
 
 ```
-# BioLang — built-in timer functions
-let t = timer_start()
+# BioLang — timestamp_ms() reads the clock in milliseconds
+let t = timestamp_ms()
 # ... work ...
-let elapsed = timer_elapsed(t)
+let elapsed = (timestamp_ms() - t) / 1000.0
 
 # Python — time module
 import time
@@ -84,7 +84,7 @@ t0 <- proc.time()
 elapsed <- (proc.time() - t0)["elapsed"]
 ```
 
-All three languages have similar timing APIs. BioLang's is slightly more readable.
+All three languages time code the same way: read a clock before and after, and subtract.
 
 ### Parallel Filter
 
@@ -127,7 +127,7 @@ BioLang's parallelism uses native Rust threads with no serialization overhead, m
 |---------|---------|--------|---|
 | Parallel map | `par_map` (drop-in) | ProcessPoolExecutor | makeCluster + parSapply |
 | Parallel filter | `par_filter` (drop-in) | No direct equivalent | No direct equivalent |
-| Streaming I/O | `stream_fastq` callback | SeqIO.parse generator | Manual line reading |
+| Streaming I/O | `fastq()` stream + `each` | SeqIO.parse generator | Manual line reading |
 | Profiling | `:time`, `:profile` REPL | `time.time()`, cProfile | `proc.time()`, Rprof |
 | Async I/O | `async`/`await_all` | asyncio / concurrent.futures | future / promises |
 | Parallelism model | Shared-memory threads | Process fork (GIL bypass) | Cluster (fork/socket) |

@@ -135,8 +135,8 @@ let great_apes = range(0, replicates) |> count_if(|_| {
     within < to_mouse
 })
 
-println(f"  human + chimp together:        {human_chimp * 100 / replicates}% of replicates")
-println(f"  great apes apart from mouse:   {great_apes * 100 / replicates}% of replicates")
+println(f"  human + chimp together:        {human_chimp * 100 / replicates:.1f}% of replicates")
+println(f"  great apes apart from mouse:   {great_apes * 100 / replicates:.1f}% of replicates")
 println("")
 println("The deep split is rock solid; the recent one is less so, because it")
 println("rests on fewer differing columns. That gradient is the useful output -")

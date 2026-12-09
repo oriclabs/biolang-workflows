@@ -23,9 +23,9 @@
 ### t-test
 
 ```
-# BioLang — returns a record with .statistic and .pvalue
+# BioLang — returns a record with .statistic and .pvalue (Welch by default)
 let result = ttest(normal, tumor)
-print(result.pvalue)
+println(result.pvalue)
 
 # Python — returns a tuple
 t_stat, p_val = stats.ttest_ind(normal, tumor)
@@ -69,7 +69,7 @@ result <- cor.test(gene_a, gene_b, method = "spearman")
 ```
 # BioLang — lm() returns a record with slope, intercept, r_squared, pvalue
 let model = lm(x, y)
-print(model.r_squared)
+println(model.r_squared)
 
 # Python — linregress returns 5 values
 slope, intercept, r, p, se = stats.linregress(x, y)

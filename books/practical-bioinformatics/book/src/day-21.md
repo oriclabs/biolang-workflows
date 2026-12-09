@@ -14,7 +14,7 @@
 - How to measure and profile BioLang code with `:time` and `:profile`
 - How to use `par_map` and `par_filter` for parallel data processing
 - How to use `async`/`await` and `await_all` for concurrent I/O
-- How to use streaming I/O (`stream_fastq`, `stream_fasta`) for constant-memory processing
+- How to use streaming readers (`fastq()`, `fasta()`) for constant-memory processing
 - How to structure code for maximum throughput on large datasets
 - How to benchmark BioLang against Python and R on realistic workloads
 
@@ -50,7 +50,7 @@ The key insight: parallelism makes CPU-bound work faster, streaming makes memory
 
 ## Measuring Performance
 
-You cannot optimize what you cannot measure. BioLang provides two REPL commands for profiling and a pair of builtins for timing in scripts.
+You cannot optimize what you cannot measure. BioLang provides two REPL commands for profiling and a clock builtin for timing in scripts.
 
 ### The `:time` Command
 
@@ -83,17 +83,17 @@ Now you know that `map` is the bottleneck. That is the function to parallelize.
 
 ### Timing in Scripts
 
-For scripts (not the REPL), use `timer_start()` and `timer_elapsed()`:
+For scripts (not the REPL), read the clock with `timestamp_ms()` (milliseconds since 1970) before and after the work, and subtract:
 
 ```bio
-let t = timer_start()
+let t = timestamp_ms()
 
 # ... expensive work ...
-let reads = read_fastq("data/reads.fastq")
+let reads = read_fastq("data/sample.fastq")
 let gc_values = reads |> map(|r| gc_content(r.seq))
 let avg_gc = gc_values |> mean()
 
-let elapsed = timer_elapsed(t)
+let elapsed = (timestamp_ms() - t) / 1000.0
 println("GC analysis took " + str(elapsed) + " seconds")
 println("Average GC: " + str(round(avg_gc * 100, 1)) + "%")
 ```
@@ -104,24 +104,24 @@ Expected output:
 
 ```
 GC analysis took 1.847 seconds
-Average GC: 48.3%
+Average GC: 51.2%
 ```
 
 You can place multiple timers around different sections to build your own profile:
 
 ```bio
-let t_total = timer_start()
+let t_total = timestamp_ms()
 
-let t_io = timer_start()
-let reads = read_fastq("data/reads.fastq")
-let io_time = timer_elapsed(t_io)
+let t_io = timestamp_ms()
+let reads = read_fastq("data/sample.fastq")
+let io_time = (timestamp_ms() - t_io) / 1000.0
 
-let t_compute = timer_start()
+let t_compute = timestamp_ms()
 let gc_values = reads |> map(|r| gc_content(r.seq))
 let avg_gc = gc_values |> mean()
-let compute_time = timer_elapsed(t_compute)
+let compute_time = (timestamp_ms() - t_compute) / 1000.0
 
-let total_time = timer_elapsed(t_total)
+let total_time = (timestamp_ms() - t_total) / 1000.0
 println("I/O:     " + str(round(io_time, 3)) + "s")
 println("Compute: " + str(round(compute_time, 3)) + "s")
 println("Total:   " + str(round(total_time, 3)) + "s")
@@ -148,7 +148,7 @@ BioLang provides two parallel higher-order functions that distribute work across
 - **`par_map(list, fn)`** --- applies `fn` to every element in parallel, returns results in order
 - **`par_filter(list, fn)`** --- tests every element in parallel, returns those where `fn` returns true
 
-These are drop-in replacements for `map` and `filter`. The only difference is that `fn` must be a pure function --- it should not modify external state, because the order of execution is not guaranteed.
+These are drop-in replacements for `map` and `filter`, with one difference in what they accept: they take a list, so turn a table from `read_fastq` or `read_fasta` into a list of records first with `to_records()`. The other difference is that `fn` must be a pure function --- it should not modify external state, because the order of execution is not guaranteed.
 
 ### Serial vs Parallel GC Content
 
@@ -158,18 +158,18 @@ Let us compute GC content for 100,000 sequences, first serially, then in paralle
 # Generate test data: 100,000 random sequences
 let sequences = range(1, 100001) |> map(|i| {
     id: "seq_" + str(i),
-    seq: dna"ATCGATCGATCG" + dna"GCGCATAT"
+    seq: dna"ATCGATCGATCGGCGCATAT"
 })
 
 # Serial: map
-let t1 = timer_start()
+let t1 = timestamp_ms()
 let gc_serial = sequences |> map(|s| gc_content(s.seq))
-let serial_time = timer_elapsed(t1)
+let serial_time = (timestamp_ms() - t1) / 1000.0
 
 # Parallel: par_map
-let t2 = timer_start()
+let t2 = timestamp_ms()
 let gc_parallel = sequences |> par_map(|s| gc_content(s.seq))
-let parallel_time = timer_elapsed(t2)
+let parallel_time = (timestamp_ms() - t2) / 1000.0
 
 println("Serial:   " + str(round(serial_time, 3)) + "s")
 println("Parallel: " + str(round(parallel_time, 3)) + "s")
@@ -199,13 +199,13 @@ fn has_cpg_island(seq) {
     else { cg_count / total > 0.1 }
 }
 
-let t1 = timer_start()
+let t1 = timestamp_ms()
 let cpg_serial = sequences |> filter(|s| has_cpg_island(s.seq))
-let serial_time = timer_elapsed(t1)
+let serial_time = (timestamp_ms() - t1) / 1000.0
 
-let t2 = timer_start()
+let t2 = timestamp_ms()
 let cpg_parallel = sequences |> par_filter(|s| has_cpg_island(s.seq))
-let parallel_time = timer_elapsed(t2)
+let parallel_time = (timestamp_ms() - t2) / 1000.0
 
 println("Serial filter:   " + str(round(serial_time, 3)) + "s (" + str(len(cpg_serial)) + " matches)")
 println("Parallel filter: " + str(round(parallel_time, 3)) + "s (" + str(len(cpg_parallel)) + " matches)")
@@ -226,13 +226,13 @@ Parallelism has overhead. If the per-element work is trivial, the overhead domin
 
 ```bio
 # Trivial operation: don't parallelize
-let t1 = timer_start()
+let t1 = timestamp_ms()
 let lengths_serial = sequences |> map(|s| len(s.seq))
-let serial_time = timer_elapsed(t1)
+let serial_time = (timestamp_ms() - t1) / 1000.0
 
-let t2 = timer_start()
+let t2 = timestamp_ms()
 let lengths_parallel = sequences |> par_map(|s| len(s.seq))
-let parallel_time = timer_elapsed(t2)
+let parallel_time = (timestamp_ms() - t2) / 1000.0
 
 println("Serial len():   " + str(round(serial_time, 3)) + "s")
 println("Parallel len(): " + str(round(parallel_time, 3)) + "s")
@@ -338,14 +338,14 @@ GC=52.6% len=5616 unique_6mers=4903
 
 ## Streaming for Memory Efficiency
 
-Parallel processing makes things faster, but it does not solve the memory problem. If you call `read_fastq("data/reads.fastq")`, BioLang loads every read into a list in memory. For 50 million reads, that is 10+ GB of RAM.
+Parallel processing makes things faster, but it does not solve the memory problem. If you call `read_fastq("data/sample.fastq")`, BioLang loads every read into a list in memory. For 50 million reads, that is 10+ GB of RAM.
 
 Streaming processes one record at a time, using constant memory regardless of file size:
 
 ```
 Load all into memory                  Streaming
 ─────────────────────                 ─────────────────────
-read_fastq("data/reads.fastq")                stream_fastq("file.fq")
+read_fastq("data/sample.fastq")       fastq("data/sample.fastq")
   ↓                                    ↓
 [rec1, rec2, rec3, ..., recN]         rec1 → process → discard
   ↓                                   rec2 → process → discard
@@ -356,22 +356,22 @@ Memory: O(N)                          Memory: O(1)
 
 ### Streaming FASTQ Analysis
 
-Instead of `read_fastq`, use `stream_fastq` to process reads one at a time:
+Instead of `read_fastq`, which returns a table, use `fastq`, which returns a stream. Pipe the stream into `each` to process reads one at a time:
 
 ```bio
 # Streaming GC analysis — constant memory
-let t = timer_start()
+let t = timestamp_ms()
 let total_gc = 0.0
 let count = 0
 
-stream_fastq("data/large_sample.fastq", |read| {
+fastq("data/large_sample.fastq") |> each(|read| {
     let gc = gc_content(read.seq)
     total_gc = total_gc + gc
     count = count + 1
 })
 
 let avg_gc = total_gc / count
-let elapsed = timer_elapsed(t)
+let elapsed = (timestamp_ms() - t) / 1000.0
 
 println("Processed " + str(count) + " reads")
 println("Average GC: " + str(round(avg_gc * 100, 1)) + "%")
@@ -384,21 +384,21 @@ println("Memory: constant (~10 MB regardless of file size)")
 Expected output:
 
 ```
-Processed 1000000 reads
-Average GC: 48.3%
+Processed 100000 reads
+Average GC: 51.2%
 Time: 3.21s
 Memory: constant (~10 MB regardless of file size)
 ```
 
 ### Streaming FASTA Analysis
 
-The same pattern works for FASTA files with `stream_fasta`:
+The same pattern works for FASTA files with `fasta`:
 
 ```bio
 let longest = {id: "", length: 0}
 let total = 0
 
-stream_fasta("data/sequences.fasta", |rec| {
+fasta("data/sequences.fasta") |> each(|rec| {
     let l = len(rec.seq)
     total = total + 1
     if l > longest.length {
@@ -415,8 +415,8 @@ println("Longest: " + longest.id + " (" + str(longest.length) + " bp)")
 Expected output:
 
 ```
-Total sequences: 50000
-Longest: seq_42718 (2847 bp)
+Total sequences: 50
+Longest: tufA_variant10 (150 bp)
 ```
 
 ### Streaming vs Loading: Memory Comparison
@@ -424,7 +424,7 @@ Longest: seq_42718 (2847 bp)
 The following table shows the memory difference on files of increasing size:
 
 ```
-File Size    Records     read_fastq()    stream_fastq()
+File Size    Records     read_fastq()    fastq()
 ─────────    ────────    ────────────    ──────────────
 100 MB       500K        ~400 MB         ~10 MB
 1 GB         5M          ~4 GB           ~10 MB
@@ -432,7 +432,7 @@ File Size    Records     read_fastq()    stream_fastq()
 100 GB       500M        Out of memory   ~10 MB
 ```
 
-The rule is simple: if the file fits comfortably in memory and you need random access to all records, use `read_fastq`. If the file is large or you only need a single pass, use `stream_fastq`.
+The rule is simple: if the file fits comfortably in memory and you need random access to all records, use `read_fastq`. If the file is large or you only need a single pass, use `fastq`.
 
 ---
 
@@ -484,9 +484,9 @@ fn analyze_batch(batch) {
     }
 }
 
-# Process in batches of 10,000
-let reads = read_fastq("data/reads.fastq")
-let batch_size = 10000
+# Process in batches of 1,000
+let reads = read_fastq("data/sample.fastq") |> to_records()
+let batch_size = 1000
 let n_batches = len(reads) / batch_size
 
 let results = range(0, n_batches) |> map(|i| {
@@ -505,7 +505,7 @@ println("Overall mean GC: " + str(round(overall_gc * 100, 1)) + "%")
 Expected output:
 
 ```
-Overall mean GC: 48.3%
+Overall mean GC: 51.2%
 ```
 
 ### Pattern 4: Precompute and Reuse
@@ -532,15 +532,15 @@ Let us build a complete quality-control pipeline and benchmark it three ways: se
 ```bio
 # Full QC pipeline: serial vs parallel vs streaming
 
-let reads = read_fastq("data/reads.fastq")
+let reads = read_fastq("data/sample.fastq") |> to_records()
 println("Loaded " + str(len(reads)) + " reads\n")
 
 # ── Serial ────────────────────────────────────────────
-let t1 = timer_start()
+let t1 = timestamp_ms()
 let serial_gc = reads |> map(|r| gc_content(r.seq))
 let serial_lengths = reads |> map(|r| len(r.seq))
 let serial_high_gc = reads |> filter(|r| gc_content(r.seq) > 0.5)
-let s1 = timer_elapsed(t1)
+let s1 = (timestamp_ms() - t1) / 1000.0
 
 println("Serial:")
 println("  Mean GC:    " + str(round(serial_gc |> mean() * 100, 1)) + "%")
@@ -549,11 +549,11 @@ println("  High GC:    " + str(len(serial_high_gc)) + " reads")
 println("  Time:       " + str(round(s1, 3)) + "s")
 
 # ── Parallel ──────────────────────────────────────────
-let t2 = timer_start()
+let t2 = timestamp_ms()
 let par_gc = reads |> par_map(|r| gc_content(r.seq))
 let par_lengths = reads |> par_map(|r| len(r.seq))
 let par_high_gc = reads |> par_filter(|r| gc_content(r.seq) > 0.5)
-let s2 = timer_elapsed(t2)
+let s2 = (timestamp_ms() - t2) / 1000.0
 
 println("\nParallel:")
 println("  Mean GC:    " + str(round(par_gc |> mean() * 100, 1)) + "%")
@@ -563,20 +563,20 @@ println("  Time:       " + str(round(s2, 3)) + "s")
 println("  Speedup:    " + str(round(s1 / s2, 1)) + "x")
 
 # ── Streaming ─────────────────────────────────────────
-let t3 = timer_start()
+let t3 = timestamp_ms()
 let stream_gc_sum = 0.0
 let stream_len_sum = 0
 let stream_high_gc = 0
 let stream_count = 0
 
-stream_fastq("data/large_sample.fastq", |r| {
+fastq("data/sample.fastq") |> each(|r| {
     let gc = gc_content(r.seq)
     stream_gc_sum = stream_gc_sum + gc
     stream_len_sum = stream_len_sum + len(r.seq)
     if gc > 0.5 { stream_high_gc = stream_high_gc + 1 }
     stream_count = stream_count + 1
 })
-let s3 = timer_elapsed(t3)
+let s3 = (timestamp_ms() - t3) / 1000.0
 
 println("\nStreaming:")
 println("  Mean GC:    " + str(round(stream_gc_sum / stream_count * 100, 1)) + "%")
@@ -591,28 +591,30 @@ println("  Memory:     constant (~10 MB)")
 Expected output:
 
 ```
-Loaded 1000000 reads
+Loaded 5000 reads
 
 Serial:
-  Mean GC:    48.3%
-  Mean len:   150
-  High GC:    423156 reads
-  Time:       5.847s
+  Mean GC:    51.2%
+  Mean len:   150.0
+  High GC:    3000 reads
+  Time:       0.072s
 
 Parallel:
-  Mean GC:    48.3%
-  Mean len:   150
-  High GC:    423156 reads
-  Time:       1.692s
-  Speedup:    3.5x
+  Mean GC:    51.2%
+  Mean len:   150.0
+  High GC:    3000 reads
+  Time:       0.027s
+  Speedup:    2.7x
 
 Streaming:
-  Mean GC:    48.3%
-  Mean len:   150
-  High GC:    423156 reads
-  Time:       3.214s
+  Mean GC:    51.2%
+  Mean len:   150.0
+  High GC:    3000 reads
+  Time:       0.104s
   Memory:     constant (~10 MB)
 ```
+
+The times are from one run on a laptop and will differ on yours; the counts will not.
 
 The parallel version is fastest for pure computation. The streaming version is slower than parallel but uses a fixed 10 MB of memory instead of loading everything into RAM. For a 50 GB file that does not fit in memory, streaming is the only option.
 
@@ -620,17 +622,17 @@ The parallel version is fastest for pure computation. The streaming version is s
 
 ## Benchmarking Against Python and R
 
-How does BioLang compare to the established bioinformatics languages? Here is the same QC pipeline in all three languages, timed on 100,000 FASTQ reads.
+How does BioLang compare to the established bioinformatics languages? Here is the same QC pipeline in all three languages, timed on the 5,000 reads in `data/sample.fastq`.
 
 ### BioLang (parallel)
 
 ```bio
-let reads = read_fastq("data/reads.fastq")
-let t = timer_start()
+let reads = read_fastq("data/sample.fastq") |> to_records()
+let t = timestamp_ms()
 let gc_values = reads |> par_map(|r| gc_content(r.seq))
 let avg_gc = gc_values |> mean()
 let high_gc = reads |> par_filter(|r| gc_content(r.seq) > 0.5) |> len()
-let elapsed = timer_elapsed(t)
+let elapsed = (timestamp_ms() - t) / 1000.0
 println("BioLang: " + str(round(elapsed, 3)) + "s")
 println("  Avg GC: " + str(round(avg_gc * 100, 1)) + "%")
 println("  High GC reads: " + str(high_gc))
@@ -720,10 +722,10 @@ When faced with slow code, use this decision process:
 
 ### Exercise 1: Profile and Optimize
 
-Given a list of 50,000 sequences, this code is slow:
+Given the sequences in `data/sequences.fasta`, this code is slow (try it on a larger FASTA to feel it):
 
 ```bio
-let seqs = read_fasta("data/sequences.fasta")
+let seqs = read_fasta("data/sequences.fasta") |> to_records()
 let results = seqs
     |> map(|s| {id: s.id, gc: gc_content(s.seq), len: len(s.seq)})
     |> filter(|s| s.gc > 0.4)
@@ -732,7 +734,7 @@ let results = seqs
 ```
 
 Tasks:
-1. Use `timer_start` / `timer_elapsed` to time each stage
+1. Use `timestamp_ms()` before and after each stage to time it
 2. Identify which operations benefit from `par_map` or `par_filter`
 3. Rewrite the pipeline to be at least 2x faster
 4. Explain why `sort` should stay serial
@@ -741,7 +743,7 @@ Tasks:
 
 ### Exercise 2: Streaming Statistics
 
-Write a streaming FASTQ analysis that computes the following statistics using `stream_fastq` (constant memory):
+Write a streaming FASTQ analysis that computes the following statistics using `fastq() |> each(...)` (constant memory):
 - Total number of reads
 - Mean read length
 - Minimum and maximum read length
@@ -774,13 +776,13 @@ Create a comparison table and identify which language wins in each category.
 
 ## Key Takeaways
 
-> **Measure first.** Use `:time`, `:profile`, `timer_start()` / `timer_elapsed()` before optimizing. Most code has one bottleneck --- find it.
+> **Measure first.** Use `:time`, `:profile`, and `timestamp_ms()` before optimizing. Most code has one bottleneck --- find it.
 >
 > **`par_map` and `par_filter` are drop-in replacements** for `map` and `filter`. Use them when per-element work takes more than ~1 millisecond. Expect 3--6x speedup on modern machines.
 >
 > **`async` / `await_all` for I/O.** Network calls, file downloads, and API requests should run concurrently, not sequentially.
 >
-> **`stream_fastq` / `stream_fasta` for large files.** Streaming uses constant memory regardless of file size. Use it whenever you do not need random access to all records.
+> **`fastq()` / `fasta()` streams for large files.** Streaming uses constant memory regardless of file size. Use it whenever you do not need random access to all records.
 >
 > **Filter early, compute late.** Remove unwanted data before expensive operations. Merge multiple filters. Precompute values you use more than once.
 >

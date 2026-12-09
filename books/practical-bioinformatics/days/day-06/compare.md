@@ -28,14 +28,14 @@ R:        fq <- readFastq("file.fastq")
 
 ### Per-Read Mean Quality
 ```
-BioLang:  reads |> map(|r| mean_phred(r.qual))
+BioLang:  reads |> map(|r| mean_phred(r.quality))
 Python:   [np.mean(r.letter_annotations["phred_quality"]) for r in records]
 R:        rowMeans(as(quality(fq), "matrix"), na.rm = TRUE)
 ```
 
 ### Filtering Reads
 ```
-BioLang:  reads |> filter_reads(min_length: 50, min_quality: 20)
+BioLang:  filter_reads("file.fastq", "clean.fastq", {min_len: 50, min_quality: 20})
 Python:   [r for r in records if len(r.seq) >= 50
            and np.mean(r.letter_annotations["phred_quality"]) >= 20]
 R:        fq[width(sread(fq)) >= 50 & per_read_quality >= 20]
@@ -45,7 +45,7 @@ R:        fq[width(sread(fq)) >= 50 & per_read_quality >= 20]
 ```
 BioLang:  reads
               |> filter(|r| len(r.seq) >= 50)
-              |> filter(|r| mean_phred(r.qual) >= 20)
+              |> filter(|r| mean_phred(r.quality) >= 20)
               |> filter(|r| gc_content(r.seq) > 0.2 and gc_content(r.seq) < 0.8)
               |> collect()
 
@@ -60,7 +60,7 @@ R:        fq[lengths >= 50 & per_read_quality >= 20
 
 ### Quality Trimming
 ```
-BioLang:  let trimmed = trim_quality(reads, min_quality: 20)
+BioLang:  trim_quality("file.fastq", "trimmed.fastq", 20)
 
 Python:   def trim_quality(record, min_qual=20, window=5):  # 8 lines
               ...

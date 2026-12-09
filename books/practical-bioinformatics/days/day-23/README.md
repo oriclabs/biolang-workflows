@@ -56,4 +56,5 @@ After running:
 |------|-------------|
 | `results/batch_summary.csv` | Per-sample QC summary table (24 rows) |
 | `results/group_summary.csv` | Per-group aggregated statistics |
+| `logs/batch.log` | Plain-text batch log (time, success and failure counts) |
 | `logs/batch_report.json` | Batch report with timing, outliers, and errors |
