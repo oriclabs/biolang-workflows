@@ -1,0 +1,18 @@
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let samples = table({
+    sample: ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"],
+    group: ["knockdown", "knockdown", "overexpression", "overexpression", "overexpression",
+            "control", "control", "control"]
+})
+let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}))
+fn changed(group) {
+    nb_test(fit, "group" + group, {alpha: 0.05}).results |> filter(|g| g.padj != nil && g.padj < 0.05)
+}
+
+# 1. At least twofold is a log2fc of 1 or more, up or down.
+let over = changed("overexpression")
+println(f"1. {over |> filter(|g| abs(g.log2fc) >= 1) |> len()} genes")
+
+# 2. Keep the genes of one list that are also on the other.
+let both = inner_join(over, changed("knockdown"), "gene")
+println(f"2. {len(both)} genes")

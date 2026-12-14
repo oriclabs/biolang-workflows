@@ -1,0 +1,7 @@
+[
+  { "type": "Tutorial", "title": "Hello genomics", "summary": "Ten small steps from a DNA sequence to a short report.", "subject": "Bioinformatics", "level": "Beginner", "time": "15 min", "path": "https://www.biolang.dev/docs/tutorials/hello-genomics.html", "words": ["GC content", "Biopython", "Bio.Seq"] },
+  { "type": "Tutorial", "title": "FASTQ pipeline", "summary": "Check, trim and filter sequencing reads.", "subject": "Bioinformatics", "level": "Beginner", "time": "", "path": "https://www.biolang.dev/docs/tutorials/fastq-pipeline.html", "words": ["quality", "ShortRead", "Bio.SeqIO"] },
+  { "type": "Tutorial", "title": "Protein analysis", "summary": "Properties, motifs and structure of a protein.", "subject": "Bioinformatics", "level": "Beginner", "time": "", "path": "https://www.biolang.dev/docs/tutorials/protein-analysis.html", "words": ["ProtParam"] },
+  { "type": "Tutorial", "title": "Enrichment", "summary": "Which pathways stand out in a list of genes.", "subject": "Bioinformatics", "level": "Intermediate", "time": "", "path": "https://www.biolang.dev/docs/tutorials/enrichment.html", "words": ["GSEA", "clusterProfiler", "gene ontology"] },
+  { "type": "Tutorial", "title": "Databases", "summary": "Ask NCBI, Ensembl, UniProt and others from your program.", "subject": "Bioinformatics", "level": "Beginner", "time": "", "path": "https://www.biolang.dev/docs/tutorials/databases.html", "words": ["Entrez", "biomaRt"] }
+]

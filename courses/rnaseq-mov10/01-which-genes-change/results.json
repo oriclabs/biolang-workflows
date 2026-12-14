@@ -1,0 +1,17 @@
+{
+  "runs": {
+    "bioconductor": {
+      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\noverexpression: 6511 genes change, 3103 up and 3408 down\nknockdown: 4909 genes change, 2668 up and 2241 down\nany difference: 9535 genes\ngene log2fc stat\nMOV10 5.086 46.2\nH1F0 1.553 27.5\nHIST1H1C 1.530 21.7\nTXNIP 1.426 20.5\nNEAT1 0.920 19.7",
+      "seconds": 12.4
+    },
+    "pydeseq2": {
+      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\noverexpression: 6567 genes change, 3150 up and 3417 down\nknockdown: 4970 genes change, 2689 up and 2281 down\ngene log2fc stat\nMOV10 5.088 68.1\nH1F0 1.553 27.0\nHIST1H1C 1.530 21.6\nTXNIP 1.426 20.3\nNEAT1 0.920 19.3",
+      "seconds": 43.9
+    },
+    "biolang": {
+      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\noverexpression: 6468 genes change, 3089 up and 3379 down\nknockdown: 4875 genes change, 2644 up and 2231 down\nany difference: 9500 genes\ngene log2fc stat\nMOV10 5.086 45.1\nH1F0 1.553 27.2\nHIST1H1C 1.530 21.6\nTXNIP 1.426 20.4\nNEAT1 0.920 19.5",
+      "seconds": 2.9
+    }
+  },
+  "date": "2026-12-14"
+}

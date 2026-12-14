@@ -1,0 +1,65 @@
+{
+  "schema": 3,
+  "id": "rnaseq-which-genes-change",
+  "type": "lesson",
+  "title": "Which genes change?",
+  "summary": "Compare three groups of RNA-seq samples and find the genes whose level differs.",
+  "subject": "Bioinformatics",
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": ["What RNA-seq measures", "Running a script in one of the languages below"],
+  "biolang": "1.10.0",
+  "series": { "id": "rnaseq-mov10", "title": "RNA-seq: which genes change", "order": 1 },
+  "source": {
+    "title": "Introduction to Differential Gene Expression Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-DGE/",
+    "doi": "10.5281/zenodo.24484892",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the DESeq2 code follow the course. The text and the other code are ours, and the counts are those the study published."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE50499_GEO_Ceman_counts.txt.gz",
+      "title": "Read counts of study GSE50499",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE50nnn/GSE50499/suppl/GSE50499_GEO_Ceman_counts.txt.gz",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE50499",
+      "bytes": 327885,
+      "sha256": "ee183b666d7f8543f76d4bb297c2b8fa77f8044a88cbfdb7a9261df5986edb20"
+    }
+  ],
+  "implementations": [
+    { "id": "biolang", "name": "BioLang", "file": "code/lesson.bl", "run": "bl run lesson.bl" },
+    { "id": "python", "name": "Python", "file": "code/lesson.py", "run": "python lesson.py" },
+    { "id": "r", "name": "R", "file": "code/lesson.R", "run": "Rscript lesson.R" },
+    { "id": "javascript", "name": "JavaScript", "file": "code/lesson.mjs", "run": "node lesson.mjs" },
+    { "id": "dart", "name": "Dart", "file": "code/lesson.dart", "run": "dart run lesson.dart" },
+    { "id": "dotnet", "name": ".NET", "file": "code/lesson.cs", "run": "dotnet run" },
+    { "id": "go", "name": "Go", "file": "code/lesson.go", "run": "go run lesson.go" },
+    { "id": "c", "name": "C", "file": "code/lesson.c", "run": "./lesson" }
+  ],
+  "originals": [
+    { "id": "bioconductor", "name": "Bioconductor", "tool": "DESeq2 1.50.2", "file": "original/bioconductor.R", "run": "Rscript bioconductor.R" },
+    { "id": "pydeseq2", "name": "Python original", "tool": "PyDESeq2 0.7.0", "file": "original/python.py", "run": "python python.py",
+      "note": "Biopython has no differential expression. PyDESeq2 is the Python version of DESeq2. It has no likelihood ratio test." }
+  ],
+  "names": [
+    ["Design of the comparison", "model_matrix(samples, \"~ group\")", "design = ~ group", "design=\"~group\""],
+    ["Fit the model", "nb_fit(counts, design)", "DESeq(dds)", "dds.deseq2()"],
+    ["One group against the control", "nb_test(fit, \"groupknockdown\")", "results(dds, contrast = ...)", "DeseqStats(dds, contrast=...)"],
+    ["All groups at once", "nb_test(fit, {reduced: same})", "DESeq(dds, test = \"LRT\", reduced = ~ 1)", "Not there"],
+    ["Shrunken fold changes", "nb_shrink(fit, \"groupknockdown\")", "lfcShrink(dds, type = \"apeglm\")", "lfc_shrink()"]
+  ],
+  "checks": [
+    { "what": "Genes changed by the overexpression", "pattern": "overexpression: (\\d+)", "state": "EQUIVALENT", "reason": "METHOD" },
+    { "what": "Genes changed by the knockdown", "pattern": "knockdown: (\\d+)", "state": "EQUIVALENT", "reason": "METHOD" },
+    { "what": "Genes with any difference", "pattern": "any difference: (\\d+)", "state": "EQUIVALENT", "reason": "METHOD" }
+  ],
+  "differences": [
+    "The size factors and the fold changes agree to three or four digits for nearly every gene.",
+    "The lists differ by about 1 gene in 100. All three programs follow the same paper, but each estimates how much a gene varies with its own numerical search. Genes close to the 0.05 line can fall on either side.",
+    "All 6,468 genes BioLang finds for the overexpression are also on the list of DESeq2. Given the variation that DESeq2 estimates, BioLang finds exactly its 6,511 genes."
+  ],
+  "exercises": { "file": "exercises.bl", "answers": ["375 genes", "2388 genes"] }
+}
