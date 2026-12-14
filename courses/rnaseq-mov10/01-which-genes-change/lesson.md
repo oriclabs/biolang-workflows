@@ -1,7 +1,7 @@
 # Which genes change?
 
 **The question.** Cells were given too much of the protein MOV10, or too little of it.
-Their RNA was sequenced and the reads were counted for each gene. Which genes answer?
+Their RNA was sequenced and the reads were counted for each gene. Which genes respond?
 
 **Why it matters.** The same comparison is made for a drug against no drug, or a tumour
 against healthy tissue. It tells you which genes to look at next, out of 23,000.

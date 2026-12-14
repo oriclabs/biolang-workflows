@@ -1,6 +1,6 @@
 // Writes the Learn pages: node learn/build.mjs <output folder>
 // Code and results come from the tested files, never from the page text.
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, copyFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, copyFileSync, cpSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -46,17 +46,33 @@ function steps(code, titles) {
   return Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, v.join("\n").replace(/^\n+|\s+$/g, "")]));
 }
 
+/** Comments and strings in their own colour. */
+const coloured = (code, language) => {
+  const comment = { c: "\\/\\*[^]*?\\*\\/|\\/\\/[^\\n]*" }[/^(javascript|dart|csharp|go|c)$/.test(language) ? "c" : ""] ?? "#[^\\n]*";
+  const parts = new RegExp(`("""[^]*?"""|"(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])*'|\`[^\`]*\`)|(${comment})`, "g");
+  let done = 0, text = "";
+  for (const m of code.matchAll(parts)) {
+    text += html(code.slice(done, m.index)) + `<span class="${m[1] ? "s" : "c"}">${html(m[0])}</span>`;
+    done = m.index + m[0].length;
+  }
+  return text + html(code.slice(done));
+};
+const slug = (t) => t.replace(/<[^>]+>/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 const page = (title, description, body) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${html(title)}</title><meta name="description" content="${html(description)}"><link rel="stylesheet" href="STYLE"></head>
-<body><header><a href="HOME">Learn BioLang</a> <a href="https://www.biolang.dev">biolang.dev</a></header><main>
+<title>${html(title)}</title><meta name="description" content="${html(description)}"><link rel="icon" href="ROOT/favicon.svg">
+<script src="ROOT/design/theme.js"></script>
+<link rel="stylesheet" href="ROOT/design/tokens.css"><link rel="stylesheet" href="ROOT/design/base.css"><link rel="stylesheet" href="ROOT/learn.css"></head>
+<body><header class="top"><nav><a class="brand" href="ROOT/index.html"><img src="ROOT/favicon.svg" alt="" width="26" height="26">BioLang Learn</a>
+<a href="https://www.biolang.dev/docs/">Docs</a><a class="far" href="https://www.biolang.dev">biolang.dev</a><button id="theme" type="button" hidden>Dark</button></nav></header>
 ${body}
-</main><script src="SCRIPT"></script></body></html>
+<script src="ROOT/learn.js"></script></body></html>
 `;
 const write = (path, text) => {
-  const depth = "../".repeat(path.split("/").length - 1);
+  const root = path.split("/").slice(1).map(() => "..").join("/") || ".";
   mkdirSync(dirname(join(out, path)), { recursive: true });
-  writeFileSync(join(out, path), text.replace('"STYLE"', `"${depth}learn.css"`).replace('"HOME"', `"${depth}index.html"`).replace('"SCRIPT"', `"${depth}learn.js"`));
+  writeFileSync(join(out, path), text.replaceAll('="ROOT/', `="${root}/`));
 };
 
 function lesson(course, name) {
@@ -69,7 +85,7 @@ function lesson(course, name) {
   for (const i of all) { i.code = read(folder, i.file); i.steps = steps(i.code, titles); }
   const results = existsSync(join(folder, "results.json")) ? JSON.parse(read(folder, "results.json")) : { runs: {} };
   const code = (title) => `<div class="code">${all.map((i) => `<section data-code="${i.id}"><h4>${html(i.name)}</h4><pre><code>${
-    html(title === null ? i.code : i.steps[title] || "Not available in this tool")}</code></pre></section>`).join("")}</div>`;
+    title === null ? coloured(i.code, i.id) : i.steps[title] ? coloured(i.steps[title], i.id) : "Not available in this tool"}</code></pre></section>`).join("")}</div>`;
   const body = [];
   for (const section of sections) {
     const title = section.split("\n")[0], text = section.slice(title.length);
@@ -101,9 +117,16 @@ function lesson(course, name) {
   const choose = `<label class="choose">Show code in <select id="language">${facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}<optgroup label="Original tools">${
     facts.originals.map((i) => `<option value="${i.id}">${html(i.name)} (${html(i.tool)})</option>`).join("")}</optgroup></select></label>
 <label class="choose">beside <select id="beside"><option value="">nothing</option>${all.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}</select></label>`;
-  write(`${course}/${name}/index.html`, page(`${facts.title} - Learn BioLang`, facts.summary,
-    `<h1>${html(facts.title)}</h1><p class="meta">${html(facts.level)}, about ${facts.minutes} minutes. You need to know: ${facts.needs.map((x) => x[0].toLowerCase() + x.slice(1)).map(html).join("; ")}.</p>
-${markdown(intro)}<div class="bar">${choose}</div>${body.join("\n")}`));
+  let contents = "";
+  const text = body.join("\n").replace(/<h2(?: id="([^"]+)")?>(.*?)<\/h2>/g, (_, id, title) => {
+    id ??= slug(title);
+    contents += `<li><a href="#${id}">${title}</a></li>`;
+    return `<h2 id="${id}">${title}</h2>`;
+  });
+  write(`${course}/${name}/index.html`, page(`${facts.title} - BioLang Learn`, facts.summary,
+    `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article><h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. You need to know: ${facts.needs.map((x) => x[0].toLowerCase() + x.slice(1)).map(html).join("; ")}.</p>
+<p class="tags">Tags: ${facts.tags.map((t) => `<a href="ROOT/index.html?q=${encodeURIComponent(t)}">${html(t)}</a>`).join(", ")}</p>
+${markdown(intro)}<div class="bar">${choose}</div>${text}</article></main>`));
   return { ...facts, path: `${course}/${name}/index.html` };
 }
 
@@ -125,6 +148,14 @@ function comparison(facts, { runs, date }) {
   return `${table}${each}<p>Biopython: no step of this lesson.${date ? ` Measured ${html(date)}.` : ""}</p>`;
 }
 
+const categories = JSON.parse(read(here, "categories.json"));
+/** One category from the list, and at most five tags: more would only be noise. */
+function sorted(l) {
+  if (!categories.includes(l.category)) throw new Error(`${l.title}: the category "${l.category}" is not in categories.json`);
+  if (!l.tags?.length || l.tags.length > 5) throw new Error(`${l.title}: give it one to five tags`);
+  return l;
+}
+
 const made = [];
 for (const course of readdirSync(courses)) {
   if (!existsSync(join(courses, course, "course.json"))) continue;
@@ -132,14 +163,18 @@ for (const course of readdirSync(courses)) {
   for (const name of readdirSync(join(courses, course)).sort()) if (existsSync(join(courses, course, name, "lesson.json"))) c.lessons.push(lesson(course, name));
   made.push(c);
 }
-const row = (l, kind) => `<li data-words="${html([l.title, l.summary, l.subject, ...(l.originals ?? []).map((o) => o.tool), ...(l.names ?? []).flat(), ...(l.words ?? [])].join(" ").toLowerCase())}"><a href="${l.path}"><b>${html(l.title)}</b><span>${kind}</span><span>${html(l.level)}</span><span>${l.time ?? `${l.minutes} min`}</span></a><p>${html(l.summary)}</p></li>`;
+const row = (l, kind) => `<li data-category="${html(sorted(l).category)}" data-words="${html([l.title, l.summary, l.category, ...l.tags, ...(l.originals ?? []).map((o) => o.tool), ...(l.names ?? []).flat(), ...(l.words ?? [])].join(" ").toLowerCase())}"><a href="${l.path}"><b>${html(l.title)}</b><span>${html(l.category)}</span><span>${kind}</span><span>${html(l.level)}</span><span>${l.time ?? `${l.minutes} min`}</span><i>${html(l.summary)}</i></a></li>`;
 const listed = JSON.parse(read(here, "listed.json"));
-write("index.html", page("Learn BioLang", "Bioinformatics and statistics lessons, checked against the original tools.", `<h1>Learn BioLang</h1>
-<p>Bioinformatics and statistics lessons, checked against the original tools.</p>
-<p><label for="search">Search lessons</label><input id="search" type="search" placeholder="Topic, function or tool, such as DESeq2"></p>
+write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses in BioLang, Python, R and five more languages, checked against the original tools.", `<main><h1>Learn bioinformatics</h1>
+<p class="lead">Real analyses in BioLang, Python, R and five more languages, checked against the original tools.</p>
+<p class="search"><label for="search">Search lessons</label><input id="search" type="search" placeholder="Topic, function or tool, such as DESeq2"></p>
+<p class="filter" id="categories" role="group" aria-label="Category" hidden><button type="button" data-filter="" aria-pressed="true">All</button>${
+  categories.map((c) => [c, [...made.flatMap((m) => m.lessons), ...listed].filter((l) => l.category === c).length]).filter(([, n]) => n)
+    .map(([c, n]) => `<button type="button" data-filter="${html(c)}" aria-pressed="false">${html(c)} (${n})</button>`).join("")}</p>
 <p>New here? <a href="https://www.biolang.dev/docs/tutorials/hello-genomics.html">Start with a first analysis</a>.</p>
-<h2>Courses</h2>${made.map((c) => `<h3>${html(c.title)}</h3><p>${html(c.summary)}</p><ol class="list">${c.lessons.map((l) => row(l, "Lesson")).join("")}</ol>`).join("")}
-<h2>Tutorials, books and practice</h2><ul class="list">${listed.map((l) => row(l, l.type)).join("")}</ul>
-<p id="none" hidden>Nothing found. Try another word, or look in the <a href="https://www.biolang.dev/docs/">documentation</a>.</p>`));
-for (const f of ["learn.css", "learn.js"]) copyFileSync(join(here, f), join(out, f));
+<section><h2>Courses</h2>${made.map((c) => `<section><h3>${html(c.title)}</h3><p>${html(c.summary)}</p><ol class="list">${c.lessons.map((l) => row(l, "Lesson")).join("")}</ol></section>`).join("")}</section>
+<section><h2>Tutorials, books and practice</h2><ul class="list">${listed.map((l) => row(l, l.type)).join("")}</ul></section>
+<p id="none" hidden>Nothing found. Try another word, or look in the <a href="https://www.biolang.dev/docs/">documentation</a>.</p></main>`));
+cpSync(join(here, "design"), join(out, "design"), { recursive: true });
+for (const f of ["learn.css", "learn.js", "favicon.svg"]) copyFileSync(join(here, f), join(out, f));
 console.log(`${made.flatMap((c) => c.lessons).length} lessons, ${listed.length} other entries in ${out}`);
