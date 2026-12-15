@@ -32,7 +32,10 @@ console.log(`PC1 ${(share[0] * 100).toFixed(1)}% PC2 ${(share[1] * 100).toFixed(
 const turn = [0, 1].map((c) => (p.scores[2][c] < 0 ? -1 : 1));
 const places = samples.map((s, i) => ({ ...s, PC1: p.scores[i][0] * turn[0], PC2: p.scores[i][1] * turn[1] }));
 for (const s of places) console.log(`${s.sample} ${s.group} ${s.PC1.toFixed(2)} ${s.PC2.toFixed(2)}`);
-bl.saveSvg(bl.pcaPlot(bl.table(places), { precomputed: true, color: "group", title: "Samples" }), "pca.svg");
+bl.saveSvg(bl.pcaPlot(bl.table(places), {
+  precomputed: true, color: "group", title: "Samples",
+  pc1_variance_percent: share[0] * 100, pc2_variance_percent: share[1] * 100,
+}), "pca.svg");
 
 // How alike is every pair of samples, over all genes?
 const alike = bl.corMatrix(level);

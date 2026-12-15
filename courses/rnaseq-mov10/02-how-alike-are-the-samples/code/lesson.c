@@ -87,7 +87,8 @@ int main(void) {
         text_printf(&places, "]");
     }
     text_printf(&places, "]}}");
-    Json *plot = callf(bl, "pca_plot", "[%s, {\"precomputed\": true, \"color\": \"group\", \"title\": \"Samples\"}]", places.data);
+    Json *plot = callf(bl, "pca_plot", "[%s, {\"precomputed\": true, \"color\": \"group\", \"title\": \"Samples\", \"pc1_variance_percent\": %.17g, \"pc2_variance_percent\": %.17g}]",
+                       places.data, jnum(jat(share, 0)) * 100, jnum(jat(share, 1)) * 100);
     call_on(bl, "save_svg", plot, ", \"pca.svg\"");
 
     /* How alike is every pair of samples, over all genes? */

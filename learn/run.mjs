@@ -113,13 +113,57 @@ function attempt(p, extra = {}) {
       tables[t.file] = parseCsv(text, names(p));
     }
     const kept = Object.fromEntries((p.gives ?? []).map((f) => [f, read(work, f)]));
-    return { run: { state: "RAN", date: today, version: how[p.id].version(work), ...(env.BIOLANG_BUILD && facts.implementations.includes(p) && { build: env.BIOLANG_BUILD }), system, inputs: inputs(folder, facts, p), seconds, output, tables: sums.digest("hex").slice(0, 16) }, tables, kept };
+    const figures = programs(facts).includes(p) ? drawn(p, work) : {};
+    return { figures, run: { state: "RAN", date: today, version: how[p.id].version(work), ...(env.BIOLANG_BUILD && facts.implementations.includes(p) && { build: env.BIOLANG_BUILD }), system, inputs: inputs(folder, facts, p), seconds, output, tables: sums.digest("hex").slice(0, 16) }, tables, kept };
   } catch (error) {
     const missing = error instanceof Missing;
     return { run: { state: missing ? "NOT_RUN" : "ERROR", date: today, why: missing ? error.message : error.message.slice(0, 2000) } };
   } finally {
     rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
+}
+
+/**
+ * The figures a program saved. A reference saves its own, named in the lesson; an SDK saves BioLang's,
+ * as PNG or, where it has no PNG writer, as SVG.
+ */
+function drawn(p, work) {
+  const found = {};
+  for (const f of facts.figures ?? []) {
+    const reference = facts.references.includes(p);
+    const names = reference ? [f.references?.[p.id]].filter(Boolean) : [f.file, f.file.replace(/\.(png|svg)$/, (x) => (x === ".png" ? ".svg" : ".png"))];
+    const name = names.find((n) => existsSync(join(work, n)));
+    if (name) found[f.file] = { name, bytes: readFileSync(join(work, name)) };
+    else if (!reference) throw new Error(`it did not save ${f.file}`);
+  }
+  return found;
+}
+
+/** An SVG drawn as PNG by bl, as save_png draws a plot. */
+function rasterised(bytes) {
+  const work = mkdtempSync(join(tmpdir(), "figure-"));
+  try {
+    writeFileSync(join(work, "in.svg"), bytes);
+    writeFileSync(join(work, "draw.bl"), 'save_png(read_text("in.svg"), "out.png")\n');
+    command(work, tool("BIOLANG_CLI", "bl"), "run", "draw.bl");
+    return readFileSync(join(work, "out.png"));
+  } finally {
+    rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  }
+}
+
+/** An SDK's figure must be BioLang's, byte for byte; one saved as SVG is compared once drawn. */
+function sameFigure(ours, theirs) {
+  if (ours.name === theirs.name) return ours.bytes.equals(theirs.bytes);
+  const png = (f) => (f.name.endsWith(".svg") ? rasterised(f.bytes) : f.bytes);
+  return png(ours).equals(png(theirs));
+}
+
+/** Keeps a figure for the page, in the lesson's figures folder. */
+function keep(name, bytes) {
+  mkdirSync(join(folder, "figures"), { recursive: true });
+  writeFileSync(join(folder, "figures", name), bytes);
+  return `figures/${name}`;
 }
 
 /** The numbers a program prints must be those in its tables, and the rest must be what the others print. */
@@ -144,7 +188,9 @@ const ours = attempt(facts.implementations[0]);
 if (ours.run.state !== "RAN") { say("biolang", `${ours.run.state} ${ours.run.why}`); process.exit(1); }
 problems.push(...printed(ours.run, ours.tables).map((w) => `biolang: ${w}`));
 say("biolang", `ran in ${ours.run.seconds} s`);
-const results = { schema: 1, runs: { biolang: ours.run }, comparisons: {}, proof: null, exercises: null };
+const results = { schema: 1, runs: { biolang: ours.run }, comparisons: {}, figures: {}, proof: null, exercises: null };
+// BioLang's figures are shown for every SDK that draws the same.
+for (const f of facts.figures ?? []) results.figures[f.file] = { biolang: { state: "SAVED", file: keep(f.file, ours.figures[f.file].bytes) } };
 
 for (const p of programs(facts).slice(1)) {
   const asked = all || only.includes(p.id);
@@ -153,7 +199,11 @@ for (const p of programs(facts).slice(1)) {
     const old = before.schema === 1 ? before.runs[p.id] : undefined;
     const good = old?.state === "RAN" && old.inputs === inputs(folder, facts, p) && before.runs.biolang?.tables === ours.run.tables;
     results.runs[p.id] = good ? old : { state: "NOT_RUN", why: old ? "The program or BioLang's results changed since" : "Not run yet" };
-    if (good) { results.comparisons[p.id] = before.comparisons[p.id]; if (p.gives) results.proof = before.proof; }
+    if (good) {
+      results.comparisons[p.id] = before.comparisons[p.id];
+      if (p.gives) results.proof = before.proof;
+      for (const f of facts.figures ?? []) if (before.figures?.[f.file]?.[p.id]) results.figures[f.file][p.id] = before.figures[f.file][p.id];
+    }
     continue;
   }
   const theirs = attempt(p);
@@ -164,6 +214,14 @@ for (const p of programs(facts).slice(1)) {
     continue;
   }
   const sdk = facts.implementations.includes(p);
+  for (const f of facts.figures ?? []) {
+    const mine = theirs.figures[f.file];
+    if (!mine) continue;
+    if (!sdk) { results.figures[f.file][p.id] = { state: "SAVED", file: keep(`${p.id}-${mine.name}`, mine.bytes) }; continue; }
+    const same = sameFigure(ours.figures[f.file], mine);
+    results.figures[f.file][p.id] = same ? { state: "SAME", as: mine.name } : { state: "DIFFERENT", as: mine.name, file: keep(`${p.id}-${mine.name}`, mine.bytes) };
+    if (!same) problems.push(`${p.id}: ${mine.name} is not BioLang's figure`);
+  }
   try {
     const { rows, errors } = judge(compareTables(facts, ours.tables, theirs.tables, { exact: sdk, without: p.without }), sdk ? [] : p.differences);
     if (sdk && theirs.run.output !== ours.run.output) errors.push("it prints something else than BioLang");

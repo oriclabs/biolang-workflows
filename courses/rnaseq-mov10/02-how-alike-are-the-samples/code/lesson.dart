@@ -50,7 +50,13 @@ void main() {
   for (final s in places.rows) {
     print('${s[0]} ${s[1]} ${(s[2] as double).toStringAsFixed(2)} ${(s[3] as double).toStringAsFixed(2)}');
   }
-  bl.saveSvg(bl.pcaPlot(places, {'precomputed': true, 'color': 'group', 'title': 'Samples'}), 'pca.svg');
+  bl.saveSvg(bl.pcaPlot(places, {
+        'precomputed': true,
+        'color': 'group',
+        'title': 'Samples',
+        'pc1_variance_percent': share[0] * 100,
+        'pc2_variance_percent': share[1] * 100
+      }), 'pca.svg');
 
   // How alike is every pair of samples, over all genes?
   final alike = bl.corMatrix(level);

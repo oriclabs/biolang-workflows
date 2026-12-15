@@ -29,7 +29,8 @@ scores = scores * [1.0 if scores.iloc[2, c] >= 0 else -1.0 for c in range(2)]
 places = pd.concat([samples, scores], axis=1)
 for s in places.itertuples():
     print(f"{s.sample} {s.group} {s.PC1:.2f} {s.PC2:.2f}")
-bl.save_svg(bl.pca_plot(places, {"precomputed": True, "color": "group", "title": "Samples"}), "pca.svg")
+bl.save_svg(bl.pca_plot(places, {"precomputed": True, "color": "group", "title": "Samples",
+                            "pc1_variance_percent": share[0] * 100, "pc2_variance_percent": share[1] * 100}), "pca.svg")
 
 # How alike is every pair of samples, over all genes?
 alike = bl.cor_matrix(level)

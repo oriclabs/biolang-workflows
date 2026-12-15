@@ -25,7 +25,8 @@ scores <- do.call(rbind, lapply(p$scores, unlist))
 scores <- sweep(scores, 2, ifelse(scores[3, ] < 0, -1, 1), "*")
 places <- data.frame(samples, PC1 = scores[, 1], PC2 = scores[, 2])
 cat(sprintf("%s %s %.2f %.2f\n", places$sample, places$group, places$PC1, places$PC2), sep = "")
-invisible(bl$save_svg(bl$pca_plot(places, list(precomputed = TRUE, color = "group", title = "Samples")), "pca.svg"))
+invisible(bl$save_svg(bl$pca_plot(places, list(precomputed = TRUE, color = "group", title = "Samples",
+  pc1_variance_percent = share[[1]] * 100, pc2_variance_percent = share[[2]] * 100)), "pca.svg"))
 
 # How alike is every pair of samples, over all genes?
 alike <- bl$cor_matrix(level)

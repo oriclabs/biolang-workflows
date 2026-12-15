@@ -58,3 +58,11 @@ main .list { list-style: none; padding: 0; margin: 0.8rem 0; max-width: none; }
   table { font-size: 0.88rem; } th, td { padding: 0.45rem 0.7rem 0.45rem 0; }
 }
 @media print { .top, .bar, .toc, button { display: none !important; } }
+/* A figure fits its column; plots keep their own white ground in the dark theme. */
+.figures figure { margin: 0.5rem 0 1rem; }
+.figures img { display: block; max-width: 100%; height: auto; background: #fff; border: 1px solid var(--bl-border); }
+.figures figcaption { font-size: 0.9rem; margin-top: 0.3rem; }
+/* The course a lesson belongs to, and the way on to the next lesson. */
+.course { margin: -0.4rem 0 0.4rem; }
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; border-top: 1px solid var(--bl-border); margin-top: 2.5rem; padding-top: 1rem; }
+.pager p { margin: 0; }

@@ -90,7 +90,10 @@ func main() {
 		places.Rows = append(places.Rows, []any{s[0], s[1], at(i, 0) * turn[0], at(i, 1) * turn[1]})
 		fmt.Printf("%s %s %.2f %.2f\n", s[0], s[1], at(i, 0)*turn[0], at(i, 1)*turn[1])
 	}
-	must(bl.SaveSvg(must(bl.PcaPlot(places, map[string]any{"precomputed": true, "color": "group", "title": "Samples"})), "pca.svg"))
+	must(bl.SaveSvg(must(bl.PcaPlot(places, map[string]any{
+		"precomputed": true, "color": "group", "title": "Samples",
+		"pc1_variance_percent": share[0].(float64) * 100, "pc2_variance_percent": share[1].(float64) * 100,
+	})), "pca.svg"))
 
 	// How alike is every pair of samples, over all genes?
 	alike := must(bl.CorMatrix(level))

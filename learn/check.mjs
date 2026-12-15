@@ -46,6 +46,13 @@ export function problems(folder, { strict = false } = {}) {
   }
   if (there(facts.exercises.file)) must(facts.exercises.answers.length, "the exercises have no answers");
   if (facts.proof) there(facts.proof.file);
+  const steps = [...read(folder, "lesson.md").matchAll(/^## Step: (.*)$/gm)].map((m) => m[1]);
+  for (const f of facts.figures ?? []) {
+    must(/\.(png|svg)$/.test(f.file), `${f.file}: a figure is a PNG or an SVG`);
+    must(f.what, `${f.file}: say what the figure shows, in "what"`);
+    must(steps.includes(f.step), `${f.file}: "${f.step}" is not a step of lesson.md`);
+    for (const id of Object.keys(f.references ?? {})) must(facts.references.some((p) => p.id === id), `${f.file}: no reference ${id}`);
+  }
   try { bundle(folder, facts); } catch (error) { wrong.push(error.message); }
 
   // Results: never from another version of the program, never a failure.
@@ -58,6 +65,12 @@ export function problems(folder, { strict = false } = {}) {
     if (run?.state === "RAN") must(run.inputs === inputs(folder, facts, p), `the result of ${p.id} is of an older ${base(p.file)}: run learn/run.mjs again`);
     if (strict) must(run?.state === "RAN" && !run.build, `${p.id}: no result with the published packages`);
     for (const row of results.comparisons[p.id] ?? []) must(row.reason !== "UNKNOWN", `${p.id}: ${row.table} ${row.column} differs without a reason`);
+  }
+  for (const f of facts.figures ?? []) {
+    const made = results.figures?.[f.file] ?? {};
+    must(made.biolang?.file && there(made.biolang.file), `${f.file}: BioLang's figure is not kept: run learn/run.mjs again`);
+    for (const p of facts.implementations.slice(1)) if (results.runs[p.id]?.state === "RAN") must(made[p.id]?.state === "SAME", `${p.id}: ${f.file} is not BioLang's figure`);
+    for (const id of Object.keys(f.references ?? {})) if (results.runs[id]?.state === "RAN") must(made[id]?.file && there(made[id].file), `${id}: its ${f.references[id]} is not kept`);
   }
   must(results.exercises?.state === "MATCH", "the exercises were not checked");
   if (facts.proof) must(results.proof?.state === "PROVED", "the proof did not pass");

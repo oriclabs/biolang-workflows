@@ -32,7 +32,8 @@ let places = table({
     PC2: p.scores |> map(|r| r[1] * turn[1])
 })
 places |> each(|s| println(f"{s.sample} {s.group} {s.PC1:.2f} {s.PC2:.2f}"))
-save_svg(pca_plot(places, {precomputed: true, color: "group", title: "Samples"}), "pca.svg")
+save_svg(pca_plot(places, {precomputed: true, color: "group", title: "Samples",
+    pc1_variance_percent: share[0] * 100, pc2_variance_percent: share[1] * 100}), "pca.svg")
 
 # How alike is every pair of samples, over all genes?
 let alike = cor_matrix(level)

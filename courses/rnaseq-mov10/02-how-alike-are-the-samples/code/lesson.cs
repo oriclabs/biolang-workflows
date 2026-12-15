@@ -37,7 +37,10 @@ var turn = new[] { 0, 1 }.Select(c => scores[2][c] < 0 ? -1.0 : 1.0).ToArray();
 var places = new Table(["sample", "group", "PC1", "PC2"],
     names.Select((n, i) => new JsonNode?[] { n, groups[i], scores[i][0] * turn[0], scores[i][1] * turn[1] }));
 foreach (var s in places.Rows) Console.WriteLine($"{s[0]} {s[1]} {(double)s[2]!:F2} {(double)s[3]!:F2}");
-bl.SaveSvg(bl.PcaPlot(places, new JsonObject { ["precomputed"] = true, ["color"] = "group", ["title"] = "Samples" }), "pca.svg");
+bl.SaveSvg(bl.PcaPlot(places, new JsonObject {
+    ["precomputed"] = true, ["color"] = "group", ["title"] = "Samples",
+    ["pc1_variance_percent"] = share[0] * 100, ["pc2_variance_percent"] = share[1] * 100,
+}), "pca.svg");
 
 // How alike is every pair of samples, over all genes?
 var alike = bl.CorMatrix(level);

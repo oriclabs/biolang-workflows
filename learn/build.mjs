@@ -71,7 +71,16 @@ const write = (path, text) => {
   writeFileSync(join(out, path), text.replaceAll('="ROOT/', `="${root}/`));
 };
 
-function lesson(course, name) {
+/** Where a lesson is in its course: the course, and the lessons before and after it. */
+function place(course, title, names, at) {
+  const next = (i) => names[i] && `<a href="../${names[i].name}/index.html">${html(names[i].title)}</a>`;
+  return {
+    top: `<p class="course">Lesson ${at + 1} of ${names.length} of the course <a href="ROOT/index.html#${course}">${html(title)}</a>.</p>`,
+    end: `<nav class="pager" aria-label="Lessons of the course">${at > 0 ? `<p>Before: ${next(at - 1)}</p>` : ""}${at + 1 < names.length ? `<p>Next: ${next(at + 1)}</p>` : `<p>This is the last lesson of the course.</p>`}</nav>`,
+  };
+}
+
+function lesson(course, name, where) {
   const folder = join(courses, course, name);
   const facts = JSON.parse(read(folder, "lesson.json"));
   const [, ...sections] = `\n${read(folder, "lesson.md")}`.split(/\n## /);
@@ -85,6 +94,16 @@ function lesson(course, name) {
   const code = (title) => `<div class="code${title === null ? " whole" : ""}">${all.map((i) => `<section data-code="${i.id}"><h4>${html(i.tool ?? i.name)}${i.made ? ` <small>${html(i.made.toLowerCase())}</small>` : ""}</h4>${
     title === null ? `<p><a href="${base(i.file)}" download>Download ${html(base(i.file))}</a></p>` : ""}<pre><code>${
     title === null ? coloured(i.code, i.id) : i.steps[title] ? coloured(i.steps[title], i.id) : "Not available in this tool"}</code></pre></section>`).join("")}</div>`;
+  // The figures of a step, in the chosen language: BioLang's for an SDK that draws the same, a reference's own.
+  const own = facts.implementations[0], made = results.figures ?? {};
+  const figures = (title) => (facts.figures ?? []).filter((f) => f.step === title).map((f) => `<div class="code figures">${all.map((i) => {
+    const got = made[f.file]?.[i.id], shown = got?.file ?? (got?.state === "SAME" ? made[f.file].biolang.file : null);
+    const said = i === own ? `Drawn by BioLang, as ${html(f.file)}.`
+      : got?.state === "SAME" ? `The same as BioLang's, byte for byte${got.as !== f.file ? `: saved as ${html(got.as)}, and the same once drawn` : ""}.`
+      : got?.state === "DIFFERENT" ? "Not the same as BioLang's: a bug."
+      : got?.state === "SAVED" ? `Drawn by ${html(i.tool)}.` : i.tool ? `${html(i.tool)} draws no such figure here.` : "Not run yet.";
+    return `<section data-code="${i.id}"><h4>${html(i.tool ?? i.name)}</h4>${shown ? `<figure><img src="${shown}" alt="${html(f.what)}" loading="lazy"><figcaption>${html(f.what)}. ${said}</figcaption></figure>` : `<p>${said}</p>`}</section>`;
+  }).join("")}</div>`).join("");
   const packed = zip(name, bundle(folder, facts));
   const body = [];
   for (const section of sections) {
@@ -99,7 +118,7 @@ function lesson(course, name) {
       body.push(`<h3>Read the data</h3>${code("")}`);
     } else if (title.startsWith("Step: ")) {
       const t = title.slice(6);
-      body.push(`<h2>${html(t.replace(/\.$/, ""))}</h2>${markdown(text)}${code(t)}`);
+      body.push(`<h2>${html(t.replace(/\.$/, ""))}</h2>${markdown(text)}${code(t)}${figures(t)}`);
       if (t === titles.at(-1)) body.push(`<h2 id="result">What you should see</h2><pre><code>${html(results.runs.biolang?.output ?? "")}</code></pre>`);
     } else if (title === "Exercises") {
       const e = facts.exercises;
@@ -125,10 +144,11 @@ function lesson(course, name) {
     return `<h2 id="${id}">${title}</h2>`;
   });
   write(`${course}/${name}/index.html`, page(`${facts.title} - BioLang Learn`, facts.summary,
-    `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article><h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. You need to know: ${facts.needs.map((x) => x[0].toLowerCase() + x.slice(1)).map(html).join("; ")}.</p>
+    `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article><h1>${html(facts.title)}</h1>${where.top}<p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. You need to know: ${facts.needs.map((x) => x[0].toLowerCase() + x.slice(1)).map(html).join("; ")}.</p>
 <p class="tags">Tags: ${facts.tags.map((t) => `<a href="ROOT/index.html?q=${encodeURIComponent(t)}">${html(t)}</a>`).join(", ")}</p>
-${markdown(intro)}<div class="bar">${choose}</div>${text}</article></main>`));
+${markdown(intro)}<div class="bar">${choose}</div>${text}${where.end}</article></main>`));
   writeFileSync(join(out, course, name, `${name}.zip`), packed);
+  if (existsSync(join(folder, "figures"))) cpSync(join(folder, "figures"), join(out, course, name, "figures"), { recursive: true });
   // Each whole script on its own, beside the page.
   for (const i of all) writeFileSync(join(out, course, name, base(i.file)), i.code);
   return { ...facts, path: `${course}/${name}/index.html` };
@@ -197,8 +217,10 @@ function sorted(l) {
 const made = [];
 for (const course of readdirSync(courses)) {
   if (!existsSync(join(courses, course, "course.json"))) continue;
-  const c = { ...JSON.parse(read(courses, course, "course.json")), lessons: [] };
-  for (const name of readdirSync(join(courses, course)).sort()) if (existsSync(join(courses, course, name, "lesson.json"))) c.lessons.push(lesson(course, name));
+  const c = { ...JSON.parse(read(courses, course, "course.json")), id: course, lessons: [] };
+  const names = readdirSync(join(courses, course)).sort().filter((name) => existsSync(join(courses, course, name, "lesson.json")))
+    .map((name) => ({ name, title: JSON.parse(read(courses, course, name, "lesson.json")).title }));
+  names.forEach(({ name }, at) => c.lessons.push(lesson(course, name, place(course, c.title, names, at))));
   made.push(c);
 }
 const row = (l, kind) => `<li data-category="${html(sorted(l).category)}" data-words="${html([l.title, l.summary, l.category, ...l.tags, ...(l.references ?? []).map((o) => o.tool), ...(l.names?.rows ?? []).flat(), ...(l.words ?? [])].join(" ").toLowerCase())}"><a href="${l.path}"><b>${html(l.title)}</b><span>${html(l.category)}</span><span>${kind}</span><span>${html(l.level)}</span><span>${l.time ?? `${l.minutes} min`}</span><i>${html(l.summary)}</i></a></li>`;
@@ -210,7 +232,7 @@ write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses 
   categories.map((c) => [c, [...made.flatMap((m) => m.lessons), ...listed].filter((l) => l.category === c).length]).filter(([, n]) => n)
     .map(([c, n]) => `<button type="button" data-filter="${html(c)}" aria-pressed="false">${html(c)} (${n})</button>`).join("")}</p>
 <p>New here? <a href="https://www.biolang.dev/docs/tutorials/hello-genomics.html">Start with a first analysis</a>.</p>
-<section><h2>Courses</h2>${made.map((c) => `<section><h3>${html(c.title)}</h3><p>${html(c.summary)}</p><ol class="list">${c.lessons.map((l) => row(l, "Lesson")).join("")}</ol></section>`).join("")}</section>
+<section><h2>Courses</h2>${made.map((c) => `<section id="${c.id}"><h3>${html(c.title)}</h3><p>${html(c.summary)}</p><ol class="list">${c.lessons.map((l) => row(l, "Lesson")).join("")}</ol></section>`).join("")}</section>
 <section><h2>Tutorials, books and practice</h2><ul class="list">${listed.map((l) => row(l, l.type)).join("")}</ul></section>
 <p id="none" hidden>Nothing found. Try another word, or look in the <a href="https://www.biolang.dev/docs/">documentation</a>.</p></main>`));
 cpSync(join(here, "design"), join(out, "design"), { recursive: true });
