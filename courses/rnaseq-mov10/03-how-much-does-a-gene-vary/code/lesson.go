@@ -33,6 +33,17 @@ func number(v any) float64 {
 	return v.(float64)
 }
 
+// medianOf is the middle value, or the mean of the two middle ones.
+func medianOf(values []float64) float64 {
+	sorted := append([]float64(nil), values...)
+	sort.Float64s(sorted)
+	m := len(sorted) / 2
+	if len(sorted)%2 == 0 {
+		return (sorted[m-1] + sorted[m]) / 2
+	}
+	return sorted[m]
+}
+
 func main() {
 	// The BioLang C library: see Setup.
 	library := must(biolang.Open(os.Getenv("BIOLANG_LIBRARY")))
@@ -46,6 +57,56 @@ func main() {
 		{"IR.1", "control"}, {"IR.2", "control"}, {"IR.3", "control"},
 	}}
 	fmt.Printf("genes %d samples %d\n", len(counts.Rows), len(samples.Rows))
+
+	// Look at how the counts are spread.
+	// Most genes have few reads and a few very many. Between samples of one group,
+	// a count would vary as much as its mean if it were Poisson: the red line.
+	column := func(name string) int {
+		for i, c := range counts.Columns {
+			if c == name {
+				return i
+			}
+		}
+		log.Fatalf("no column %s", name)
+		return -1
+	}
+	oe1 := []float64{}
+	for _, r := range counts.Rows {
+		oe1 = append(oe1, number(r[column("OE.1")]))
+	}
+	must(bl.SaveSvg(must(bl.Histogram(oe1, map[string]any{
+		"bins": 200, "theme": "ggplot", "title": "", "xlabel": "Raw expression counts",
+		"ylabel": "Number of genes", "width": 600, "height": 400,
+	})), "counts.svg"))
+	controls := []int{column("IR.1"), column("IR.2"), column("IR.3")}
+	spread := biolang.Table{Columns: []string{"gene", "mean_counts", "variance_counts"}}
+	ratios := []float64{}
+	for _, r := range counts.Rows {
+		mean, variance := 0.0, 0.0
+		for _, c := range controls {
+			mean += number(r[c])
+		}
+		mean /= float64(len(controls))
+		for _, c := range controls {
+			variance += (number(r[c]) - mean) * (number(r[c]) - mean)
+		}
+		variance /= float64(len(controls) - 1)
+		spread.Rows = append(spread.Rows, []any{r[0], mean, variance})
+		if mean > 0 {
+			ratios = append(ratios, variance/mean)
+		}
+	}
+	fmt.Printf("variance over mean, median of %d genes: %.2f\n", len(ratios), medianOf(ratios))
+	must(bl.SavePng(must(bl.LayeredPlot(spread, map[string]any{
+		"x": "mean_counts", "y": "variance_counts", "x_scale": "log10", "y_scale": "log10",
+		"x_limits": []float64{1, 1e9}, "y_limits": []float64{1, 1e9}, "expand": 0.05,
+		"x_breaks": []float64{100, 100000, 100000000}, "y_breaks": []float64{100, 100000, 100000000},
+		"theme": "grey", "width": 600, "height": 400, "names": false,
+		"layers": []any{
+			map[string]any{"geom": "point"},
+			map[string]any{"geom": "abline", "intercept": 0, "slope": 1, "color": "red", "linewidth": 1.5},
+		},
+	})), "mean_variance.png"))
 
 	// Correct for how deeply each sample was sequenced.
 	factors := must(bl.SizeFactors(counts))
@@ -96,30 +157,16 @@ func main() {
 		dispersions = append(dispersions, g["dispersion"].(float64))
 	}
 	fmt.Printf("kept their own value: %d genes\n", kept)
-	sort.Float64s(dispersions)
-	m := len(dispersions) / 2
-	median := dispersions[m]
-	if len(dispersions)%2 == 0 {
-		median = (dispersions[m-1] + dispersions[m]) / 2
-	}
-	fmt.Printf("typical dispersion: %.4f\n", median)
+	fmt.Printf("typical dispersion: %.4f\n", medianOf(dispersions))
 
 	// Plot the dispersions.
-	points := biolang.Table{Columns: []string{"gene", "mean", "dispersion", "estimate"}}
-	for _, g := range tested {
-		points.Rows = append(points.Rows,
-			[]any{g["gene"], g["base_mean"], g["gene_dispersion"], "gene's own"},
-			[]any{g["gene"], g["base_mean"], g["trend_dispersion"], "curve"},
-			[]any{g["gene"], g["base_mean"], g["dispersion"], "final"})
-	}
-	plot := must(bl.LayeredPlot(points, map[string]any{
-		"x": "mean", "y": "dispersion", "color_by": "estimate", "x_scale": "log10", "y_scale": "log10",
-		"layers": []any{map[string]any{"geom": "point", "alpha": 0.3}}, "title": "Dispersion of each gene",
-	}))
-	must(bl.SavePng(plot, "dispersions.png"))
+	// As DESeq2's plotDispEsts draws them: each gene's own estimate in black, the
+	// curve in red, the final values in blue, those that kept their own circled.
+	must(bl.SavePng(must(bl.DispersionPlot(fit)), "dispersions.png"))
 
 	// Save the results.
+	must(bl.WriteCsv(spread, "spread.csv"))
 	must(bl.WriteCsv(normalized, "normalized.csv"))
 	must(bl.WriteCsv(must(bl.Select(genes, []string{"gene", "base_mean", "gene_dispersion", "trend_dispersion", "dispersion"})), "dispersions.csv"))
-	fmt.Println("saved normalized.csv dispersions.csv and the plot")
+	fmt.Println("saved spread.csv normalized.csv dispersions.csv and the plots")
 }

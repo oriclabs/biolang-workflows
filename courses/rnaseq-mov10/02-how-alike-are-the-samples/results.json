@@ -7,10 +7,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "6b4c63df3211b763",
-      "seconds": 0.5,
-      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nleast alike in a group: 0.9977\nsaved pca.csv correlation.csv vst.csv pca.svg heatmap.svg",
-      "tables": "c7718c945b7e57ac"
+      "inputs": "1ecfc77ca120a726",
+      "seconds": 0.9,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "2830648ce37f2b93"
     },
     "python": {
       "state": "RAN",
@@ -18,10 +18,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "c6528c2f410eace0",
-      "seconds": 1.4,
-      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nleast alike in a group: 0.9977\nsaved pca.csv correlation.csv vst.csv pca.svg heatmap.svg",
-      "tables": "eed524e14b38f61b"
+      "inputs": "75c575ad8c0b628e",
+      "seconds": 3.5,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "f59590543a677c99"
     },
     "r": {
       "state": "RAN",
@@ -29,10 +29,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "21cdb7927f2abdf0",
-      "seconds": 1,
-      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nleast alike in a group: 0.9977\nsaved pca.csv correlation.csv vst.csv pca.svg heatmap.svg",
-      "tables": "e700953c432a7275"
+      "inputs": "6f7a7fa0539640f9",
+      "seconds": 2,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "79e5a1e4c9e83620"
     },
     "javascript": {
       "state": "RAN",
@@ -40,10 +40,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "89233d756faaf224",
-      "seconds": 0.4,
-      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nleast alike in a group: 0.9977\nsaved pca.csv correlation.csv vst.csv pca.svg heatmap.svg",
-      "tables": "c958feac255c2879"
+      "inputs": "9a4afd00435f45bd",
+      "seconds": 0.9,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "034b2dc5547231fe"
     },
     "dart": {
       "state": "RAN",
@@ -51,10 +51,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "4dd66f979624610b",
-      "seconds": 6,
-      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nleast alike in a group: 0.9977\nsaved pca.csv correlation.csv vst.csv pca.svg heatmap.svg",
-      "tables": "c7718c945b7e57ac"
+      "inputs": "d9eb97f736ad469d",
+      "seconds": 9.3,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "2830648ce37f2b93"
     },
     "dotnet": {
       "state": "RAN",
@@ -62,10 +62,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "ba2cf77eb42a724d",
-      "seconds": 3.3,
-      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nleast alike in a group: 0.9977\nsaved pca.csv correlation.csv vst.csv pca.svg heatmap.svg",
-      "tables": "c7718c945b7e57ac"
+      "inputs": "8471e632e7ef4d50",
+      "seconds": 5.2,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "2830648ce37f2b93"
     },
     "go": {
       "state": "RAN",
@@ -73,10 +73,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "c03cab9536b3f140",
-      "seconds": 1,
-      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nleast alike in a group: 0.9977\nsaved pca.csv correlation.csv vst.csv pca.svg heatmap.svg",
-      "tables": "c7718c945b7e57ac"
+      "inputs": "1cd9fc171a8f902b",
+      "seconds": 1.9,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "2830648ce37f2b93"
     },
     "c": {
       "state": "RAN",
@@ -84,30 +84,30 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "d274ff59246f194b",
-      "seconds": 1.5,
-      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nleast alike in a group: 0.9977\nsaved pca.csv correlation.csv vst.csv pca.svg heatmap.svg",
-      "tables": "c7718c945b7e57ac"
+      "inputs": "89e1b04da47d5e3a",
+      "seconds": 2.9,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "2830648ce37f2b93"
     },
     "bioconductor": {
       "state": "RAN",
       "date": "2026-12-15",
       "version": "1.50.2",
       "system": "win32 x64",
-      "inputs": "a479d9e06f8aa398",
-      "seconds": 7.6,
-      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.9%\nKD.2 knockdown -8.98 6.15\nKD.3 knockdown -6.99 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.19 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.45 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.42 -5.02\nleast alike in a group: 0.9977\nsaved pca.csv correlation.csv vst.csv pca.svg heatmap.svg",
-      "tables": "d1c4bcb9ab197922"
+      "inputs": "eba6df554decc299",
+      "seconds": 15.8,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.9%\nKD.2 knockdown -8.98 6.15\nKD.3 knockdown -6.99 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.19 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.45 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.42 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "5e90ff345e6b5448"
     },
     "pydeseq2": {
       "state": "RAN",
       "date": "2026-12-15",
       "version": "0.7.0",
       "system": "win32 x64",
-      "inputs": "c99c6d91abc25531",
-      "seconds": 17.8,
-      "output": "genes 23368 samples 8\nPC1 72.4% PC2 23.5%\nKD.2 knockdown -9.04 6.17\nKD.3 knockdown -7.04 5.17\nOE.1 overexpression 8.78 1.39\nOE.2 overexpression 9.31 1.23\nOE.3 overexpression 9.91 0.95\nIR.1 control -4.53 -4.77\nIR.2 control -3.91 -5.12\nIR.3 control -3.48 -5.03\nleast alike in a group: 0.9977\nsaved pca.csv correlation.csv vst.csv pca.svg heatmap.svg",
-      "tables": "a0bbe1d0a6cdc795"
+      "inputs": "b133b7b9f552f305",
+      "seconds": 52.9,
+      "output": "genes 23368 samples 8\nPC1 72.4% PC2 23.5%\nKD.2 knockdown -9.04 6.17\nKD.3 knockdown -7.04 5.17\nOE.1 overexpression 8.78 1.39\nOE.2 overexpression 9.31 1.23\nOE.3 overexpression 9.91 0.95\nIR.1 control -4.53 -4.77\nIR.2 control -3.91 -5.12\nIR.3 control -3.48 -5.03\nPC3 7.6% PC4 4.0%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "5084dcc42717160d"
     }
   },
   "comparisons": {
@@ -133,6 +133,33 @@
       {
         "table": "pca.csv",
         "column": "PC2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
         "rows": 8,
         "same": 8,
         "share": 1,
@@ -313,6 +340,33 @@
         "state": "MATCH"
       },
       {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 5.0939102921995335e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 8.97241073514887e-15,
+        "state": "MATCH"
+      },
+      {
         "table": "correlation.csv",
         "column": "KD.2",
         "rows": 8,
@@ -486,6 +540,33 @@
         "state": "MATCH"
       },
       {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.620215081160148e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.2790942526907161e-14,
+        "state": "MATCH"
+      },
+      {
         "table": "correlation.csv",
         "column": "KD.2",
         "rows": 8,
@@ -652,6 +733,33 @@
       {
         "table": "pca.csv",
         "column": "PC2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
         "rows": 8,
         "same": 8,
         "share": 1,
@@ -832,6 +940,33 @@
         "state": "MATCH"
       },
       {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
         "table": "correlation.csv",
         "column": "KD.2",
         "rows": 8,
@@ -998,6 +1133,33 @@
       {
         "table": "pca.csv",
         "column": "PC2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
         "rows": 8,
         "same": 8,
         "share": 1,
@@ -1178,6 +1340,33 @@
         "state": "MATCH"
       },
       {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
         "table": "correlation.csv",
         "column": "KD.2",
         "rows": 8,
@@ -1346,6 +1535,24 @@
         },
         "state": "DIFFERENT",
         "reason": "SEARCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000316954161909314,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.0004449872711160604,
+        "state": "MATCH"
       },
       {
         "table": "correlation.csv",
@@ -1519,6 +1726,36 @@
           "row": "OE.2",
           "ours": 1.250212471145351,
           "theirs": 1.2265974487708762
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 0,
+        "share": 0,
+        "typical": 0.011174152914184622,
+        "worst": {
+          "row": "KD.3",
+          "ours": 0.5328159364314037,
+          "theirs": 0.5444442051273382
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 0,
+        "share": 0,
+        "typical": 0.015594532058441577,
+        "worst": {
+          "row": "IR.2",
+          "ours": 3.9189766155713364,
+          "theirs": 4.009473911311286
         },
         "state": "DIFFERENT",
         "reason": "METHOD"
@@ -1760,6 +1997,48 @@
         "file": "figures/pydeseq2-pca.svg"
       }
     },
+    "pca34.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca34.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-pca34.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-pca34.svg"
+      }
+    },
     "heatmap.svg": {
       "biolang": {
         "state": "SAVED",
@@ -1801,6 +2080,48 @@
         "state": "SAVED",
         "file": "figures/pydeseq2-heatmap.svg"
       }
+    },
+    "heatmap_blues.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/heatmap_blues.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-heatmap_blues.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-heatmap_blues.svg"
+      }
     }
   },
   "proof": {
@@ -1823,6 +2144,24 @@
         "same": 8,
         "share": 1,
         "typical": 1.6724543834607476e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.0175684671352453e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 4.3383909938686326e-14,
         "state": "MATCH"
       },
       {

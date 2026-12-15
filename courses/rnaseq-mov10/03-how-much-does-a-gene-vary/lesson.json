@@ -163,6 +163,10 @@
   ],
   "upstream": [
     {
+      "title": "Count distribution",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/01c_RNAseq_count_distribution.md"
+    },
+    {
       "title": "Count normalization",
       "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/02_DGE_count_normalization.md"
     },
@@ -178,6 +182,18 @@
       "PyDESeq2"
     ],
     "rows": [
+      [
+        "Histogram",
+        "histogram(values, {bins: 200})",
+        "ggplot() + geom_histogram(bins = 200)",
+        "matplotlib hist"
+      ],
+      [
+        "Points with a straight line",
+        "layered_plot(t, {layers: [{geom: \"point\"}, {geom: \"abline\"}]})",
+        "ggplot() + geom_point() + geom_abline()",
+        "matplotlib"
+      ],
       [
         "Size factors",
         "size_factors(counts)",
@@ -216,7 +232,7 @@
       ],
       [
         "Dispersion plot",
-        "layered_plot(points, {x_scale: \"log10\", y_scale: \"log10\"})",
+        "dispersion_plot(fit)",
         "plotDispEsts(dds)",
         "matplotlib"
       ],
@@ -229,6 +245,14 @@
     ]
   },
   "tables": [
+    {
+      "file": "spread.csv",
+      "what": "Mean and variance of the controls",
+      "columns": [
+        "mean_counts",
+        "variance_counts"
+      ]
+    },
     {
       "file": "normalized.csv",
       "what": "Normalized counts",
@@ -256,16 +280,49 @@
   ],
   "figures": [
     {
+      "file": "counts.svg",
+      "what": "How many genes have how many reads, in OE.1",
+      "step": "Look at how the counts are spread.",
+      "references": {
+        "bioconductor": "counts.svg",
+        "pydeseq2": "counts.svg"
+      },
+      "notes": {
+        "bioconductor": "ggplot's geom_histogram with 200 bins, as in the course",
+        "pydeseq2": "Drawn with matplotlib in ggplot's 200 bins"
+      }
+    },
+    {
+      "file": "mean_variance.png",
+      "what": "The variance of each gene against its mean, over the controls",
+      "step": "Look at how the counts are spread.",
+      "references": {
+        "bioconductor": "mean_variance.png",
+        "pydeseq2": "mean_variance.png"
+      },
+      "numbers": "spread.csv",
+      "notes": {
+        "bioconductor": "ggplot with geom_abline, as in the course",
+        "pydeseq2": "Drawn with matplotlib as ggplot draws"
+      }
+    },
+    {
       "file": "dispersions.png",
       "what": "The dispersion of each gene against its mean level",
       "step": "Plot the dispersions.",
       "references": {
         "bioconductor": "dispersions.png",
         "pydeseq2": "dispersions.png"
+      },
+      "numbers": "dispersions.csv",
+      "notes": {
+        "pydeseq2": "Drawn with matplotlib as plotDispEsts draws"
       }
     }
   ],
   "columns": {
+    "mean_counts": "Mean of the controls",
+    "variance_counts": "Variance of the controls",
     "KD.2": "KD.2",
     "KD.3": "KD.3",
     "OE.1": "OE.1",
@@ -280,6 +337,10 @@
     "dispersion": "The final value"
   },
   "checks": [
+    {
+      "what": "Variance over mean, median",
+      "pattern": "variance over mean, median of \\d+ genes: ([\\d.]+)"
+    },
     {
       "what": "Size factors",
       "pattern": "size factors (.+)"

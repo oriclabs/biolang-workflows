@@ -1,0 +1,17 @@
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let samples = table({
+    sample: ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"],
+    group: ["knockdown", "knockdown", "overexpression", "overexpression", "overexpression",
+            "control", "control", "control"]
+})
+let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}))
+
+# 1. The knockdown against the control: genes up and down at padj < 0.05.
+let down = nb_test(fit, "groupknockdown", {alpha: 0.05}).summary
+println(f"1. {down.up} up and {down.down} down")
+
+# 2. Genes of the overexpression that change surely and by at least half (|shrunk log2 fold change| > 0.58).
+let test = nb_test(fit, "groupoverexpression", {alpha: 0.05}).results
+let shrunk = nb_shrink(fit, "groupoverexpression").results
+let both = test |> bind_cols(shrunk |> select("log2fc") |> rename("log2fc", "shrunk"))
+println(f"2. {both |> filter(|g| g.padj != nil && g.padj < 0.05 && abs(g.shrunk) > 0.58) |> len()} genes")

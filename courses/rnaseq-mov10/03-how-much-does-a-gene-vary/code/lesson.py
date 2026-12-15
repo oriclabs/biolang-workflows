@@ -15,6 +15,21 @@ samples = pd.DataFrame({
 names = list(samples["sample"])
 print(f"genes {len(counts)} samples {len(samples)}")
 
+# Look at how the counts are spread.
+# Most genes have few reads and a few very many. Between samples of one group,
+# a count would vary as much as its mean if it were Poisson: the red line.
+bl.save_svg(bl.histogram(counts["OE.1"].tolist(), {"bins": 200, "theme": "ggplot", "title": "",
+    "xlabel": "Raw expression counts", "ylabel": "Number of genes", "width": 600, "height": 400}), "counts.svg")
+controls = counts[["IR.1", "IR.2", "IR.3"]]
+spread = pd.DataFrame({"ID": counts["ID"], "mean_counts": controls.mean(axis=1), "variance_counts": controls.var(axis=1)})
+read = spread[spread["mean_counts"] > 0]
+print(f"variance over mean, median of {len(read)} genes: {(read['variance_counts'] / read['mean_counts']).median():.2f}")
+bl.save_png(bl.layered_plot(spread, {
+    "x": "mean_counts", "y": "variance_counts", "x_scale": "log10", "y_scale": "log10",
+    "x_limits": [1, 1e9], "y_limits": [1, 1e9], "expand": 0.05, "x_breaks": [100, 100000, 100000000],
+    "y_breaks": [100, 100000, 100000000], "theme": "grey", "width": 600, "height": 400, "names": False,
+    "layers": [{"geom": "point"}, {"geom": "abline", "intercept": 0, "slope": 1, "color": "red", "linewidth": 1.5}]}), "mean_variance.png")
+
 # Correct for how deeply each sample was sequenced.
 factors = bl.size_factors(counts)
 print("size factors " + " ".join(f"{f:.4f}" for f in factors))
@@ -33,15 +48,12 @@ print(f"kept their own value: {int(tested['dispersion_outlier'].sum())} genes")
 print(f"typical dispersion: {tested['dispersion'].median():.4f}")
 
 # Plot the dispersions.
-points = pd.concat([
-    pd.DataFrame({"gene": tested["gene"], "mean": tested["base_mean"], "dispersion": tested[column], "estimate": label})
-    for column, label in (("gene_dispersion", "gene's own"), ("trend_dispersion", "curve"), ("dispersion", "final"))
-]).sort_index(kind="stable")
-bl.save_png(bl.layered_plot(points, {"x": "mean", "y": "dispersion", "color_by": "estimate",
-                                     "x_scale": "log10", "y_scale": "log10", "layers": [{"geom": "point", "alpha": 0.3}],
-                                     "title": "Dispersion of each gene"}), "dispersions.png")
+# As DESeq2's plotDispEsts draws them: each gene's own estimate in black, the
+# curve in red, the final values in blue, those that kept their own circled.
+bl.save_png(bl.dispersion_plot(fit), "dispersions.png")
 
 # Save the results.
+spread.rename(columns={"ID": "gene"}).to_csv("spread.csv", index=False)
 normalized.rename(columns={"ID": "gene"}).to_csv("normalized.csv", index=False)
 genes[["gene", "base_mean", "gene_dispersion", "trend_dispersion", "dispersion"]].to_csv("dispersions.csv", index=False)
-print("saved normalized.csv dispersions.csv and the plot")
+print("saved spread.csv normalized.csv dispersions.csv and the plots")

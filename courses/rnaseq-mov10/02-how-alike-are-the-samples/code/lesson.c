@@ -87,9 +87,43 @@ int main(void) {
         text_printf(&places, "]");
     }
     text_printf(&places, "]}}");
-    Json *plot = callf(bl, "pca_plot", "[%s, {\"precomputed\": true, \"color\": \"group\", \"title\": \"Samples\", \"pc1_variance_percent\": %.17g, \"pc2_variance_percent\": %.17g}]",
+    Json *plot = callf(bl, "pca_plot", "[%s, {\"precomputed\": true, \"color\": \"group\", \"title\": \"Samples\", \"theme\": \"ggplot\", \"palette\": \"ggplot\", \"pc1_variance_percent\": %.17g, \"pc2_variance_percent\": %.17g}]",
                        places.data, jnum(jat(share, 0)) * 100, jnum(jat(share, 1)) * 100);
     call_on(bl, "save_svg", plot, ", \"pca.svg\"");
+
+    /* The third and fourth components, over all genes. */
+    /* A difference smaller than the groups can still show on later components. */
+    Text all = {0};
+    double *column = malloc(n * sizeof *column);
+    text_printf(&all, "[[");
+    for (int j = 0; j < SAMPLES; j++) {
+        for (size_t i = 0; i < n; i++) column[i] = values[i * SAMPLES + j];
+        text_printf(&all, j ? ", " : "");
+        text_floats(&all, column, n);
+    }
+    text_printf(&all, "], 4]");
+    Json *q = call(bl, "pca", all.data);
+    const Json *more = jget(q, "explained_variance_ratio"), *later = jget(q, "scores");
+    printf("PC3 %.1f%% PC4 %.1f%%\n", jnum(jat(more, 2)) * 100, jnum(jat(more, 3)) * 100);
+    double turn34[2];
+    for (int c = 0; c < 2; c++) turn34[c] = jnum(jat(jat(later, 2), c + 2)) < 0 ? -1 : 1;
+    Text further = {0};
+    text_printf(&further, "{\"$table\": {\"columns\": [\"sample\", \"group\", \"PC3\", \"PC4\"], \"rows\": [");
+    for (int i = 0; i < SAMPLES; i++) {
+        text_printf(&further, "%s[", i ? ", " : "");
+        text_string(&further, NAMES[i]);
+        text_printf(&further, ", ");
+        text_string(&further, GROUPS[i]);
+        for (int c = 0; c < 2; c++) {
+            text_printf(&further, ", ");
+            text_float(&further, jnum(jat(jat(later, i), c + 2)) * turn34[c]);
+        }
+        text_printf(&further, "]");
+    }
+    text_printf(&further, "]}}");
+    Json *plot34 = callf(bl, "pca_plot", "[%s, {\"precomputed\": true, \"pc1_col\": \"PC3\", \"pc2_col\": \"PC4\", \"x_label\": \"PC3\", \"y_label\": \"PC4\", \"color\": \"group\", \"title\": \"\", \"theme\": \"ggplot\", \"palette\": \"ggplot\"}]",
+                         further.data);
+    call_on(bl, "save_svg", plot34, ", \"pca34.svg\"");
 
     /* How alike is every pair of samples, over all genes? */
     Json *alike = call_on(bl, "cor_matrix", level, "");
@@ -99,16 +133,33 @@ int main(void) {
         for (int j = 0; j < SAMPLES; j++)
             if (i != j && strcmp(GROUPS[i], GROUPS[j]) == 0) least = fmin(least, jnum(jcell(pairs, i, NAMES[j])));
     printf("least alike in a group: %.4f\n", least);
-    Json *heatmap = call_on(bl, "clustered_heatmap", alike, ", {\"order\": \"hierarchical\", \"title\": \"Correlation of the samples\"}");
+    /* Each sample's group above its column, in pheatmap's colours and order. */
+    Text look = {0};
+    text_printf(&look, ", {\"order\": \"hierarchical\", \"title\": \"Correlation of the samples\", \"theme\": \"ggplot\", \"row_labels_side\": \"right\", \"column_label_angle\": 90, \"width\": 600, \"height\": 600,"
+                       " \"palette\": \"ggplot\", \"annotation_colors\": {\"group\": {\"control\": \"#00d65c\", \"knockdown\": \"#ff9289\", \"overexpression\": \"#82b7ff\"}},"
+                       " \"column_annotations\": {\"group\": [");
+    for (int i = 0; i < SAMPLES; i++) {
+        text_printf(&look, i ? ", " : "");
+        text_string(&look, GROUPS[i]);
+    }
+    text_printf(&look, "]}, ");
+    Text red = {0}, blue = {0};
+    text_printf(&red, "%s\"colors\": \"rdylbu\", \"border\": \"#999999\"}", look.data);
+    Json *heatmap = call_on(bl, "clustered_heatmap", alike, red.data);
     call_on(bl, "save_svg", heatmap, ", \"heatmap.svg\"");
+    /* The same in six blues without borders: the colours change how alike the samples look. */
+    text_printf(&blue, "%s\"colors\": [\"#eff3ff\", \"#c6dbef\", \"#9ecae1\", \"#6baed6\", \"#3182bd\", \"#08519c\"], \"border\": false}", look.data);
+    Json *blues = call_on(bl, "clustered_heatmap", alike, blue.data);
+    call_on(bl, "save_svg", blues, ", \"heatmap_blues.svg\"");
 
     /* Save the results. */
     callf(bl, "write_csv", "[%s, \"pca.csv\"]", places.data);
+    callf(bl, "write_csv", "[%s, \"pca34.csv\"]", further.data);
     Json *named = call_on(bl, "rename", pairs, ", \"name\", \"sample\"");
     call_on(bl, "write_csv", named, ", \"correlation.csv\"");
     Json *table = call_on(bl, "rename", genes, ", \"name\", \"gene\"");
     call_on(bl, "write_csv", table, ", \"vst.csv\"");
-    printf("saved pca.csv correlation.csv vst.csv pca.svg heatmap.svg\n");
+    printf("saved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg\n");
     bl_session_close(bl);
     return 0;
 }

@@ -12,6 +12,22 @@ samples <- data.frame(
 ids <- samples$sample
 cat(sprintf("genes %d samples %d\n", nrow(counts), nrow(samples)))
 
+# Look at how the counts are spread.
+# Most genes have few reads and a few very many. Between samples of one group,
+# a count would vary as much as its mean if it were Poisson: the red line.
+invisible(bl$save_svg(bl$histogram(counts[["OE.1"]], list(bins = 200L, theme = "ggplot", title = "",
+  xlabel = "Raw expression counts", ylabel = "Number of genes", width = 600, height = 400)), "counts.svg"))
+controls <- as.matrix(counts[c("IR.1", "IR.2", "IR.3")])
+spread <- data.frame(ID = counts$ID, mean_counts = rowMeans(controls), variance_counts = apply(controls, 1, var))
+read <- spread[spread$mean_counts > 0, ]
+cat(sprintf("variance over mean, median of %d genes: %.2f\n", nrow(read), median(read$variance_counts / read$mean_counts)))
+invisible(bl$save_png(bl$layered_plot(spread, list(
+  x = "mean_counts", y = "variance_counts", x_scale = "log10", y_scale = "log10",
+  x_limits = c(1, 1e9), y_limits = c(1, 1e9), expand = 0.05, x_breaks = c(100, 1e5, 1e8),
+  y_breaks = c(100, 1e5, 1e8), theme = "grey", width = 600, height = 400, names = FALSE,
+  layers = list(list(geom = "point"), list(geom = "abline", intercept = 0, slope = 1, color = "red", linewidth = 1.5)))),
+  "mean_variance.png"))
+
 # Correct for how deeply each sample was sequenced.
 factors <- unlist(bl$size_factors(counts))
 cat("size factors", sprintf("%.4f", factors))
@@ -33,18 +49,14 @@ cat(sprintf("kept their own value: %d genes\n", sum(tested$dispersion_outlier)))
 cat(sprintf("typical dispersion: %.4f\n", median(tested$dispersion)))
 
 # Plot the dispersions.
-estimates <- c(gene_dispersion = "gene's own", trend_dispersion = "curve", dispersion = "final")
-points <- do.call(rbind, lapply(names(estimates), function(column) {
-  data.frame(gene = tested$gene, mean = tested$base_mean, dispersion = tested[[column]],
-             estimate = estimates[[column]], order = seq_len(nrow(tested)))
-}))
-points <- points[order(points$order), c("gene", "mean", "dispersion", "estimate")]
-invisible(bl$save_png(bl$layered_plot(points, list(x = "mean", y = "dispersion", color_by = "estimate",
-  x_scale = "log10", y_scale = "log10", layers = list(list(geom = "point", alpha = 0.3)),
-  title = "Dispersion of each gene")), "dispersions.png"))
+# As DESeq2's plotDispEsts draws them: each gene's own estimate in black, the
+# curve in red, the final values in blue, those that kept their own circled.
+invisible(bl$save_png(bl$dispersion_plot(fit), "dispersions.png"))
 
 # Save the results.
+names(spread)[1] <- "gene"
+write.csv(spread, "spread.csv", row.names = FALSE)
 names(normalized)[1] <- "gene"
 write.csv(normalized, "normalized.csv", row.names = FALSE)
 write.csv(genes[c("gene", "base_mean", "gene_dispersion", "trend_dispersion", "dispersion")], "dispersions.csv", row.names = FALSE)
-cat("saved normalized.csv dispersions.csv and the plot\n")
+cat("saved spread.csv normalized.csv dispersions.csv and the plots\n")

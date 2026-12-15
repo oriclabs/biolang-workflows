@@ -1,0 +1,44 @@
+# How large is each change, and how sure is it? A gene with few reads can
+# show a large change by chance; shrinking says how large it surely is.
+# Counts of study GSE50499: three control samples, two with MOV10 knocked down
+# and three that make too much of it.
+
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let samples = table({
+    sample: ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"],
+    group: ["knockdown", "knockdown", "overexpression", "overexpression", "overexpression",
+            "control", "control", "control"]
+})
+println(f"genes {len(counts)} samples {len(samples)}")
+
+# Test the overexpression against the control.
+let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}))
+let test = nb_test(fit, "groupoverexpression", {alpha: 0.05})
+let s = test.summary
+println(f"no reads: {s.no_counts} genes")
+println(f"an outlying count: {s.outliers} genes")
+println(f"too few reads to count: {s.low_mean} genes")
+println(f"change: {s.significant} genes, {s.up} up and {s.down} down")
+
+# Shrink the changes where the evidence is weak.
+let shrunk = nb_shrink(fit, "groupoverexpression")
+# Both tables have a row for each gene, in the same order.
+let genes = test.results |> bind_cols(shrunk.results
+    |> select("log2fc", "posterior_sd")
+    |> rename("log2fc", "shrunk")
+    |> rename("posterior_sd", "shrunk_sd"))
+let tested = genes |> filter(|g| g.padj != nil)
+let doubled = |column| tested |> filter(|g| abs(g[column]) > 1) |> len()
+println(f"more than doubled or halved: {doubled("log2fc")} genes, {doubled("shrunk")} after shrinking")
+
+# Draw the changes against the mean level.
+# As DESeq2's plotMA draws them: genes with padj below 0.05 in blue,
+# and changes beyond 2 as triangles at the edge.
+let ma = |column, title| ma_plot(genes, {a: "base_mean", m: column, alpha: 0.05, y_limits: [-2, 2],
+    x_scale: "log10", xlabel: "mean of normalized counts", ylabel: "log2 fold change", title: title})
+save_png(ma("log2fc", "Overexpression against control"), "ma.png")
+save_png(ma("shrunk", "The same changes, shrunk"), "ma_shrunk.png")
+
+# Save the results.
+write_csv(genes |> select("gene", "base_mean", "log2fc", "se", "pvalue", "padj", "shrunk", "shrunk_sd"), "overexpression.csv")
+println("saved overexpression.csv and the plots")

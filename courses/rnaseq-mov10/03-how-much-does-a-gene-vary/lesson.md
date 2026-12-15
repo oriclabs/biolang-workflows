@@ -13,6 +13,7 @@ dispersions that tells you whether the data fit the model.
 
 ## What you will learn
 
+- How counts are spread, and why they vary more than counting noise.
 - Why raw counts cannot be compared between samples, and what a size factor does.
 - What a dispersion is, and why each gene's own estimate is pulled toward a curve.
 - Read a dispersion plot.
@@ -27,6 +28,17 @@ reads counted for that gene.
 | control | IR.1, IR.2, IR.3 | treated with an irrelevant siRNA |
 | knockdown | KD.2, KD.3 | makes less MOV10 |
 | overexpression | OE.1, OE.2, OE.3 | makes more MOV10 |
+
+## Step: Look at how the counts are spread.
+
+Before any model, look at the counts. The histogram of one sample, OE.1, has a tall bar at
+the left: most genes have few reads, and a few have tens of thousands. Counts are not spread
+like heights or weights, so methods made for those do not fit them.
+
+Then take the three controls. If a count were Poisson, its variance would equal its mean:
+the red line. Almost every gene lies above it, more so the more reads it has; for half of
+the genes with reads the variance is at least 13 times the mean. The samples differ in
+more than counting noise, and the model has to say by how much: the dispersion, below.
 
 ## Step: Correct for how deeply each sample was sequenced.
 
@@ -56,6 +68,8 @@ surer than it is.
 
 ## Step: Plot the dispersions.
 
+`dispersion_plot` draws it as DESeq2's `plotDispEsts` does: each gene's own estimate in
+black, the curve in red, the final values in blue, and circled those that kept their own.
 Each point is a gene. The plot looks right when:
 
 - dispersion falls as the mean level rises, and levels off for genes with many reads;

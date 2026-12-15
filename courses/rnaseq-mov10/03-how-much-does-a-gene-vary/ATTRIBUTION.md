@@ -6,8 +6,8 @@ Elizabeth Partan and Noor Sohail, 2026. https://doi.org/10.5281/zenodo.24484892
 
 **Licence:** CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 
-**Changes:** the order of the steps and the DESeq2 code follow the course (lessons 02, count
-normalization, and 04b, the DESeq2 analysis). The text, the BioLang code and the
+**Changes:** the order of the steps and the DESeq2 code follow the course (lessons 01c, count
+distribution, 02, count normalization, and 04b, the DESeq2 analysis). The text, the BioLang code and the
 code for the other languages are ours. The course's Salmon files are no longer available, so the counts are
 the ones the study published.
 

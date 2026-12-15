@@ -18,12 +18,41 @@ var samples = new Table(["sample", "group"], [
 var names = samples.Column<string>("sample").ToArray();
 Console.WriteLine($"genes {counts.RowCount} samples {samples.RowCount}");
 
+// Look at how the counts are spread.
+// Most genes have few reads and a few very many. Between samples of one group,
+// a count would vary as much as its mean if it were Poisson: the red line.
+static double MedianOf(IEnumerable<double> values)
+{
+    var sorted = values.Order().ToArray();
+    var middle = sorted.Length / 2;
+    return sorted.Length % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+bl.SaveSvg(bl.Histogram(new JsonArray(counts.Column<double>("OE.1").Select(v => (JsonNode)v).ToArray()), new JsonObject {
+    ["bins"] = 200, ["theme"] = "ggplot", ["title"] = "", ["xlabel"] = "Raw expression counts",
+    ["ylabel"] = "Number of genes", ["width"] = 600, ["height"] = 400,
+}), "counts.svg");
+var genesInFile = counts.Column<string>(counts.Columns[0]).ToArray();
+var controls = new[] { "IR.1", "IR.2", "IR.3" }.Select(s => counts.Column<double>(s).ToArray()).ToArray();
+var means = genesInFile.Select((_, r) => controls.Sum(c => c[r]) / controls.Length).ToArray();
+var variances = genesInFile.Select((_, r) => controls.Sum(c => (c[r] - means[r]) * (c[r] - means[r])) / (controls.Length - 1)).ToArray();
+var spread = new Table(["gene", "mean_counts", "variance_counts"],
+    genesInFile.Select((g, r) => new JsonNode?[] { g, means[r], variances[r] }));
+var read = Enumerable.Range(0, means.Length).Where(r => means[r] > 0).ToArray();
+Console.WriteLine($"variance over mean, median of {read.Length} genes: {MedianOf(read.Select(r => variances[r] / means[r])):F2}");
+bl.SavePng(bl.LayeredPlot(spread, new JsonObject {
+    ["x"] = "mean_counts", ["y"] = "variance_counts", ["x_scale"] = "log10", ["y_scale"] = "log10",
+    ["x_limits"] = new JsonArray(1, 1e9), ["y_limits"] = new JsonArray(1, 1e9), ["expand"] = 0.05,
+    ["x_breaks"] = new JsonArray(100, 100000, 100000000), ["y_breaks"] = new JsonArray(100, 100000, 100000000),
+    ["theme"] = "grey", ["width"] = 600, ["height"] = 400, ["names"] = false,
+    ["layers"] = new JsonArray(new JsonObject { ["geom"] = "point" },
+        new JsonObject { ["geom"] = "abline", ["intercept"] = 0, ["slope"] = 1, ["color"] = "red", ["linewidth"] = 1.5 }),
+}), "mean_variance.png");
+
 // Correct for how deeply each sample was sequenced.
 var factors = bl.SizeFactors(counts).Select(f => (double)f!).ToArray();
 Console.WriteLine("size factors " + string.Join(" ", factors.Select(f => $"{f:F4}")));
 var raw = names.Select(n => counts.Column<double>(n).ToArray()).ToArray();
 var scaled = raw.Select((column, i) => column.Select(x => x / factors[i]).ToArray()).ToArray();
-var genesInFile = counts.Column<string>(counts.Columns[0]).ToArray();
 var normalized = new Table(["gene", .. names],
     genesInFile.Select((g, r) => new JsonNode?[] { g }.Concat(scaled.Select(c => (JsonNode?)c[r])).ToArray()));
 static string Millions(double[][] columns) => string.Join(" ", columns.Select(c => $"{c.Sum() / 1000000:F2}"));
@@ -39,21 +68,15 @@ var tested = genes.Rows.Where(r => r[genes.Columns.ToList().IndexOf("gene_disper
 int Col(string name) => genes.Columns.ToList().IndexOf(name);
 Console.WriteLine($"genes with reads: {tested.Count}");
 Console.WriteLine($"kept their own value: {tested.Count(r => (bool)r[Col("dispersion_outlier")]!)} genes");
-var sorted = tested.Select(r => (double)r[Col("dispersion")]!).Order().ToArray();
-var median = sorted.Length % 2 == 1 ? sorted[sorted.Length / 2] : (sorted[sorted.Length / 2 - 1] + sorted[sorted.Length / 2]) / 2;
-Console.WriteLine($"typical dispersion: {median:F4}");
+Console.WriteLine($"typical dispersion: {MedianOf(tested.Select(r => (double)r[Col("dispersion")]!)):F4}");
 
 // Plot the dispersions.
-var estimates = new[] { ("gene_dispersion", "gene's own"), ("trend_dispersion", "curve"), ("dispersion", "final") };
-var points = new Table(["gene", "mean", "dispersion", "estimate"],
-    tested.SelectMany(r => estimates.Select(e => new JsonNode?[] {
-        r[Col("gene")]!.DeepClone(), r[Col("base_mean")]!.DeepClone(), r[Col(e.Item1)]!.DeepClone(), e.Item2 })));
-bl.SavePng(bl.LayeredPlot(points, new JsonObject {
-    ["x"] = "mean", ["y"] = "dispersion", ["color_by"] = "estimate", ["x_scale"] = "log10", ["y_scale"] = "log10",
-    ["layers"] = new JsonArray(new JsonObject { ["geom"] = "point", ["alpha"] = 0.3 }), ["title"] = "Dispersion of each gene",
-}), "dispersions.png");
+// As DESeq2's plotDispEsts draws them: each gene's own estimate in black, the
+// curve in red, the final values in blue, those that kept their own circled.
+bl.SavePng(bl.DispersionPlot(fit), "dispersions.png");
 
 // Save the results.
+bl.WriteCsv(spread, "spread.csv");
 bl.WriteCsv(normalized, "normalized.csv");
 bl.WriteCsv(bl.Select(genes, new JsonArray("gene", "base_mean", "gene_dispersion", "trend_dispersion", "dispersion")), "dispersions.csv");
-Console.WriteLine("saved normalized.csv dispersions.csv and the plot");
+Console.WriteLine("saved spread.csv normalized.csv dispersions.csv and the plots");

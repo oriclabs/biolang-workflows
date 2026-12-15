@@ -75,7 +75,9 @@ const write = (path, text) => {
 function place(course, title, names, at) {
   const next = (i) => names[i] && `<a href="../${names[i].name}/index.html">${html(names[i].title)}</a>`;
   return {
-    top: `<p class="course">Lesson ${at + 1} of ${names.length} of the course <a href="ROOT/index.html#${course}">${html(title)}</a>.</p>`,
+    // Above the title: the course and its lessons in order, this one marked.
+    top: `<nav class="course" aria-label="The course this lesson is part of"><p>Lesson ${at + 1} of ${names.length} in the course <a href="ROOT/index.html#${course}">${html(title)}</a></p><ol>${names.map((n, i) => i === at
+      ? `<li aria-current="page"><span>${html(n.title)}</span></li>` : `<li><a href="../${n.name}/index.html">${html(n.title)}</a></li>`).join("")}</ol></nav>`,
     end: `<nav class="pager" aria-label="Lessons of the course">${at > 0 ? `<p>Before: ${next(at - 1)}</p>` : ""}${at + 1 < names.length ? `<p>Next: ${next(at + 1)}</p>` : `<p>This is the last lesson of the course.</p>`}</nav>`,
   };
 }
@@ -96,12 +98,19 @@ function lesson(course, name, where) {
     title === null ? coloured(i.code, i.id) : i.steps[title] ? coloured(i.steps[title], i.id) : "Not available in this tool"}</code></pre></section>`).join("")}</div>`;
   // The figures of a step, in the chosen language: BioLang's for an SDK that draws the same, a reference's own.
   const own = facts.implementations[0], made = results.figures ?? {};
+  // How the numbers a reference drew from agree with BioLang's, by the run's comparisons.
+  const agreement = (f, i) => {
+    const rows = (results.comparisons?.[i.id] ?? []).filter((c) => c.table === f.numbers);
+    if (!f.numbers || !rows.length) return "";
+    const same = rows.reduce((n, c) => n + c.same, 0), all = rows.reduce((n, c) => n + c.rows, 0);
+    return ` Its numbers, in ${html(f.numbers)}: ${same === all ? `all ${all.toLocaleString("en-US")}` : `${same.toLocaleString("en-US")} of ${all.toLocaleString("en-US")}`} the same as BioLang's${same === all ? "" : `; the rest are explained under <a href="#comparison">Comparison</a>`}.`;
+  };
   const figures = (title) => (facts.figures ?? []).filter((f) => f.step === title).map((f) => `<div class="code figures">${all.map((i) => {
     const got = made[f.file]?.[i.id], shown = got?.file ?? (got?.state === "SAME" ? made[f.file].biolang.file : null);
     const said = i === own ? `Drawn by BioLang, as ${html(f.file)}.`
-      : got?.state === "SAME" ? `The same as BioLang's, byte for byte${got.as !== f.file ? `: saved as ${html(got.as)}, and the same once drawn` : ""}.`
+      : got?.state === "SAME" ? `Drawn by the ${html(i.name)} package: byte for byte the same as BioLang's${got.as !== f.file ? `, saved as ${html(got.as)} and the same once drawn` : ""}.`
       : got?.state === "DIFFERENT" ? "Not the same as BioLang's: a bug."
-      : got?.state === "SAVED" ? `Drawn by ${html(i.tool)}.` : i.tool ? `${html(i.tool)} draws no such figure here.` : "Not run yet.";
+      : got?.state === "SAVED" ? `Drawn by ${html(i.tool)}${f.notes?.[i.id] ? `. ${html(f.notes[i.id])}` : ""}.${agreement(f, i)}` : i.tool ? `${html(i.tool)} draws no such figure here.` : "Not run yet.";
     return `<section data-code="${i.id}"><h4>${html(i.tool ?? i.name)}</h4>${shown ? `<figure><img src="${shown}" alt="${html(f.what)}" loading="lazy"><figcaption>${html(f.what)}. ${said}</figcaption></figure>` : `<p>${said}</p>`}</section>`;
   }).join("")}</div>`).join("");
   const packed = zip(name, bundle(folder, facts));
@@ -144,7 +153,7 @@ function lesson(course, name, where) {
     return `<h2 id="${id}">${title}</h2>`;
   });
   write(`${course}/${name}/index.html`, page(`${facts.title} - BioLang Learn`, facts.summary,
-    `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article><h1>${html(facts.title)}</h1>${where.top}<p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. You need to know: ${facts.needs.map((x) => x[0].toLowerCase() + x.slice(1)).map(html).join("; ")}.</p>
+    `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article>${where.top}<h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. You need to know: ${facts.needs.map((x) => x[0].toLowerCase() + x.slice(1)).map(html).join("; ")}.</p>
 <p class="tags">Tags: ${facts.tags.map((t) => `<a href="ROOT/index.html?q=${encodeURIComponent(t)}">${html(t)}</a>`).join(", ")}</p>
 ${markdown(intro)}<div class="bar">${choose}</div>${text}${where.end}</article></main>`));
   writeFileSync(join(out, course, name, `${name}.zip`), packed);

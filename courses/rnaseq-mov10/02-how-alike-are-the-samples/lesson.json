@@ -139,6 +139,17 @@
         },
         {
           "tables": [
+            "pca34.csv"
+          ],
+          "columns": [
+            "PC3",
+            "PC4"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
             "vst.csv"
           ],
           "columns": [
@@ -189,6 +200,12 @@
         "PCA().fit_transform(x)"
       ],
       [
+        "Later components, over all genes",
+        "pca(rows, 4)",
+        "prcomp(t(assay(vsd)))",
+        "PCA().fit_transform(x)"
+      ],
+      [
         "Correlation of the samples",
         "cor_matrix(level)",
         "cor(assay(vsd))",
@@ -199,6 +216,18 @@
         "clustered_heatmap(m, {order: \"hierarchical\"})",
         "pheatmap(m)",
         "scipy linkage and matplotlib"
+      ],
+      [
+        "Groups above the columns",
+        "clustered_heatmap(m, {column_annotations: {group: groups}})",
+        "pheatmap(m, annotation = meta)",
+        "matplotlib"
+      ],
+      [
+        "Colours in equal bins",
+        "clustered_heatmap(m, {colors: [...], border: false})",
+        "pheatmap(m, color = brewer.pal(6, \"Blues\"), border_color = NA)",
+        "matplotlib"
       ]
     ]
   },
@@ -210,6 +239,15 @@
       "columns": [
         "PC1",
         "PC2"
+      ]
+    },
+    {
+      "file": "pca34.csv",
+      "rows": "samples",
+      "what": "Place of each sample on the third and fourth components",
+      "columns": [
+        "PC3",
+        "PC4"
       ]
     },
     {
@@ -250,6 +288,25 @@
       "references": {
         "bioconductor": "pca.svg",
         "pydeseq2": "pca.svg"
+      },
+      "numbers": "pca.csv",
+      "notes": {
+        "bioconductor": "Each component is turned so that OE.1 is positive, as in every program here: a component's sign means nothing, and plotPCA alone may draw one the other way",
+        "pydeseq2": "Each component is turned so that OE.1 is positive, as in every program here: a component's sign means nothing, and scikit-learn alone may draw one the other way"
+      }
+    },
+    {
+      "file": "pca34.svg",
+      "what": "The samples on the third and fourth components",
+      "step": "The third and fourth components, over all genes.",
+      "references": {
+        "bioconductor": "pca34.svg",
+        "pydeseq2": "pca34.svg"
+      },
+      "numbers": "pca34.csv",
+      "notes": {
+        "bioconductor": "prcomp and ggplot, as in the course's note, with each component turned so that OE.1 is positive",
+        "pydeseq2": "scikit-learn on all genes, drawn with matplotlib as ggplot draws, each component turned so that OE.1 is positive"
       }
     },
     {
@@ -259,12 +316,32 @@
       "references": {
         "bioconductor": "heatmap.svg",
         "pydeseq2": "heatmap.svg"
+      },
+      "numbers": "correlation.csv",
+      "notes": {
+        "pydeseq2": "Drawn with matplotlib as pheatmap draws, with pheatmap's colours"
+      }
+    },
+    {
+      "file": "heatmap_blues.svg",
+      "what": "How alike every pair of samples is, in six blues",
+      "step": "How alike is every pair of samples, over all genes?",
+      "references": {
+        "bioconductor": "heatmap_blues.svg",
+        "pydeseq2": "heatmap_blues.svg"
+      },
+      "numbers": "correlation.csv",
+      "notes": {
+        "bioconductor": "pheatmap with brewer.pal(6, \"Blues\") and no borders, as in the course's note",
+        "pydeseq2": "Drawn with matplotlib as pheatmap draws, with the same six blues"
       }
     }
   ],
   "columns": {
     "PC1": "First component",
     "PC2": "Second component",
+    "PC3": "Third component",
+    "PC4": "Fourth component",
     "KD.2": "KD.2",
     "KD.3": "KD.3",
     "OE.1": "OE.1",
@@ -282,6 +359,14 @@
     {
       "what": "Variance on the second component",
       "pattern": "PC2 ([\\d.]+%)"
+    },
+    {
+      "what": "Variance on the third component",
+      "pattern": "PC3 ([\\d.]+%)"
+    },
+    {
+      "what": "Variance on the fourth component",
+      "pattern": "PC4 ([\\d.]+%)"
     },
     {
       "what": "Least alike two samples of one group",

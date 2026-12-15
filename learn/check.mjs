@@ -50,6 +50,8 @@ export function problems(folder, { strict = false } = {}) {
   for (const f of facts.figures ?? []) {
     must(/\.(png|svg)$/.test(f.file), `${f.file}: a figure is a PNG or an SVG`);
     must(f.what, `${f.file}: say what the figure shows, in "what"`);
+    if (f.numbers) must((facts.tables ?? []).some((t) => t.file === f.numbers), `${f.file}: numbers names ${f.numbers}, which is not one of the lesson's tables`);
+    for (const id of Object.keys(f.notes ?? {})) must(f.references?.[id], `${f.file}: a note for ${id}, which draws no such figure`);
     must(steps.includes(f.step), `${f.file}: "${f.step}" is not a step of lesson.md`);
     for (const id of Object.keys(f.references ?? {})) must(facts.references.some((p) => p.id === id), `${f.file}: no reference ${id}`);
   }

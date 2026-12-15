@@ -7,10 +7,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "b83e546ddc24103c",
-      "seconds": 2.2,
-      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved normalized.csv dispersions.csv and the plot",
-      "tables": "8fb3e61be3982333"
+      "inputs": "42d0062c5bbe7aca",
+      "seconds": 3.1,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "65617ea7c839b87c"
     },
     "python": {
       "state": "RAN",
@@ -18,10 +18,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "3d9b4ccff37c2f8d",
-      "seconds": 3.9,
-      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved normalized.csv dispersions.csv and the plot",
-      "tables": "d539dbd2644d2441"
+      "inputs": "17e0c2c3a018652e",
+      "seconds": 3.8,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "22d72522cd82fb05"
     },
     "r": {
       "state": "RAN",
@@ -29,10 +29,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "63e4a19915456c93",
-      "seconds": 1.9,
-      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved normalized.csv dispersions.csv and the plot",
-      "tables": "54bfb9e9ffc25a60"
+      "inputs": "b903970cf41d93c6",
+      "seconds": 3.3,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "415427f15a49ee8e"
     },
     "javascript": {
       "state": "RAN",
@@ -40,10 +40,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "d7e1e9e38b5e445e",
-      "seconds": 1.5,
-      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved normalized.csv dispersions.csv and the plot",
-      "tables": "c2538b0b985a4742"
+      "inputs": "e3ade6261d79c309",
+      "seconds": 3.3,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "818df282addf89b9"
     },
     "dart": {
       "state": "RAN",
@@ -51,10 +51,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "313c233e41b0cd19",
-      "seconds": 7.5,
-      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved normalized.csv dispersions.csv and the plot",
-      "tables": "8fb3e61be3982333"
+      "inputs": "7447e79075cf1e10",
+      "seconds": 12.4,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "48f61dcf352bd300"
     },
     "dotnet": {
       "state": "RAN",
@@ -62,10 +62,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "bf24d5c57fa7fd39",
-      "seconds": 4.6,
-      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved normalized.csv dispersions.csv and the plot",
-      "tables": "8fb3e61be3982333"
+      "inputs": "de1f3bda37632c19",
+      "seconds": 7.8,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "48f61dcf352bd300"
     },
     "go": {
       "state": "RAN",
@@ -73,10 +73,10 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "1e54d6af5aa4e792",
-      "seconds": 2,
-      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved normalized.csv dispersions.csv and the plot",
-      "tables": "8fb3e61be3982333"
+      "inputs": "0827cb454be2ceb7",
+      "seconds": 3.4,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "48f61dcf352bd300"
     },
     "c": {
       "state": "RAN",
@@ -84,34 +84,52 @@
       "version": "1.9.1",
       "build": "1.10 test build",
       "system": "win32 x64",
-      "inputs": "9024de5c031a6fcb",
-      "seconds": 2.6,
-      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved normalized.csv dispersions.csv and the plot",
-      "tables": "8fb3e61be3982333"
+      "inputs": "8c49bf4632644780",
+      "seconds": 5.5,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "48f61dcf352bd300"
     },
     "bioconductor": {
       "state": "RAN",
       "date": "2026-12-15",
       "version": "1.50.2",
       "system": "win32 x64",
-      "inputs": "f2d68be0170f5247",
-      "seconds": 9.2,
-      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 53 genes\ntypical dispersion: 0.0058\nsaved normalized.csv dispersions.csv and the plot",
-      "tables": "858242b2fa74433f"
+      "inputs": "49e2b230204f8500",
+      "seconds": 21,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 53 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "047cabea8cae01bf"
     },
     "pydeseq2": {
       "state": "RAN",
       "date": "2026-12-15",
       "version": "0.7.0",
       "system": "win32 x64",
-      "inputs": "ed0abc27d6f7e50f",
-      "seconds": 32.8,
-      "output": "genes 23368 samples 8\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 58 genes\ntypical dispersion: 0.0054\nsaved normalized.csv dispersions.csv and the plot",
-      "tables": "0f242b0369016da0"
+      "inputs": "4177f48c1bf05ff6",
+      "seconds": 81.6,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 58 genes\ntypical dispersion: 0.0054\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "9d7f5763e73d864d"
     }
   },
   "comparisons": {
     "python": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
       {
         "table": "normalized.csv",
         "column": "KD.2",
@@ -223,6 +241,24 @@
     ],
     "r": [
       {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.807895569387957e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.9783486347296986e-16,
+        "state": "MATCH"
+      },
+      {
         "table": "normalized.csv",
         "column": "KD.2",
         "rows": 23368,
@@ -332,6 +368,24 @@
       }
     ],
     "javascript": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
       {
         "table": "normalized.csv",
         "column": "KD.2",
@@ -443,6 +497,24 @@
     ],
     "dart": [
       {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
         "table": "normalized.csv",
         "column": "KD.2",
         "rows": 23368,
@@ -552,6 +624,24 @@
       }
     ],
     "dotnet": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
       {
         "table": "normalized.csv",
         "column": "KD.2",
@@ -663,6 +753,24 @@
     ],
     "go": [
       {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
         "table": "normalized.csv",
         "column": "KD.2",
         "rows": 23368,
@@ -773,6 +881,24 @@
     ],
     "c": [
       {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
         "table": "normalized.csv",
         "column": "KD.2",
         "rows": 23368,
@@ -882,6 +1008,24 @@
       }
     ],
     "bioconductor": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.807895569387957e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.9783486347296986e-16,
+        "state": "MATCH"
+      },
       {
         "table": "normalized.csv",
         "column": "KD.2",
@@ -1011,6 +1155,24 @@
     ],
     "pydeseq2": [
       {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
         "table": "normalized.csv",
         "column": "KD.2",
         "rows": 23368,
@@ -1139,6 +1301,90 @@
     ]
   },
   "figures": {
+    "counts.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/counts.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-counts.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-counts.svg"
+      }
+    },
+    "mean_variance.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/mean_variance.png"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "mean_variance.png"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "mean_variance.png"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "mean_variance.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "mean_variance.png"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "mean_variance.png"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "mean_variance.png"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "mean_variance.png"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-mean_variance.png"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-mean_variance.png"
+      }
+    },
     "dispersions.png": {
       "biolang": {
         "state": "SAVED",
@@ -1186,6 +1432,24 @@
     "state": "PROVED",
     "date": "2026-12-15",
     "rows": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.807895569387957e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.9783486347296986e-16,
+        "state": "MATCH"
+      },
       {
         "table": "normalized.csv",
         "column": "KD.2",

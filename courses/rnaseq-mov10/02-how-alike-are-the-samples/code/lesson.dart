@@ -54,9 +54,33 @@ void main() {
         'precomputed': true,
         'color': 'group',
         'title': 'Samples',
+        'theme': 'ggplot',
+        'palette': 'ggplot',
         'pc1_variance_percent': share[0] * 100,
         'pc2_variance_percent': share[1] * 100
       }), 'pca.svg');
+
+  // The third and fourth components, over all genes.
+  // A difference smaller than the groups can still show on later components.
+  final q = bl.pca(List.generate(names.length, (j) => values.map((r) => r[j]).toList()), 4);
+  final more = (q['explained_variance_ratio'] as List).cast<double>();
+  print('PC3 ${(more[2] * 100).toStringAsFixed(1)}% PC4 ${(more[3] * 100).toStringAsFixed(1)}%');
+  final later = (q['scores'] as List).map((r) => (r as List).cast<double>()).toList();
+  final turn34 = [2, 3].map((c) => later[2][c] < 0 ? -1.0 : 1.0).toList();
+  final further = BlTable(['sample', 'group', 'PC3', 'PC4'], [
+    for (var i = 0; i < names.length; i++) [names[i], groups[i], later[i][2] * turn34[0], later[i][3] * turn34[1]],
+  ]);
+  bl.saveSvg(bl.pcaPlot(further, {
+        'precomputed': true,
+        'pc1_col': 'PC3',
+        'pc2_col': 'PC4',
+        'x_label': 'PC3',
+        'y_label': 'PC4',
+        'color': 'group',
+        'title': '',
+        'theme': 'ggplot',
+        'palette': 'ggplot'
+      }), 'pca34.svg');
 
   // How alike is every pair of samples, over all genes?
   final alike = bl.corMatrix(level);
@@ -68,12 +92,31 @@ void main() {
     }
   }
   print('least alike in a group: ${least.toStringAsFixed(4)}');
-  bl.saveSvg(bl.clusteredHeatmap(alike, {'order': 'hierarchical', 'title': 'Correlation of the samples'}), 'heatmap.svg');
+  // Each sample's group above its column, in pheatmap's colours and order.
+  final look = {
+    'order': 'hierarchical',
+    'title': 'Correlation of the samples',
+    'theme': 'ggplot',
+    'row_labels_side': 'right',
+    'column_label_angle': 90,
+    'width': 600,
+    'height': 600,
+    'column_annotations': {'group': groups},
+    'palette': 'ggplot',
+    'annotation_colors': {
+      'group': {'control': '#00d65c', 'knockdown': '#ff9289', 'overexpression': '#82b7ff'}
+    },
+  };
+  bl.saveSvg(bl.clusteredHeatmap(alike, {...look, 'colors': 'rdylbu', 'border': '#999999'}), 'heatmap.svg');
+  // The same in six blues without borders: the colours change how alike the samples look.
+  final blues = ['#eff3ff', '#c6dbef', '#9ecae1', '#6baed6', '#3182bd', '#08519c'];
+  bl.saveSvg(bl.clusteredHeatmap(alike, {...look, 'colors': blues, 'border': false}), 'heatmap_blues.svg');
 
   // Save the results.
   bl.writeCsv(places, 'pca.csv');
+  bl.writeCsv(further, 'pca34.csv');
   bl.writeCsv(bl.rename(pairs, 'name', 'sample'), 'correlation.csv');
   bl.writeCsv(bl.rename(genes, 'name', 'gene'), 'vst.csv');
-  print('saved pca.csv correlation.csv vst.csv pca.svg heatmap.svg');
+  print('saved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg');
   bl.close();
 }

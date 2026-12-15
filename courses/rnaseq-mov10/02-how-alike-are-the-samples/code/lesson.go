@@ -91,9 +91,37 @@ func main() {
 		fmt.Printf("%s %s %.2f %.2f\n", s[0], s[1], at(i, 0)*turn[0], at(i, 1)*turn[1])
 	}
 	must(bl.SaveSvg(must(bl.PcaPlot(places, map[string]any{
-		"precomputed": true, "color": "group", "title": "Samples",
+		"precomputed": true, "color": "group", "title": "Samples", "theme": "ggplot", "palette": "ggplot",
 		"pc1_variance_percent": share[0].(float64) * 100, "pc2_variance_percent": share[1].(float64) * 100,
 	})), "pca.svg"))
+
+	// The third and fourth components, over all genes.
+	// A difference smaller than the groups can still show on later components.
+	all := make([][]float64, len(samples.Rows))
+	for j := range all {
+		for _, r := range values {
+			all[j] = append(all[j], r[j])
+		}
+	}
+	q := must(bl.Pca(all, 4))
+	more := q["explained_variance_ratio"].([]any)
+	fmt.Printf("PC3 %.1f%% PC4 %.1f%%\n", more[2].(float64)*100, more[3].(float64)*100)
+	later := q["scores"].([]any)
+	at34 := func(i, c int) float64 { return later[i].([]any)[c].(float64) }
+	turn34 := []float64{1, 1}
+	for k, c := range []int{2, 3} {
+		if at34(2, c) < 0 {
+			turn34[k] = -1
+		}
+	}
+	further := biolang.Table{Columns: []string{"sample", "group", "PC3", "PC4"}}
+	for i, s := range samples.Rows {
+		further.Rows = append(further.Rows, []any{s[0], s[1], at34(i, 2) * turn34[0], at34(i, 3) * turn34[1]})
+	}
+	must(bl.SaveSvg(must(bl.PcaPlot(further, map[string]any{
+		"precomputed": true, "pc1_col": "PC3", "pc2_col": "PC4", "x_label": "PC3", "y_label": "PC4",
+		"color": "group", "title": "", "theme": "ggplot", "palette": "ggplot",
+	})), "pca34.svg"))
 
 	// How alike is every pair of samples, over all genes?
 	alike := must(bl.CorMatrix(level))
@@ -107,11 +135,30 @@ func main() {
 		}
 	}
 	fmt.Printf("least alike in a group: %.4f\n", least)
-	must(bl.SaveSvg(must(bl.ClusteredHeatmap(alike, map[string]any{"order": "hierarchical", "title": "Correlation of the samples"})), "heatmap.svg"))
+	// Each sample's group above its column, in pheatmap's colours and order.
+	groups := []any{}
+	for _, s := range samples.Rows {
+		groups = append(groups, s[1])
+	}
+	look := func(colours, border any) map[string]any {
+		return map[string]any{
+			"order": "hierarchical", "title": "Correlation of the samples", "theme": "ggplot",
+			"row_labels_side": "right", "column_label_angle": 90, "width": 600, "height": 600,
+			"column_annotations": map[string]any{"group": groups}, "palette": "ggplot",
+			"annotation_colors": map[string]any{"group": map[string]any{
+				"control": "#00d65c", "knockdown": "#ff9289", "overexpression": "#82b7ff"}},
+			"colors": colours, "border": border,
+		}
+	}
+	must(bl.SaveSvg(must(bl.ClusteredHeatmap(alike, look("rdylbu", "#999999"))), "heatmap.svg"))
+	// The same in six blues without borders: the colours change how alike the samples look.
+	blues := []string{"#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#3182bd", "#08519c"}
+	must(bl.SaveSvg(must(bl.ClusteredHeatmap(alike, look(blues, false))), "heatmap_blues.svg"))
 
 	// Save the results.
 	must(bl.WriteCsv(places, "pca.csv"))
+	must(bl.WriteCsv(further, "pca34.csv"))
 	must(bl.WriteCsv(must(bl.Rename(pairs, "name", "sample")), "correlation.csv"))
 	must(bl.WriteCsv(must(bl.Rename(genes, "name", "gene")), "vst.csv"))
-	fmt.Println("saved pca.csv correlation.csv vst.csv pca.svg heatmap.svg")
+	fmt.Println("saved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg")
 }

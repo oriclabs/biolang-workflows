@@ -57,6 +57,17 @@ Only the 500 genes that vary most are used, as DESeq2's `plotPCA` does: genes th
 vary add only noise. The sign of a component means nothing, so each is turned to point the
 same way in every tool.
 
+## Step: The third and fourth components, over all genes.
+
+`plotPCA` shows only the first two components. A difference smaller than the groups, such
+as a batch, can still show on a later one, so look at the next two as well. This takes all
+genes, as the course's note does with `prcomp`.
+
+PC3 holds 8% and PC4 4%. Neither separates the groups: PC3 sets OE.3 apart from OE.2, and
+PC4 sets IR.3 apart from the other two controls. They show how samples of one group differ,
+which is what is left once the groups are accounted for. Had a known factor, such as the day
+the samples were made, lined up with one of them, it would belong in the model.
+
 ## Step: How alike is every pair of samples, over all genes?
 
 The **correlation** of two samples is 1 if their genes rise and fall together exactly. All
@@ -64,8 +75,14 @@ pairs here are above 0.99, which is usual: most genes are at much the same level
 sample. What matters is which pairs are the closest.
 
 The heatmap orders the samples so that the most alike stand together, and the tree beside it
-shows how they join. Each group forms its own branch. Two samples of one group are never
-less alike than 0.9977.
+shows how they join. The bar above the columns gives each sample's group, in pheatmap's
+colours. Each group forms its own branch. Two samples of one group are never less alike
+than 0.9977.
+
+The colours change what you see. The course's note draws the same correlations in six
+blues, each for a sixth of the range, and without borders. The closest pairs, whose
+correlations differ only in the fourth decimal, then all take the one darkest blue, and the
+heatmap no longer shows which of them are closer.
 
 ## Step: Save the results.
 

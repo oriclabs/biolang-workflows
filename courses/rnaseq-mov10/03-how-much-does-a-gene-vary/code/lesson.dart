@@ -26,6 +26,41 @@ void main() {
   final names = samples.rows.map((r) => r[0] as String).toList();
   print('genes ${counts.rows.length} samples ${samples.rows.length}');
 
+  // Look at how the counts are spread.
+  // Most genes have few reads and a few very many. Between samples of one group,
+  // a count would vary as much as its mean if it were Poisson: the red line.
+  final oe1 = counts.columns.indexOf('OE.1');
+  bl.saveSvg(
+      bl.histogram([for (final r in counts.rows) r[oe1] as num], {
+        'bins': 200, 'theme': 'ggplot', 'title': '', 'xlabel': 'Raw expression counts',
+        'ylabel': 'Number of genes', 'width': 600, 'height': 400,
+      }),
+      'counts.svg');
+  final controls = [for (final s in ['IR.1', 'IR.2', 'IR.3']) counts.columns.indexOf(s)];
+  final spread = BlTable(['gene', 'mean_counts', 'variance_counts'], [
+    for (final r in counts.rows)
+      () {
+        final values = [for (final c in controls) (r[c] as num).toDouble()];
+        final mean = values.fold<double>(0, (a, v) => a + v) / values.length;
+        final variance = values.fold<double>(0, (a, v) => a + (v - mean) * (v - mean)) / (values.length - 1);
+        return [r[0], mean, variance];
+      }(),
+  ]);
+  final read = spread.rows.where((r) => (r[1] as double) > 0).toList();
+  print('variance over mean, median of ${read.length} genes: '
+      '${median([for (final r in read) (r[2] as double) / (r[1] as double)]).toStringAsFixed(2)}');
+  bl.savePng(
+      bl.layeredPlot(spread, {
+        'x': 'mean_counts', 'y': 'variance_counts', 'x_scale': 'log10', 'y_scale': 'log10',
+        'x_limits': [1, 1e9], 'y_limits': [1, 1e9], 'expand': 0.05, 'x_breaks': [100, 100000, 100000000],
+        'y_breaks': [100, 100000, 100000000], 'theme': 'grey', 'width': 600, 'height': 400, 'names': false,
+        'layers': [
+          {'geom': 'point'},
+          {'geom': 'abline', 'intercept': 0, 'slope': 1, 'color': 'red', 'linewidth': 1.5},
+        ],
+      }),
+      'mean_variance.png');
+
   // Correct for how deeply each sample was sequenced.
   final factors = bl.sizeFactors(counts).cast<double>();
   print('size factors ${factors.map((f) => f.toStringAsFixed(4)).join(' ')}');
@@ -53,30 +88,14 @@ void main() {
   print('typical dispersion: ${median([for (final g in tested) g['dispersion'] as double]).toStringAsFixed(4)}');
 
   // Plot the dispersions.
-  final points = BlTable(['gene', 'mean', 'dispersion', 'estimate'], [
-    for (final g in tested) ...[
-      [g['gene'], g['base_mean'], g['gene_dispersion'], "gene's own"],
-      [g['gene'], g['base_mean'], g['trend_dispersion'], 'curve'],
-      [g['gene'], g['base_mean'], g['dispersion'], 'final'],
-    ],
-  ]);
-  bl.savePng(
-      bl.layeredPlot(points, {
-        'x': 'mean',
-        'y': 'dispersion',
-        'color_by': 'estimate',
-        'x_scale': 'log10',
-        'y_scale': 'log10',
-        'layers': [
-          {'geom': 'point', 'alpha': 0.3}
-        ],
-        'title': 'Dispersion of each gene'
-      }),
-      'dispersions.png');
+  // As DESeq2's plotDispEsts draws them: each gene's own estimate in black, the
+  // curve in red, the final values in blue, those that kept their own circled.
+  bl.savePng(bl.dispersionPlot(fit), 'dispersions.png');
 
   // Save the results.
+  bl.writeCsv(spread, 'spread.csv');
   bl.writeCsv(normalized, 'normalized.csv');
   bl.writeCsv(bl.select(genes, ['gene', 'base_mean', 'gene_dispersion', 'trend_dispersion', 'dispersion']), 'dispersions.csv');
-  print('saved normalized.csv dispersions.csv and the plot');
+  print('saved spread.csv normalized.csv dispersions.csv and the plots');
   bl.close();
 }

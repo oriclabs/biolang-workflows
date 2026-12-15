@@ -63,6 +63,16 @@ main .list { list-style: none; padding: 0; margin: 0.8rem 0; max-width: none; }
 .figures img { display: block; max-width: 100%; height: auto; background: #fff; border: 1px solid var(--bl-border); }
 .figures figcaption { font-size: 0.9rem; margin-top: 0.3rem; }
 /* The course a lesson belongs to, and the way on to the next lesson. */
-.course { margin: -0.4rem 0 0.4rem; }
+.course { margin: 0 0 1.4rem; }
+.course p { margin: 0 0 0.5rem; font-weight: 600; max-width: none; }
+/* The lessons as boxes in order, the current one filled: links, not tabs, so any number fit. */
+.course ol { list-style: none; margin: 0; padding: 0; counter-reset: lesson; display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.5rem; }
+.course li { margin: 0; counter-increment: lesson; }
+.course li > * { display: flex; gap: 0.5rem; height: 100%; padding: 0.55rem 0.75rem; border: 1px solid var(--bl-border); border-radius: var(--bl-radius-panel); background: var(--bl-panel); color: var(--bl-text); text-decoration: none; line-height: 1.35; }
+.course li > *::before { content: counter(lesson); font-weight: 700; color: var(--bl-muted); font-variant-numeric: tabular-nums; }
+.course a:hover { border-color: var(--bl-accent); color: var(--bl-accent); }
+.course a:focus-visible { outline: 2px solid var(--bl-accent); outline-offset: 2px; }
+.course [aria-current] > span { background: var(--bl-accent-solid); border-color: var(--bl-accent-solid); color: var(--bl-on-accent); font-weight: 600; }
+.course [aria-current] > span::before { color: inherit; }
 .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; border-top: 1px solid var(--bl-border); margin-top: 2.5rem; padding-top: 1rem; }
 .pager p { margin: 0; }
