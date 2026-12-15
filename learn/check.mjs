@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { REASONS, base, bundle, categories, courses, inputs, lessons, programs, read, setup } from "./lib.mjs";
+import { REASONS, base, bundle, categories, courses, inputs, lessons, programs, read, setup, stored } from "./lib.mjs";
 
 const released = process.argv.includes("--released");
 const LANGUAGES = ["biolang", "python", "r", "javascript", "dart", "dotnet", "go", "c"];
@@ -22,7 +22,10 @@ export function problems(folder, { strict = false } = {}) {
   must(LICENCES.includes(facts.source?.licence), `the licence "${facts.source?.licence}" is not one we may adapt`);
   there("ATTRIBUTION.md");
   for (const d of facts.datasets) {
-    if (there(d.path)) must(createHash("sha256").update(readFileSync(join(folder, d.path))).digest("hex") === d.sha256, `${d.path} does not have its checksum`);
+    const file = stored(folder, d);
+    must(!d.stored || /^\.\.\/data\/[^/]+$/.test(d.stored), `${d.path}: a shared file is kept in the course's data folder, as ../data/<name>`);
+    if (existsSync(file)) must(createHash("sha256").update(readFileSync(file)).digest("hex") === d.sha256, `${d.path} does not have its checksum`);
+    else must(false, `${d.stored ?? d.path} is missing`);
     for (const f of ["title", "url", "page", "bytes"]) must(d[f], `${d.path}: ${f} is missing`);
   }
   const ids = facts.implementations.map((p) => p.id);

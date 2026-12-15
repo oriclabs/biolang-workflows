@@ -1,0 +1,1941 @@
+{
+  "schema": 1,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "2115bebe123d936b",
+      "seconds": 14.9,
+      "output": "bins 273121 samples 6\nPC1 33.0% PC2 22.2%\ncKO_1 -70.50 1.37\ncKO_2 -3.26 -36.34\ncKO_3 -0.82 -27.33\nWT_1 -1.96 56.61\nWT_2 29.34 11.31\nWT_3 47.19 -5.62\nleast alike in a group: 0.9780\ncKO_H3K27ac_ChIPseq_REP1 peaks 86148 median 6.69 at least 4: 77545\ncKO_H3K27ac_ChIPseq_REP2 peaks 83089 median 6.37 at least 4: 72790\ncKO_H3K27ac_ChIPseq_REP3 peaks 91053 median 6.32 at least 4: 78302\nWT_H3K27ac_ChIPseq_REP1 peaks 100570 median 6.04 at least 4: 87657\nWT_H3K27ac_ChIPseq_REP2 peaks 111978 median 5.86 at least 4: 93603\nWT_H3K27ac_ChIPseq_REP3 peaks 81030 median 6.54 at least 4: 71667\nmedian line at 6.5363\nsaved pca.csv correlation.csv enrichment.csv vst.csv pca.svg heatmap.svg wt_rank.svg cko_rank.svg histogram.svg",
+      "tables": "50538db05e1aaf98"
+    },
+    "python": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "402a35859634e234",
+      "seconds": 7.1,
+      "output": "bins 273121 samples 6\nPC1 33.0% PC2 22.2%\ncKO_1 -70.50 1.37\ncKO_2 -3.26 -36.34\ncKO_3 -0.82 -27.33\nWT_1 -1.96 56.61\nWT_2 29.34 11.31\nWT_3 47.19 -5.62\nleast alike in a group: 0.9780\ncKO_H3K27ac_ChIPseq_REP1 peaks 86148 median 6.69 at least 4: 77545\ncKO_H3K27ac_ChIPseq_REP2 peaks 83089 median 6.37 at least 4: 72790\ncKO_H3K27ac_ChIPseq_REP3 peaks 91053 median 6.32 at least 4: 78302\nWT_H3K27ac_ChIPseq_REP1 peaks 100570 median 6.04 at least 4: 87657\nWT_H3K27ac_ChIPseq_REP2 peaks 111978 median 5.86 at least 4: 93603\nWT_H3K27ac_ChIPseq_REP3 peaks 81030 median 6.54 at least 4: 71667\nmedian line at 6.5363\nsaved pca.csv correlation.csv enrichment.csv vst.csv pca.svg heatmap.svg wt_rank.svg cko_rank.svg histogram.svg",
+      "tables": "c71c353ac8480842"
+    },
+    "r": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "e74cc455be441a80",
+      "seconds": 7.5,
+      "output": "bins 273121 samples 6\nPC1 33.0% PC2 22.2%\ncKO_1 -70.50 1.37\ncKO_2 -3.26 -36.34\ncKO_3 -0.82 -27.33\nWT_1 -1.96 56.61\nWT_2 29.34 11.31\nWT_3 47.19 -5.62\nleast alike in a group: 0.9780\ncKO_H3K27ac_ChIPseq_REP1 peaks 86148 median 6.69 at least 4: 77545\ncKO_H3K27ac_ChIPseq_REP2 peaks 83089 median 6.37 at least 4: 72790\ncKO_H3K27ac_ChIPseq_REP3 peaks 91053 median 6.32 at least 4: 78302\nWT_H3K27ac_ChIPseq_REP1 peaks 100570 median 6.04 at least 4: 87657\nWT_H3K27ac_ChIPseq_REP2 peaks 111978 median 5.86 at least 4: 93603\nWT_H3K27ac_ChIPseq_REP3 peaks 81030 median 6.54 at least 4: 71667\nmedian line at 6.5363\nsaved pca.csv correlation.csv enrichment.csv vst.csv pca.svg heatmap.svg wt_rank.svg cko_rank.svg histogram.svg",
+      "tables": "8a275a560639fdec"
+    },
+    "javascript": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "7e646618826b9028",
+      "seconds": 12.2,
+      "output": "bins 273121 samples 6\nPC1 33.0% PC2 22.2%\ncKO_1 -70.50 1.37\ncKO_2 -3.26 -36.34\ncKO_3 -0.82 -27.33\nWT_1 -1.96 56.61\nWT_2 29.34 11.31\nWT_3 47.19 -5.62\nleast alike in a group: 0.9780\ncKO_H3K27ac_ChIPseq_REP1 peaks 86148 median 6.69 at least 4: 77545\ncKO_H3K27ac_ChIPseq_REP2 peaks 83089 median 6.37 at least 4: 72790\ncKO_H3K27ac_ChIPseq_REP3 peaks 91053 median 6.32 at least 4: 78302\nWT_H3K27ac_ChIPseq_REP1 peaks 100570 median 6.04 at least 4: 87657\nWT_H3K27ac_ChIPseq_REP2 peaks 111978 median 5.86 at least 4: 93603\nWT_H3K27ac_ChIPseq_REP3 peaks 81030 median 6.54 at least 4: 71667\nmedian line at 6.5363\nsaved pca.csv correlation.csv enrichment.csv vst.csv pca.svg heatmap.svg wt_rank.svg cko_rank.svg histogram.svg",
+      "tables": "7754935213abaf24"
+    },
+    "dart": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "8ee57e90a9e859ae",
+      "seconds": 15.6,
+      "output": "bins 273121 samples 6\nPC1 33.0% PC2 22.2%\ncKO_1 -70.50 1.37\ncKO_2 -3.26 -36.34\ncKO_3 -0.82 -27.33\nWT_1 -1.96 56.61\nWT_2 29.34 11.31\nWT_3 47.19 -5.62\nleast alike in a group: 0.9780\ncKO_H3K27ac_ChIPseq_REP1 peaks 86148 median 6.69 at least 4: 77545\ncKO_H3K27ac_ChIPseq_REP2 peaks 83089 median 6.37 at least 4: 72790\ncKO_H3K27ac_ChIPseq_REP3 peaks 91053 median 6.32 at least 4: 78302\nWT_H3K27ac_ChIPseq_REP1 peaks 100570 median 6.04 at least 4: 87657\nWT_H3K27ac_ChIPseq_REP2 peaks 111978 median 5.86 at least 4: 93603\nWT_H3K27ac_ChIPseq_REP3 peaks 81030 median 6.54 at least 4: 71667\nmedian line at 6.5363\nsaved pca.csv correlation.csv enrichment.csv vst.csv pca.svg heatmap.svg wt_rank.svg cko_rank.svg histogram.svg",
+      "tables": "50538db05e1aaf98"
+    },
+    "dotnet": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "7cb4e59c12ec1539",
+      "seconds": 15.9,
+      "output": "bins 273121 samples 6\nPC1 33.0% PC2 22.2%\ncKO_1 -70.50 1.37\ncKO_2 -3.26 -36.34\ncKO_3 -0.82 -27.33\nWT_1 -1.96 56.61\nWT_2 29.34 11.31\nWT_3 47.19 -5.62\nleast alike in a group: 0.9780\ncKO_H3K27ac_ChIPseq_REP1 peaks 86148 median 6.69 at least 4: 77545\ncKO_H3K27ac_ChIPseq_REP2 peaks 83089 median 6.37 at least 4: 72790\ncKO_H3K27ac_ChIPseq_REP3 peaks 91053 median 6.32 at least 4: 78302\nWT_H3K27ac_ChIPseq_REP1 peaks 100570 median 6.04 at least 4: 87657\nWT_H3K27ac_ChIPseq_REP2 peaks 111978 median 5.86 at least 4: 93603\nWT_H3K27ac_ChIPseq_REP3 peaks 81030 median 6.54 at least 4: 71667\nmedian line at 6.5363\nsaved pca.csv correlation.csv enrichment.csv vst.csv pca.svg heatmap.svg wt_rank.svg cko_rank.svg histogram.svg",
+      "tables": "50538db05e1aaf98"
+    },
+    "go": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "1de4a3aa94eac8b8",
+      "seconds": 11,
+      "output": "bins 273121 samples 6\nPC1 33.0% PC2 22.2%\ncKO_1 -70.50 1.37\ncKO_2 -3.26 -36.34\ncKO_3 -0.82 -27.33\nWT_1 -1.96 56.61\nWT_2 29.34 11.31\nWT_3 47.19 -5.62\nleast alike in a group: 0.9780\ncKO_H3K27ac_ChIPseq_REP1 peaks 86148 median 6.69 at least 4: 77545\ncKO_H3K27ac_ChIPseq_REP2 peaks 83089 median 6.37 at least 4: 72790\ncKO_H3K27ac_ChIPseq_REP3 peaks 91053 median 6.32 at least 4: 78302\nWT_H3K27ac_ChIPseq_REP1 peaks 100570 median 6.04 at least 4: 87657\nWT_H3K27ac_ChIPseq_REP2 peaks 111978 median 5.86 at least 4: 93603\nWT_H3K27ac_ChIPseq_REP3 peaks 81030 median 6.54 at least 4: 71667\nmedian line at 6.5363\nsaved pca.csv correlation.csv enrichment.csv vst.csv pca.svg heatmap.svg wt_rank.svg cko_rank.svg histogram.svg",
+      "tables": "50538db05e1aaf98"
+    },
+    "c": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "0d72529284b5506f",
+      "seconds": 21.3,
+      "output": "bins 273121 samples 6\nPC1 33.0% PC2 22.2%\ncKO_1 -70.50 1.37\ncKO_2 -3.26 -36.34\ncKO_3 -0.82 -27.33\nWT_1 -1.96 56.61\nWT_2 29.34 11.31\nWT_3 47.19 -5.62\nleast alike in a group: 0.9780\ncKO_H3K27ac_ChIPseq_REP1 peaks 86148 median 6.69 at least 4: 77545\ncKO_H3K27ac_ChIPseq_REP2 peaks 83089 median 6.37 at least 4: 72790\ncKO_H3K27ac_ChIPseq_REP3 peaks 91053 median 6.32 at least 4: 78302\nWT_H3K27ac_ChIPseq_REP1 peaks 100570 median 6.04 at least 4: 87657\nWT_H3K27ac_ChIPseq_REP2 peaks 111978 median 5.86 at least 4: 93603\nWT_H3K27ac_ChIPseq_REP3 peaks 81030 median 6.54 at least 4: 71667\nmedian line at 6.5363\nsaved pca.csv correlation.csv enrichment.csv vst.csv pca.svg heatmap.svg wt_rank.svg cko_rank.svg histogram.svg",
+      "tables": "50538db05e1aaf98"
+    },
+    "bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.50.2",
+      "system": "win32 x64",
+      "inputs": "572a22b0368f494b",
+      "seconds": 14.5,
+      "output": "bins 273121 samples 6\nPC1 32.9% PC2 22.2%\ncKO_1 -70.99 1.32\ncKO_2 -3.24 -36.63\ncKO_3 -0.78 -27.51\nWT_1 -2.00 57.06\nWT_2 29.45 11.39\nWT_3 47.55 -5.63\nleast alike in a group: 0.9780\ncKO_H3K27ac_ChIPseq_REP1 peaks 86148 median 6.69 at least 4: 77545\ncKO_H3K27ac_ChIPseq_REP2 peaks 83089 median 6.37 at least 4: 72790\ncKO_H3K27ac_ChIPseq_REP3 peaks 91053 median 6.32 at least 4: 78302\nWT_H3K27ac_ChIPseq_REP1 peaks 100570 median 6.04 at least 4: 87657\nWT_H3K27ac_ChIPseq_REP2 peaks 111978 median 5.86 at least 4: 93603\nWT_H3K27ac_ChIPseq_REP3 peaks 81030 median 6.54 at least 4: 71667\nmedian line at 6.5363\nsaved pca.csv correlation.csv enrichment.csv vst.csv",
+      "tables": "6180cc47d7a2cf52"
+    },
+    "pydeseq2": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "e57581fe935293e3",
+      "seconds": 179.1,
+      "output": "bins 273121 samples 6\nPC1 33.3% PC2 22.2%\ncKO_1 -68.29 1.57\ncKO_2 -3.34 -35.06\ncKO_3 -0.99 -26.51\nWT_1 -1.80 54.60\nWT_2 28.83 10.95\nWT_3 45.58 -5.55\nleast alike in a group: 0.9782\ncKO_H3K27ac_ChIPseq_REP1 peaks 86148 median 6.69 at least 4: 77545\ncKO_H3K27ac_ChIPseq_REP2 peaks 83089 median 6.37 at least 4: 72790\ncKO_H3K27ac_ChIPseq_REP3 peaks 91053 median 6.32 at least 4: 78302\nWT_H3K27ac_ChIPseq_REP1 peaks 100570 median 6.04 at least 4: 87657\nWT_H3K27ac_ChIPseq_REP2 peaks 111978 median 5.86 at least 4: 93603\nWT_H3K27ac_ChIPseq_REP3 peaks 81030 median 6.54 at least 4: 71667\nmedian line at 6.5363\nsaved pca.csv correlation.csv enrichment.csv vst.csv",
+      "tables": "c44c61b72a80b6ee"
+    }
+  },
+  "comparisons": {
+    "python": [
+      {
+        "table": "pca.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "peaks",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "median_enrichment",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "above_4",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "r": [
+      {
+        "table": "pca.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.4631250597406178e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.8771330437135525e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 3.406700262512634e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.26132682036713e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.26132682036713e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.2722103032768156e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.264730733779591e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.1358159054603616e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "peaks",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "median_enrichment",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "above_4",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 7.169374653313568e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 7.102078745756201e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 6.9342455398212885e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 7.0836079149073344e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 7.309018930652715e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 7.0897216195884734e-15,
+        "state": "MATCH"
+      }
+    ],
+    "javascript": [
+      {
+        "table": "pca.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.969659115255893e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.4441836506686882e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.140427131002375e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.2672929945694e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 2.261953464348698e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.1349136497063583e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 1.1351992973461132e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "peaks",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "median_enrichment",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "above_4",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 1.0180512007705235e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 9.836975864883473e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 1.0002484910431669e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 1.0171716461952866e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 9.958424941324086e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 9.818225509926117e-15,
+        "state": "MATCH"
+      }
+    ],
+    "dart": [
+      {
+        "table": "pca.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "peaks",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "median_enrichment",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "above_4",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "dotnet": [
+      {
+        "table": "pca.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "peaks",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "median_enrichment",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "above_4",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "go": [
+      {
+        "table": "pca.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "peaks",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "median_enrichment",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "above_4",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "c": [
+      {
+        "table": "pca.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "genotype",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "peaks",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "median_enrichment",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "above_4",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_1",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_2",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_3",
+        "rows": 273121,
+        "same": 273121,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "bioconductor": [
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 0,
+        "share": 0,
+        "typical": 0.007575556434617573,
+        "worst": {
+          "row": "cKO_3",
+          "ours": -0.818065719789788,
+          "theirs": -0.776381882685967
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 0,
+        "share": 0,
+        "typical": 0.007828196648947601,
+        "worst": {
+          "row": "cKO_1",
+          "ours": 1.3728375847076124,
+          "theirs": 1.32387407455184
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.000051321362528191534,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.000038441347917101826,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.0000352017313217477,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.000035363177676361376,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.00002598814913192607,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.000038441347917101826,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "peaks",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "median_enrichment",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "above_4",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_1",
+        "rows": 273121,
+        "same": 24689,
+        "share": 0.09039583188403674,
+        "typical": 0.0027577363182501786,
+        "worst": {
+          "row": "chr9:0",
+          "ours": 4.746529496493444,
+          "theirs": 4.71457015668202
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_2",
+        "rows": 273121,
+        "same": 21110,
+        "share": 0.07729174981052354,
+        "typical": 0.0026922146964037867,
+        "worst": {
+          "row": "chr9:0",
+          "ours": 4.746529496493444,
+          "theirs": 4.71457015668202
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_3",
+        "rows": 273121,
+        "same": 21193,
+        "share": 0.07759564442133707,
+        "typical": 0.0027182514238234365,
+        "worst": {
+          "row": "chr9:0",
+          "ours": 4.746529496493444,
+          "theirs": 4.71457015668202
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_1",
+        "rows": 273121,
+        "same": 23021,
+        "share": 0.0842886486209409,
+        "typical": 0.0027478319216836184,
+        "worst": {
+          "row": "chr9:0",
+          "ours": 4.746529496493444,
+          "theirs": 4.71457015668202
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_2",
+        "rows": 273121,
+        "same": 20340,
+        "share": 0.07447248655357881,
+        "typical": 0.0026955578967442187,
+        "worst": {
+          "row": "chr9:0",
+          "ours": 4.746529496493444,
+          "theirs": 4.71457015668202
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_3",
+        "rows": 273121,
+        "same": 19177,
+        "share": 0.07021430062133634,
+        "typical": 0.0026707000831531443,
+        "worst": {
+          "row": "chr9:0",
+          "ours": 4.746529496493444,
+          "theirs": 4.71457015668202
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      }
+    ],
+    "pydeseq2": [
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 6,
+        "same": 0,
+        "share": 0,
+        "typical": 0.034161931725551035,
+        "worst": {
+          "row": "cKO_3",
+          "ours": -0.818065719789788,
+          "theirs": -0.9895321054204252
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 6,
+        "same": 0,
+        "share": 0,
+        "typical": 0.03525832162441244,
+        "worst": {
+          "row": "cKO_1",
+          "ours": 1.3728375847076124,
+          "theirs": 1.5734706787468333
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.00023184402778638906,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.00017526967475561388,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "cKO_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.00016020267736310527,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_1",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.0001605163860072499,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_2",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.00011829918485410431,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "WT_3",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0.00017526967475561388,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "peaks",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "median_enrichment",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "enrichment.csv",
+        "column": "above_4",
+        "rows": 6,
+        "same": 6,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_1",
+        "rows": 273121,
+        "same": 1792,
+        "share": 0.00656119448888954,
+        "typical": 0.012522388147842392,
+        "worst": {
+          "row": "chr9:0",
+          "ours": 4.746529496493444,
+          "theirs": 4.890516619314583
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_2",
+        "rows": 273121,
+        "same": 1097,
+        "share": 0.004016534795932938,
+        "typical": 0.012235367794997072,
+        "worst": {
+          "row": "chr9:0",
+          "ours": 4.746529496493444,
+          "theirs": 4.890516619314583
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "cKO_3",
+        "rows": 273121,
+        "same": 1047,
+        "share": 0.00383346575327419,
+        "typical": 0.012349466300532894,
+        "worst": {
+          "row": "chr9:0",
+          "ours": 4.746529496493444,
+          "theirs": 4.890516619314583
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_1",
+        "rows": 273121,
+        "same": 1088,
+        "share": 0.003983582368254363,
+        "typical": 0.012479024728533478,
+        "worst": {
+          "row": "chr9:0",
+          "ours": 4.746529496493444,
+          "theirs": 4.890516619314583
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_2",
+        "rows": 273121,
+        "same": 649,
+        "share": 0.002376236173710553,
+        "typical": 0.012250021641492642,
+        "worst": {
+          "row": "chr9:0",
+          "ours": 4.746529496493444,
+          "theirs": 4.890516619314583
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "WT_3",
+        "rows": 273121,
+        "same": 873,
+        "share": 0.0031963854848217456,
+        "typical": 0.01214104252705315,
+        "worst": {
+          "row": "chr9:0",
+          "ours": 4.746529496493444,
+          "theirs": 4.890516619314583
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "pca.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-pca.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-pca.svg"
+      }
+    },
+    "heatmap.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/heatmap.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-heatmap.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-heatmap.svg"
+      }
+    },
+    "wt_rank.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/wt_rank.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "wt_rank.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "wt_rank.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "wt_rank.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "wt_rank.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "wt_rank.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "wt_rank.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "wt_rank.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-wt_rank.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-wt_rank.svg"
+      }
+    },
+    "cko_rank.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/cko_rank.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "cko_rank.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "cko_rank.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "cko_rank.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "cko_rank.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "cko_rank.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "cko_rank.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "cko_rank.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-cko_rank.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-cko_rank.svg"
+      }
+    },
+    "histogram.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/histogram.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "histogram.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "histogram.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "histogram.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "histogram.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "histogram.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "histogram.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "histogram.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-histogram.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-histogram.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-15"
+  }
+}

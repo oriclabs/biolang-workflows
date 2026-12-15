@@ -54,5 +54,20 @@
     "needs": "Python 3.11 or later",
     "install": "pip install pydeseq2==0.7.0",
     "check": "python -c \"import pydeseq2; print(pydeseq2.__version__)\""
+  },
+  "ggplot2": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"dplyr\", \"ggplot2\"))",
+    "check": "Rscript -e \"packageVersion('ggplot2')\""
+  },
+  "chippeakanno": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"BiocManager\", \"dplyr\", \"UpSetR\"))\nBiocManager::install(\"ChIPpeakAnno\")",
+    "check": "Rscript -e \"packageVersion('ChIPpeakAnno')\""
+  },
+  "matplotlib": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas matplotlib matplotlib-venn",
+    "check": "python -c \"import matplotlib; print(matplotlib.__version__)\""
   }
 }

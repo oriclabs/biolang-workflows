@@ -1,0 +1,1308 @@
+{
+  "schema": 1,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "8e2e35400d3f3149",
+      "seconds": 0.7,
+      "output": "samples 12\npeaks 100570\nmedian width 400\nwidest 47225\nstrongest chr13:83722962\nunder 20 million reads: 4\nlowest mapping rate 94%\nlowest NSC 1.385141 lowest RSC 1.646798\nFRiP from 0.409283 to 0.500679\nlowest NRF 0.759\npeaks from 81030 to 111978\nsaved quality.csv total_reads.svg mapping_rate.svg nsc.svg rsc.svg frip.svg nrf.svg peaks.svg",
+      "tables": "f655b207b1e94330"
+    },
+    "python": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "4e5fe705c763d162",
+      "seconds": 1.3,
+      "output": "samples 12\npeaks 100570\nmedian width 400\nwidest 47225\nstrongest chr13:83722962\nunder 20 million reads: 4\nlowest mapping rate 94%\nlowest NSC 1.385141 lowest RSC 1.646798\nFRiP from 0.409283 to 0.500679\nlowest NRF 0.759\npeaks from 81030 to 111978\nsaved quality.csv total_reads.svg mapping_rate.svg nsc.svg rsc.svg frip.svg nrf.svg peaks.svg",
+      "tables": "dc637e6971f910ae"
+    },
+    "r": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "a3fa9fe06265ed15",
+      "seconds": 0.8,
+      "output": "samples 12\npeaks 100570\nmedian width 400\nwidest 47225\nstrongest chr13:83722962\nunder 20 million reads: 4\nlowest mapping rate 94%\nlowest NSC 1.385141 lowest RSC 1.646798\nFRiP from 0.409283 to 0.500679\nlowest NRF 0.759\npeaks from 81030 to 111978\nsaved quality.csv total_reads.svg mapping_rate.svg nsc.svg rsc.svg frip.svg nrf.svg peaks.svg",
+      "tables": "6c4b5ac14ae61402"
+    },
+    "javascript": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "7ff3b02b93e53a95",
+      "seconds": 0.7,
+      "output": "samples 12\npeaks 100570\nmedian width 400\nwidest 47225\nstrongest chr13:83722962\nunder 20 million reads: 4\nlowest mapping rate 94%\nlowest NSC 1.385141 lowest RSC 1.646798\nFRiP from 0.409283 to 0.500679\nlowest NRF 0.759\npeaks from 81030 to 111978\nsaved quality.csv total_reads.svg mapping_rate.svg nsc.svg rsc.svg frip.svg nrf.svg peaks.svg",
+      "tables": "f655b207b1e94330"
+    },
+    "dart": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "343bc87fa7a7f522",
+      "seconds": 5.8,
+      "output": "samples 12\npeaks 100570\nmedian width 400\nwidest 47225\nstrongest chr13:83722962\nunder 20 million reads: 4\nlowest mapping rate 94%\nlowest NSC 1.385141 lowest RSC 1.646798\nFRiP from 0.409283 to 0.500679\nlowest NRF 0.759\npeaks from 81030 to 111978\nsaved quality.csv total_reads.svg mapping_rate.svg nsc.svg rsc.svg frip.svg nrf.svg peaks.svg",
+      "tables": "f655b207b1e94330"
+    },
+    "dotnet": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "d3b302799045be2f",
+      "seconds": 3,
+      "output": "samples 12\npeaks 100570\nmedian width 400\nwidest 47225\nstrongest chr13:83722962\nunder 20 million reads: 4\nlowest mapping rate 94%\nlowest NSC 1.385141 lowest RSC 1.646798\nFRiP from 0.409283 to 0.500679\nlowest NRF 0.759\npeaks from 81030 to 111978\nsaved quality.csv total_reads.svg mapping_rate.svg nsc.svg rsc.svg frip.svg nrf.svg peaks.svg",
+      "tables": "f655b207b1e94330"
+    },
+    "go": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "ee959bb7230af177",
+      "seconds": 0.7,
+      "output": "samples 12\npeaks 100570\nmedian width 400\nwidest 47225\nstrongest chr13:83722962\nunder 20 million reads: 4\nlowest mapping rate 94%\nlowest NSC 1.385141 lowest RSC 1.646798\nFRiP from 0.409283 to 0.500679\nlowest NRF 0.759\npeaks from 81030 to 111978\nsaved quality.csv total_reads.svg mapping_rate.svg nsc.svg rsc.svg frip.svg nrf.svg peaks.svg",
+      "tables": "f655b207b1e94330"
+    },
+    "c": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "af4ed92c84a92a01",
+      "seconds": 0.9,
+      "output": "samples 12\npeaks 100570\nmedian width 400\nwidest 47225\nstrongest chr13:83722962\nunder 20 million reads: 4\nlowest mapping rate 94%\nlowest NSC 1.385141 lowest RSC 1.646798\nFRiP from 0.409283 to 0.500679\nlowest NRF 0.759\npeaks from 81030 to 111978\nsaved quality.csv total_reads.svg mapping_rate.svg nsc.svg rsc.svg frip.svg nrf.svg peaks.svg",
+      "tables": "f655b207b1e94330"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "a4eb23cc74bb2f52",
+      "seconds": 2.5,
+      "output": "samples 12 \npeaks 100570 \nmedian width 400 \nwidest 47225 \nstrongest chr13:83722962\nunder 20 million reads: 4 \nlowest mapping rate 94%\nlowest NSC 1.385141 lowest RSC 1.646798 \nFRiP from 0.409283 to 0.500679 \nlowest NRF 0.759\npeaks from 81030 to 111978 \nsaved quality.csv",
+      "tables": "6c4b5ac14ae61402"
+    },
+    "matplotlib": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "3.11.2",
+      "system": "win32 x64",
+      "inputs": "0ada8c0a4220b4ad",
+      "seconds": 2.6,
+      "output": "samples 12\npeaks 100570\nmedian width 400\nwidest 47225\nstrongest chr13:83722962\nunder 20 million reads: 4\nlowest mapping rate 94%\nlowest NSC 1.38514 lowest RSC 1.6468\nFRiP from 0.409283 to 0.500679\nlowest NRF 0.759\npeaks from 81030 to 111978\nsaved quality.csv",
+      "tables": "dc637e6971f910ae"
+    }
+  },
+  "comparisons": {
+    "python": [
+      {
+        "table": "quality.csv",
+        "column": "antibody",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "genotype",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "millions",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped_reads_pct",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "rsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "frip",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nrf",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "peak_count",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "enough_reads",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "library",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ],
+    "r": [
+      {
+        "table": "quality.csv",
+        "column": "antibody",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "genotype",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "millions",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped_reads_pct",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "rsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "frip",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nrf",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "peak_count",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "enough_reads",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "library",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ],
+    "javascript": [
+      {
+        "table": "quality.csv",
+        "column": "antibody",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "genotype",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "millions",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped_reads_pct",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "rsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "frip",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nrf",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "peak_count",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "enough_reads",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "library",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ],
+    "dart": [
+      {
+        "table": "quality.csv",
+        "column": "antibody",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "genotype",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "millions",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped_reads_pct",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "rsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "frip",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nrf",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "peak_count",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "enough_reads",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "library",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ],
+    "dotnet": [
+      {
+        "table": "quality.csv",
+        "column": "antibody",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "genotype",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "millions",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped_reads_pct",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "rsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "frip",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nrf",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "peak_count",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "enough_reads",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "library",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ],
+    "go": [
+      {
+        "table": "quality.csv",
+        "column": "antibody",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "genotype",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "millions",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped_reads_pct",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "rsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "frip",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nrf",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "peak_count",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "enough_reads",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "library",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ],
+    "c": [
+      {
+        "table": "quality.csv",
+        "column": "antibody",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "genotype",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "millions",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped_reads_pct",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "rsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "frip",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nrf",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "peak_count",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "enough_reads",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "library",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      }
+    ],
+    "ggplot2": [
+      {
+        "table": "quality.csv",
+        "column": "millions",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped_reads_pct",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "rsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "frip",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nrf",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "peak_count",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "matplotlib": [
+      {
+        "table": "quality.csv",
+        "column": "millions",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "mapped_reads_pct",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "rsc",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "frip",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "nrf",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "quality.csv",
+        "column": "peak_count",
+        "rows": 12,
+        "same": 12,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "total_reads.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/total_reads.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "total_reads.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "total_reads.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "total_reads.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "total_reads.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "total_reads.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "total_reads.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "total_reads.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-total_reads.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-total_reads.svg"
+      }
+    },
+    "mapping_rate.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/mapping_rate.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "mapping_rate.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "mapping_rate.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "mapping_rate.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "mapping_rate.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "mapping_rate.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "mapping_rate.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "mapping_rate.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-mapping_rate.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-mapping_rate.svg"
+      }
+    },
+    "nsc.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/nsc.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "nsc.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "nsc.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "nsc.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "nsc.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "nsc.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "nsc.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "nsc.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-nsc.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-nsc.svg"
+      }
+    },
+    "rsc.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/rsc.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "rsc.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "rsc.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "rsc.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "rsc.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "rsc.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "rsc.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "rsc.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-rsc.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-rsc.svg"
+      }
+    },
+    "frip.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/frip.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "frip.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "frip.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "frip.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "frip.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "frip.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "frip.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "frip.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-frip.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-frip.svg"
+      }
+    },
+    "nrf.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/nrf.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "nrf.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "nrf.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "nrf.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "nrf.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "nrf.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "nrf.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "nrf.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-nrf.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-nrf.svg"
+      }
+    },
+    "peaks.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/peaks.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "peaks.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "peaks.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "peaks.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "peaks.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "peaks.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "peaks.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "peaks.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-peaks.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-peaks.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-15"
+  }
+}

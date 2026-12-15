@@ -44,13 +44,16 @@ export function inputs(folder, facts, program) {
 }
 
 /** The files of the lesson's download: everything in one folder, for every language. */
+/** Where a dataset's file is kept: in the lesson's folder, or, given "stored", in a folder its course's lessons share. */
+export const stored = (folder, dataset) => join(folder, dataset.stored ?? dataset.path);
+
 export function bundle(folder, facts, version = facts.biolang) {
   const files = {};
   const put = (name, content) => {
     if (files[name] !== undefined) throw new Error(`two files of the download are called ${name}`);
     files[name] = content;
   };
-  for (const d of facts.datasets) put(d.path, readFileSync(join(folder, d.path)));
+  for (const d of facts.datasets) put(d.path, readFileSync(stored(folder, d)));
   for (const p of programs(facts)) {
     put(base(p.file), read(folder, p.file));
     for (const [name, text] of Object.entries(projectFiles(p.id, version))) put(name, text);

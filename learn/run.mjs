@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { arch, platform, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { base, bundle, compareTables, inputs, judge, parseCsv, programs, read } from "./lib.mjs";
+import { base, bundle, compareTables, inputs, judge, parseCsv, programs, read, stored } from "./lib.mjs";
 
 const folder = resolve(process.argv[2] ?? ""), args = process.argv.slice(3), all = args.includes("--all"), only = args.filter((a) => a !== "--all");
 const facts = JSON.parse(read(folder, "lesson.json"));
@@ -23,7 +23,7 @@ const version = env.BIOLANG_PACKAGE_VERSION ?? facts.biolang;
 const tool = (name, usual) => env[name] ?? usual;
 const win = platform() === "win32", exe = win ? ".exe" : "";
 for (const d of facts.datasets) {
-  const sum = createHash("sha256").update(readFileSync(join(folder, d.path))).digest("hex");
+  const sum = createHash("sha256").update(readFileSync(stored(folder, d))).digest("hex");
   if (sum !== d.sha256) throw new Error(`${d.path} has checksum ${sum}, not ${d.sha256}`);
 }
 
@@ -60,7 +60,8 @@ const how = {
   },
   dotnet: {
     prepare: (w) => {
-      if (env.BIOLANG_NUGET) writeFileSync(join(w, "NuGet.config"), `<configuration><packageSources><add key="local" value="${env.BIOLANG_NUGET}" /></packageSources></configuration>`);
+      // A local build of the package, and nuget.org for what it needs: no other feed of this computer's own settings.
+      if (env.BIOLANG_NUGET) writeFileSync(join(w, "NuGet.config"), `<configuration><packageSources><clear /><add key="local" value="${env.BIOLANG_NUGET}" /><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /></packageSources></configuration>`);
       command(w, "dotnet", "build", "-c", "Release", "--nologo", "-v", "quiet");
     },
     run: () => ["dotnet", "run", "--no-build", "-c", "Release"], version: (w) => read(w, "obj", "project.assets.json").match(/"BioLang\/([^"]+)"/)?.[1],
@@ -84,6 +85,9 @@ const how = {
   },
   bioconductor: r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "DESeq2"),
   pydeseq2: python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
+  ggplot2: r(tool("RSCRIPT", "Rscript"), "ggplot2"),
+  chippeakanno: r(tool("RSCRIPT", "Rscript"), "ChIPpeakAnno"),
+  matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
 };
 
 if (env.LEARN_TEST_STAND_IN) for (const [id, name] of [["biolang", "BIOLANG_CLI"], ["python", "PYTHON"], ["bioconductor", "RSCRIPT"]]) how[id] = { run: (f) => [env[name], "--input-type=commonjs", "-e", `require("vm").runInThisContext(require("fs").readFileSync(${JSON.stringify(f)}, "utf8"))`], version: () => "test" };
@@ -152,9 +156,13 @@ function rasterised(bytes) {
   }
 }
 
-/** An SDK's figure must be BioLang's, byte for byte; one saved as SVG is compared once drawn. */
+/**
+ * An SDK's figure must be BioLang's: the same bytes, or the same picture once drawn. A package built
+ * with another compiler (R's is built with GNU's on Windows) can round log and exp differently in the
+ * last bit, which moves an SVG's coordinates in their 13th digit and no pixel.
+ */
 function sameFigure(ours, theirs) {
-  if (ours.name === theirs.name) return ours.bytes.equals(theirs.bytes);
+  if (ours.name === theirs.name && ours.bytes.equals(theirs.bytes)) return true;
   const png = (f) => (f.name.endsWith(".svg") ? rasterised(f.bytes) : f.bytes);
   return png(ours).equals(png(theirs));
 }
