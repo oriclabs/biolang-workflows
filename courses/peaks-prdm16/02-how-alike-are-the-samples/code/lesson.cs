@@ -34,7 +34,7 @@ static JsonArray Strings(IEnumerable<string> xs) => new(xs.Select(x => (JsonNode
 
 // Read the reads in bins of the genome.
 // deepTools multiBamSummary counted each sample's reads in 10 kb bins; its names keep their quotes.
-var raw = bl.ReadTsv("data/multiBAMsummary_noinput.tab.gz");
+var raw = bl.ReadTsv("data/multiBAMsummary_noinput.tab");
 string[] names = ["cKO_1", "cKO_2", "cKO_3", "WT_1", "WT_2", "WT_3"];
 var columns = raw.Columns.ToList();
 var at = names.Select(n => columns.IndexOf($"'{n}'")).ToArray();
@@ -88,7 +88,7 @@ bl.SaveSvg(bl.ClusteredHeatmap(alike, new JsonObject {
 // Each sample's peaks, strongest first: the signal column of the narrowPeak file against its rank.
 var samples = new[] { "cKO", "WT" }.SelectMany(g => new[] { 1, 2, 3 }.Select(r => $"{g}_H3K27ac_ChIPseq_REP{r}")).ToArray();
 var enrichments = samples.Select(s =>
-    bl.ReadTsv($"data/{s}_peaks.narrowPeak.gz", new JsonObject { ["header"] = false }).Column<double>("col7").ToArray()).ToArray();
+    bl.ReadTsv($"data/{s}_peaks.narrowPeak", new JsonObject { ["header"] = false }).Column<double>("col7").ToArray()).ToArray();
 var every = samples.SelectMany((s, i) => RanksDown(enrichments[i]).Select((rank, k) => (reps: s, e: enrichments[i][k], rank))).ToArray();
 JsonNode? RankPlot(string prefix, string title) => bl.LayeredPlot(
     new Table(["reps", "peak_enrichment", "peak_rank"],

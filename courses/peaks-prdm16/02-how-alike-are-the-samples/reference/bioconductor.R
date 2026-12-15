@@ -6,7 +6,7 @@ suppressPackageStartupMessages({
 save <- function(file, plot, w = 7, h = 5) { svg(file, w, h); print(plot); invisible(dev.off()) }
 
 # Read the reads in bins of the genome.
-counts <- read.delim(gzfile("data/multiBAMsummary_noinput.tab.gz"), sep="\t")
+counts <- read.delim(gzfile("data/multiBAMsummary_noinput.tab"), sep="\t")
 plot_counts <- data.frame(counts[, 4:ncol(counts)])
 colnames(plot_counts) <- colnames(plot_counts) %>% str_replace( "X.", "") %>% str_remove( "\\.$")
 rownames(plot_counts) <- paste0(counts[[1]], ":", counts[[2]])
@@ -47,7 +47,7 @@ invisible(dev.off())
 # How strong are each sample's peaks?
 sample_files <- list.files(path = "./data", pattern = "narrowPeak", full.names = T)
 # The course's str_remove("./data/macs2/narrowPeak//"), for the files of this lesson's folder.
-vars <- basename(sample_files) %>% str_remove("_peaks.narrowPeak.gz")
+vars <- basename(sample_files) %>% str_remove("_peaks.narrowPeak")
 for(r in 1:length(sample_files)){
   peaks <- read.delim(gzfile(sample_files[r]), header = FALSE)
   df <- data.frame(peak_enrichment = peaks$V7, peak_rank = rank(dplyr::desc(peaks$V7))) %>%

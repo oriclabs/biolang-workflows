@@ -5,7 +5,7 @@ library(biolang)
 
 # Read the reads in bins of the genome.
 # deepTools multiBamSummary counted each sample's reads in 10 kb bins; its names keep their quotes.
-raw <- read.delim(gzfile("data/multiBAMsummary_noinput.tab.gz"), check.names = FALSE)
+raw <- read.delim(gzfile("data/multiBAMsummary_noinput.tab"), check.names = FALSE)
 names <- c("cKO_1", "cKO_2", "cKO_3", "WT_1", "WT_2", "WT_3")
 counts <- data.frame(bin = paste0(raw[[1]], ":", raw[["'start'"]]), raw[paste0("'", names, "'")], check.names = FALSE)
 colnames(counts) <- c("bin", names)
@@ -46,7 +46,7 @@ invisible(bl$save_svg(bl$clustered_heatmap(alike, list(
 # Each sample's peaks, strongest first: the signal column of the narrowPeak file against its rank.
 samples <- c(paste0("cKO_H3K27ac_ChIPseq_REP", 1:3), paste0("WT_H3K27ac_ChIPseq_REP", 1:3))
 ranked <- lapply(samples, function(s) {
-  enrichment <- read.delim(gzfile(sprintf("data/%s_peaks.narrowPeak.gz", s)), header = FALSE)$V7
+  enrichment <- read.delim(gzfile(sprintf("data/%s_peaks.narrowPeak", s)), header = FALSE)$V7
   data.frame(reps = s, peak_enrichment = enrichment, peak_rank = rank(-enrichment))
 })
 every <- do.call(rbind, ranked)

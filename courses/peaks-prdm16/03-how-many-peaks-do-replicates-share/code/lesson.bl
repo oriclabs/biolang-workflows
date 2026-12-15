@@ -4,7 +4,7 @@
 
 # Read the peaks of each replicate.
 # Only where each peak is matters here: chromosome, start and end.
-let peaks = |name| read_tsv(f"data/{name}_peaks.narrowPeak.gz", {header: false})
+let peaks = |name| read_tsv(f"data/{name}_peaks.narrowPeak", {header: false})
     |> rename("col1", "chrom") |> rename("col2", "start") |> rename("col3", "end")
     |> select(["chrom", "start", "end"])
 let reps = ["WT_H3K27ac_ChIPseq_REP1", "WT_H3K27ac_ChIPseq_REP2", "WT_H3K27ac_ChIPseq_REP3"]

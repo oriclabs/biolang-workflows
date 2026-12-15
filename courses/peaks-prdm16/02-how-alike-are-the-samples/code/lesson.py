@@ -8,7 +8,7 @@ import pandas as pd
 
 # Read the reads in bins of the genome.
 # deepTools multiBamSummary counted each sample's reads in 10 kb bins; its names keep their quotes.
-raw = pd.read_csv("data/multiBAMsummary_noinput.tab.gz", sep="\t")
+raw = pd.read_csv("data/multiBAMsummary_noinput.tab", sep="\t")
 names = ["cKO_1", "cKO_2", "cKO_3", "WT_1", "WT_2", "WT_3"]
 counts = raw[[f"'{n}'" for n in names]].set_axis(names, axis=1)
 counts.insert(0, "bin", raw.iloc[:, 0].astype(str) + ":" + raw["'start'"].astype(str))
@@ -53,7 +53,7 @@ bl.save_svg(bl.clustered_heatmap(alike, {
 samples = [f"{g}_H3K27ac_ChIPseq_REP{r}" for g in ("cKO", "WT") for r in (1, 2, 3)]
 ranked = []
 for s in samples:
-    enrichment = pd.read_csv(f"data/{s}_peaks.narrowPeak.gz", sep="\t", header=None)[6]
+    enrichment = pd.read_csv(f"data/{s}_peaks.narrowPeak", sep="\t", header=None)[6]
     ranked.append(pd.DataFrame({"reps": s, "peak_enrichment": enrichment,
                                 "peak_rank": enrichment.rank(ascending=False)}))
 every = pd.concat(ranked, ignore_index=True)

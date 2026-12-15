@@ -21,9 +21,9 @@ save <- function(plot, file) {
   invisible(dev.off())
 }
 
-counts <- read.csv("data/GSE96870_counts_cerebellum.csv.gz", row.names = 1)
+counts <- read.csv("data/GSE96870_counts_cerebellum.csv", row.names = 1)
 coldata <- read.csv("data/GSE96870_coldata_cerebellum.csv", row.names = 1)
-rowranges <- read.delim("data/GSE96870_rowranges.tsv.gz", sep = "\t", colClasses = c(ENTREZID = "character"),
+rowranges <- read.delim("data/GSE96870_rowranges.tsv", sep = "\t", colClasses = c(ENTREZID = "character"),
                         header = TRUE, quote = "", row.names = 5)
 cat(sprintf("genes %d samples %d\n", nrow(counts), nrow(coldata)))
 

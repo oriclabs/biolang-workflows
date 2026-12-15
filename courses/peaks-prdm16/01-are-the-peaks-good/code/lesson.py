@@ -11,7 +11,7 @@ print(f"samples {len(metrics)}")
 
 # Read a peak file and see what each peak holds.
 # A narrowPeak file is BED with four more columns; it has no header line.
-peaks = pd.read_csv("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak.gz", sep="\t", header=None,
+peaks = pd.read_csv("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak", sep="\t", header=None,
                     names=["chrom", "start", "end", "name", "score", "strand", "signal", "p", "q", "summit"])
 peaks["width"] = peaks["end"] - peaks["start"]
 print(f"peaks {len(peaks)}")

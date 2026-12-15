@@ -32,7 +32,7 @@ int main(void) {
     Text sets = {0};
     text_printf(&sets, "[{");
     for (int r = 0; r < REPS; r++) {
-        Json *t = callf(bl, "read_tsv", "[\"data/%s_peaks.narrowPeak.gz\", {\"header\": false}]", REP[r]);
+        Json *t = callf(bl, "read_tsv", "[\"data/%s_peaks.narrowPeak\", {\"header\": false}]", REP[r]);
         t = call_on(bl, "rename", t, ", \"col1\", \"chrom\"");
         t = call_on(bl, "rename", t, ", \"col2\", \"start\"");
         t = call_on(bl, "rename", t, ", \"col3\", \"end\"");

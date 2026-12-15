@@ -7,7 +7,7 @@ println(f"samples {len(metrics)}")
 
 # Read a peak file and see what each peak holds.
 # A narrowPeak file is BED with four more columns; it has no header line.
-let peaks = read_tsv("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak.gz", {header: false})
+let peaks = read_tsv("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak", {header: false})
     |> rename("col1", "chrom") |> rename("col2", "start") |> rename("col3", "end")
     |> rename("col4", "name") |> rename("col5", "score") |> rename("col6", "strand")
     |> rename("col7", "signal") |> rename("col8", "p") |> rename("col9", "q") |> rename("col10", "summit")

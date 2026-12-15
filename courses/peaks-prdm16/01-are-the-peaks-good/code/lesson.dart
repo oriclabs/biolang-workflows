@@ -18,7 +18,7 @@ void main() {
 
   // Read a peak file and see what each peak holds.
   // A narrowPeak file is BED with four more columns; it has no header line.
-  final peaks = bl.readTsv('data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak.gz', {'header': false}).toRecords();
+  final peaks = bl.readTsv('data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak', {'header': false}).toRecords();
   final widths = [for (final p in peaks) (p['col3'] as num) - (p['col2'] as num)]..sort();
   final half = widths.length ~/ 2;
   print('peaks ${peaks.length}');

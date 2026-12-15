@@ -1,10 +1,8 @@
 // Checks every lesson without running it: node learn/check.mjs [--released]
 // --released also refuses results that are missing, out of date or from a test build: for the published site.
 import { existsSync } from "node:fs";
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { REASONS, base, bundle, categories, courses, inputs, lessons, programs, read, setup, stored } from "./lib.mjs";
+import { REASONS, base, bundle, categories, courses, inputs, lessons, programs, read, setup } from "./lib.mjs";
 
 const released = process.argv.includes("--released");
 const LANGUAGES = ["biolang", "python", "r", "javascript", "dart", "dotnet", "go", "c"];
@@ -21,12 +19,14 @@ export function problems(folder, { strict = false } = {}) {
   for (const f of ["title", "authors", "url", "licence", "licenceUrl", "changed"]) must(facts.source?.[f], `source.${f} is missing`);
   must(LICENCES.includes(facts.source?.licence), `the licence "${facts.source?.licence}" is not one we may adapt`);
   there("ATTRIBUTION.md");
+  // Data is never kept in the repository: readers and the runner download it from its source.
+  must(!existsSync(join(folder, "data")) && !existsSync(join(folder, "..", "data")), "a data folder is in the repository: give each file's source instead");
   for (const d of facts.datasets) {
-    const file = stored(folder, d);
-    must(!d.stored || /^\.\.\/data\/[^/]+$/.test(d.stored), `${d.path}: a shared file is kept in the course's data folder, as ../data/<name>`);
-    if (existsSync(file)) must(createHash("sha256").update(readFileSync(file)).digest("hex") === d.sha256, `${d.path} does not have its checksum`);
-    else must(false, `${d.stored ?? d.path} is missing`);
+    must(!d.stored, `${d.path}: "stored" is gone: data comes from its url`);
+    must(/^data\/[^/]+$/.test(d.path ?? ""), `${d.path}: a dataset goes in data/<name>`);
+    must(/^[0-9a-f]{64}$/.test(d.sha256 ?? ""), `${d.path}: sha256 is missing`);
     for (const f of ["title", "url", "page", "bytes"]) must(d[f], `${d.path}: ${f} is missing`);
+    if (d.archive) for (const f of ["member", "sha256", "bytes"]) must(d.archive[f], `${d.path}: archive.${f} is missing`);
   }
   const ids = facts.implementations.map((p) => p.id);
   for (const id of LANGUAGES) must(ids.includes(id) || facts.missing?.[id], `no program for ${id}, and no reason in "missing"`);

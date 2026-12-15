@@ -17,7 +17,7 @@ plt.rcParams.update({"svg.hashsalt": "lesson", "svg.fonttype": "none", "font.fam
 reps = ["WT_H3K27ac_ChIPseq_REP1", "WT_H3K27ac_ChIPseq_REP2", "WT_H3K27ac_ChIPseq_REP3"]
 peaks = []
 for k, r in enumerate(reps):
-    one = pd.read_csv(f"data/{r}_peaks.narrowPeak.gz", sep="\t", header=None, usecols=[0, 1, 2], names=["chrom", "start", "end"])
+    one = pd.read_csv(f"data/{r}_peaks.narrowPeak", sep="\t", header=None, usecols=[0, 1, 2], names=["chrom", "start", "end"])
     print(f"{r} {len(one)} peaks")
     peaks.append(one.assign(rep=k))
 

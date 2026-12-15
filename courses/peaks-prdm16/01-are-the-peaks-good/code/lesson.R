@@ -8,7 +8,7 @@ cat(sprintf("samples %d\n", nrow(metrics)))
 
 # Read a peak file and see what each peak holds.
 # A narrowPeak file is BED with four more columns; it has no header line.
-peaks <- read.delim(gzfile("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak.gz"), header = FALSE,
+peaks <- read.delim(gzfile("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak"), header = FALSE,
                     col.names = c("chrom", "start", "end", "name", "score", "strand", "signal", "p", "q", "summit"))
 peaks$width <- peaks$end - peaks$start
 cat(sprintf("peaks %d\n", nrow(peaks)))

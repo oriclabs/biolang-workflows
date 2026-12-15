@@ -33,7 +33,7 @@ func main() {
 	reps := []string{"WT_H3K27ac_ChIPseq_REP1", "WT_H3K27ac_ChIPseq_REP2", "WT_H3K27ac_ChIPseq_REP3"}
 	wt := map[string]any{}
 	for _, r := range reps {
-		t := must(bl.ReadTsv("data/"+r+"_peaks.narrowPeak.gz", map[string]any{"header": false}))
+		t := must(bl.ReadTsv("data/"+r+"_peaks.narrowPeak", map[string]any{"header": false}))
 		for _, names := range [][2]string{{"col1", "chrom"}, {"col2", "start"}, {"col3", "end"}} {
 			t = must(bl.Rename(t, names[0], names[1]))
 		}

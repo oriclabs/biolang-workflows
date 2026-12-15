@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { problems } from "./check.mjs";
-import { compareColumn, compareList, here, judge, parseCsv, zip } from "./lib.mjs";
+import { compareColumn, compareList, here, judge, parseCsv, unzipMember, zip } from "./lib.mjs";
 
 const table = (rows) => parseCsv("gene,log2fc,pvalue,padj\n" + rows.map((r) => r.join(",")).join("\n") + "\n");
 const GOOD = [["A", 1, 0.001, 0.003], ["B", -2, 0.01, 0.02], ["C", 0.5, 0.5, 0.6], ["D", 0, "NA", "NA"]];
@@ -45,6 +45,10 @@ test("quoted cells and repeated rows", () => {
 
 const made = [];
 after(() => made.forEach((f) => rmSync(f, { recursive: true, force: true })));
+// The lessons' data comes from a cache, as the runner keeps downloads: seeded here with the one test file.
+const dataCacheDir = mkdtempSync(join(tmpdir(), "lesson-data-"));
+made.push(dataCacheDir);
+writeFileSync(join(dataCacheDir, createHash("sha256").update("data\n").digest("hex")), "data\n");
 /** A lesson whose programs are small Node scripts, run by the real runner. */
 function lesson(change = {}) {
   const folder = mkdtempSync(join(tmpdir(), "lesson-test-"));
@@ -52,7 +56,6 @@ function lesson(change = {}) {
   const csv = (rows) => "gene,log2fc,pvalue,padj\n" + rows.map((r) => r.join(",")).join("\n") + "\n";
   const program = (rows, count) => `process.getBuiltinModule("fs").writeFileSync("t.csv", ${JSON.stringify(csv(rows))}); console.log("changed: ${count}");`;
   const write = (name, text) => { mkdirSync(join(folder, name, ".."), { recursive: true }); writeFileSync(join(folder, name), text); };
-  write("data/d.txt", "data\n");
   write("lesson.bl", program(GOOD, 2));
   write("ex.bl", 'console.log("1. yes");');
   write("lesson.py", change.python ?? program(GOOD, 2));
@@ -61,7 +64,7 @@ function lesson(change = {}) {
   write("lesson.md", "# T\n");
   write("lesson.json", JSON.stringify({
     schema: 3, title: "T", summary: "S", biolang: "1.0.0", source: { title: "", authors: "", licence: "MIT", url: "" },
-    datasets: [{ path: "data/d.txt", sha256: createHash("sha256").update("data\n").digest("hex") }],
+    datasets: [{ path: "data/d.txt", url: "https://example.org/d.txt", sha256: createHash("sha256").update("data\n").digest("hex") }],
     implementations: [{ id: "biolang", name: "B", file: "lesson.bl", run: "" }, { id: "python", name: "P", file: "lesson.py", run: "" }],
     references: [{ id: "bioconductor", name: "R", file: "ref.R", run: "", differences: change.differences ?? [] }],
     tables: [{ file: "t.csv", columns: ["log2fc", "pvalue", "padj"] }],
@@ -71,7 +74,7 @@ function lesson(change = {}) {
   return { folder, write, program, results: () => JSON.parse(readFileSync(join(folder, "results.json"), "utf8")) };
 }
 const run = (l, args = [], env = {}) => spawnSync(process.execPath, [join(here, "run.mjs"), l.folder, ...args], {
-  encoding: "utf8", env: { ...process.env, LEARN_TEST_STAND_IN: "1", BIOLANG_CLI: process.execPath, PYTHON: process.execPath, RSCRIPT: process.execPath, ...env },
+  encoding: "utf8", env: { ...process.env, LEARN_TEST_STAND_IN: "1", BIOLANG_LEARN_DATA: dataCacheDir, BIOLANG_CLI: process.execPath, PYTHON: process.execPath, RSCRIPT: process.execPath, ...env },
 });
 
 test("a lesson in order passes, and the numbers of its reference are compared", () => {
@@ -141,4 +144,18 @@ test("the zip opens and holds the files", () => {
   const listed = spawnSync(process.platform === "win32" ? "C:/Windows/System32/tar.exe" : "unzip", process.platform === "win32" ? ["-tf", join(folder, "a.zip")] : ["-Z1", join(folder, "a.zip")], { encoding: "utf8" });
   assert.equal(listed.stdout.trim().split(/\r?\n/).join(" "), "lesson/data/x.txt lesson/README.txt");
   rmSync(folder, { recursive: true });
+});
+
+test("a member of a zip archive comes out whole", () => {
+  const text = "chr1\t10\t20\n".repeat(50);
+  const packed = zip("project", { "data/peaks.bed": text, "README.txt": "hello" });
+  assert.equal(unzipMember(packed, "project/data/peaks.bed").toString(), text);
+  assert.throws(() => unzipMember(packed, "project/none.txt"), /no project\/none\.txt/);
+});
+
+test("the program reads its data from the cache, not from the lesson's folder", () => {
+  const l = lesson();
+  l.write("lesson.bl", 'if (process.getBuiltinModule("fs").readFileSync("data/d.txt", "utf8") !== "data\\n") process.exit(5);' + l.program(GOOD, 2));
+  const ran = run(l);
+  assert.equal(ran.status, 0, ran.stdout + ran.stderr);
 });

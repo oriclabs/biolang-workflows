@@ -33,7 +33,7 @@ function ranksDown(xs) {
 
 // Read the reads in bins of the genome.
 // deepTools multiBamSummary counted each sample's reads in 10 kb bins; its names keep their quotes.
-const raw = rows(bl.readTsv("data/multiBAMsummary_noinput.tab.gz"));
+const raw = rows(bl.readTsv("data/multiBAMsummary_noinput.tab"));
 const names = ["cKO_1", "cKO_2", "cKO_3", "WT_1", "WT_2", "WT_3"];
 const chrom = Object.keys(raw[0])[0];
 const counts = raw.map((r) => ({ bin: `${r[chrom]}:${r["'start'"]}`, ...Object.fromEntries(names.map((n) => [n, r[`'${n}'`]])) }));
@@ -77,7 +77,7 @@ bl.saveSvg(bl.clusteredHeatmap(alike, {
 // Each sample's peaks, strongest first: the signal column of the narrowPeak file against its rank.
 const samples = ["cKO", "WT"].flatMap((g) => [1, 2, 3].map((r) => `${g}_H3K27ac_ChIPseq_REP${r}`));
 const ranked = samples.map((s) => {
-  const enrichment = rows(bl.readTsv(`data/${s}_peaks.narrowPeak.gz`, { header: false })).map((p) => p.col7);
+  const enrichment = rows(bl.readTsv(`data/${s}_peaks.narrowPeak`, { header: false })).map((p) => p.col7);
   const rank = ranksDown(enrichment);
   return enrichment.map((e, i) => ({ reps: s, peak_enrichment: e, peak_rank: rank[i] }));
 });

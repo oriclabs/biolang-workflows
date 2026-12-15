@@ -5,7 +5,7 @@ metrics <- read.csv("data/metrics.csv")
 cat("samples", nrow(metrics), "\n")
 
 # Read a peak file and see what each peak holds.
-peaks <- read.table(gzfile("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak.gz"), sep = "\t",
+peaks <- read.table(gzfile("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak"), sep = "\t",
                     col.names = c("chrom", "start", "end", "name", "score", "strand", "signal", "p", "q", "summit"))
 peaks$width <- peaks$end - peaks$start
 cat("peaks", nrow(peaks), "\n")

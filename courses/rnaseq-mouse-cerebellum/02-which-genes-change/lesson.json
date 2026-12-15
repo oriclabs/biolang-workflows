@@ -33,17 +33,15 @@
   },
   "datasets": [
     {
-      "path": "data/GSE96870_counts_cerebellum.csv.gz",
-      "stored": "../data/GSE96870_counts_cerebellum.csv.gz",
-      "title": "Reads of each gene in the 22 cerebellum samples (the course's file, compressed)",
+      "path": "data/GSE96870_counts_cerebellum.csv",
+      "title": "Reads of each gene in the 22 cerebellum samples (the course's file)",
       "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_counts_cerebellum.csv",
       "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
-      "bytes": 1090424,
-      "sha256": "00787de950c567e92ea834603ac44ad977e9dbb5fa0006895b80a5f6b14423fc"
+      "bytes": 3032318,
+      "sha256": "d6dbc44f45f0d8735e3e087062b3ae5cab30d3a13bbeb06d20e7752e516de81f"
     },
     {
       "path": "data/GSE96870_coldata_cerebellum.csv",
-      "stored": "../data/GSE96870_coldata_cerebellum.csv",
       "title": "One row per sample: sex, day, infection, mouse",
       "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_coldata_cerebellum.csv",
       "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
@@ -51,13 +49,12 @@
       "sha256": "c599e76c822b61dd8f2c70f0d9b2ccf507eefebb72f73621c21bc439b735e15d"
     },
     {
-      "path": "data/GSE96870_rowranges.tsv.gz",
-      "stored": "../data/GSE96870_rowranges.tsv.gz",
-      "title": "One row per gene: place, Entrez ID, product and kind (the course's file, compressed)",
+      "path": "data/GSE96870_rowranges.tsv",
+      "title": "One row per gene: place, Entrez ID, product and kind (the course's file)",
       "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_rowranges.tsv",
       "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
-      "bytes": 1085880,
-      "sha256": "060dd231b756936caa46762a432c3456cc6f4014fc308d64db79ce534bd35da1"
+      "bytes": 3384032,
+      "sha256": "2cf81af5a28abafc42857169ec427ec569396c41b642d35f2572bcff4e48d545"
     }
   ],
   "implementations": [

@@ -1,5 +1,5 @@
 # 1. How many genes have more than 100 reads over all 22 samples?
-let counts = read_csv("data/GSE96870_counts_cerebellum.csv.gz")
+let counts = read_csv("data/GSE96870_counts_cerebellum.csv")
 let samples = read_csv("data/GSE96870_coldata_cerebellum.csv")
 let names = samples.sample
 println(f"1. {counts |> filter(|g| sum(names |> map(|s| g[s])) > 100) |> len()}")

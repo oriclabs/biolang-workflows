@@ -19,7 +19,7 @@ console.log(`samples ${metrics.length}`);
 
 // Read a peak file and see what each peak holds.
 // A narrowPeak file is BED with four more columns; it has no header line.
-const peaks = rows(bl.readTsv("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak.gz", { header: false }))
+const peaks = rows(bl.readTsv("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak", { header: false }))
   .map((p) => ({ chrom: p.col1, start: p.col2, end: p.col3, signal: p.col7, summit: p.col10, width: p.col3 - p.col2 }));
 const widths = peaks.map((p) => p.width).sort((a, b) => a - b), half = widths.length >> 1;
 console.log(`peaks ${peaks.length}`);

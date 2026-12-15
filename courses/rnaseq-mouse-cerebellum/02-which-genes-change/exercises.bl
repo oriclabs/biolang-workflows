@@ -1,5 +1,5 @@
 # Exercises: run from the lesson's folder, with its data/ beside this file.
-let counts_all = read_csv("data/GSE96870_counts_cerebellum.csv.gz")
+let counts_all = read_csv("data/GSE96870_counts_cerebellum.csv")
 let samples = read_csv("data/GSE96870_coldata_cerebellum.csv")
 let names = samples.sample
 let counts = counts_all |> filter(|g| sum(names |> map(|s| g[s])) > 5) |> select("gene", ...names)

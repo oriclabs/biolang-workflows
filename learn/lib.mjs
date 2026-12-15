@@ -1,9 +1,10 @@
 // What the runner, the check and the page builder share: reading a lesson, its download, and comparing tables.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deflateRawSync, crc32 } from "node:zlib";
+import { deflateRawSync, inflateRawSync, crc32 } from "node:zlib";
 
 export const here = dirname(fileURLToPath(import.meta.url));
 export const courses = join(here, "..", "courses");
@@ -43,23 +44,88 @@ export function inputs(folder, facts, program) {
   return hash.digest("hex").slice(0, 16);
 }
 
-/** The files of the lesson's download: everything in one folder, for every language. */
-/** Where a dataset's file is kept: in the lesson's folder, or, given "stored", in a folder its course's lessons share. */
-export const stored = (folder, dataset) => join(folder, dataset.stored ?? dataset.path);
+/**
+ * Data is never kept in the repository: each dataset is downloaded from its own source, as the lesson's Setup tells
+ * readers to, and kept in a cache outside it (BIOLANG_LEARN_DATA, or ~/.cache/biolang-learn), named by checksum.
+ */
+export const dataCache = () => process.env.BIOLANG_LEARN_DATA ?? join(homedir(), ".cache", "biolang-learn");
+const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
+async function download(url) {
+  const answer = await fetch(url, { redirect: "follow" });
+  if (!answer.ok) throw new Error(`${url}: ${answer.status} ${answer.statusText}`);
+  return Buffer.from(await answer.arrayBuffer());
+}
+
+/** Keeps bytes in the cache under their checksum, written whole or not at all. */
+function cache(sum, bytes) {
+  mkdirSync(dataCache(), { recursive: true });
+  const file = join(dataCache(), sum), part = `${file}.part`;
+  writeFileSync(part, bytes);
+  renameSync(part, file);
+}
+
+/** The bytes of one file of a zip archive. */
+export function unzipMember(zipBytes, member) {
+  const end = zipBytes.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  if (end < 0) throw new Error("not a zip archive");
+  let at = zipBytes.readUInt32LE(end + 16);
+  for (let n = zipBytes.readUInt16LE(end + 10); n > 0; n--) {
+    if (zipBytes.readUInt32LE(at) !== 0x02014b50) throw new Error("a broken zip archive");
+    const method = zipBytes.readUInt16LE(at + 10), size = zipBytes.readUInt32LE(at + 20);
+    const nameLength = zipBytes.readUInt16LE(at + 28), extra = zipBytes.readUInt16LE(at + 30), comment = zipBytes.readUInt16LE(at + 32);
+    const local = zipBytes.readUInt32LE(at + 42), name = zipBytes.toString("utf8", at + 46, at + 46 + nameLength);
+    if (name === member) {
+      const start = local + 30 + zipBytes.readUInt16LE(local + 26) + zipBytes.readUInt16LE(local + 28);
+      const packed = zipBytes.subarray(start, start + size);
+      if (method === 0) return Buffer.from(packed);
+      if (method === 8) return inflateRawSync(packed);
+      throw new Error(`${member} is packed in a way this reader does not know (${method})`);
+    }
+    at += 46 + nameLength + extra + comment;
+  }
+  throw new Error(`the archive has no ${member}`);
+}
+
+/** A dataset's bytes: from the cache, or from its source (taken out of its archive when it has one), always checked. */
+export async function fetchDataset(d) {
+  const file = join(dataCache(), d.sha256);
+  if (existsSync(file) && sha(readFileSync(file)) === d.sha256) return readFileSync(file);
+  let bytes;
+  if (d.archive) {
+    const kept = join(dataCache(), d.archive.sha256);
+    let whole = existsSync(kept) ? readFileSync(kept) : null;
+    if (!whole || sha(whole) !== d.archive.sha256) {
+      whole = await download(d.url);
+      if (sha(whole) !== d.archive.sha256) throw new Error(`${d.url} has checksum ${sha(whole)}, not ${d.archive.sha256}`);
+      cache(d.archive.sha256, whole);
+    }
+    bytes = unzipMember(whole, d.archive.member);
+  } else bytes = await download(d.url);
+  if (sha(bytes) !== d.sha256) throw new Error(`${d.path}: the file from ${d.url} has checksum ${sha(bytes)}, not ${d.sha256}`);
+  cache(d.sha256, bytes);
+  return bytes;
+}
+
+/** Where readers get a dataset, in one line of plain text. */
+export const dataHow = (d) => d.archive
+  ? `download ${d.url} once, unpack it, and copy ${d.archive.member} to ${d.path}`
+  : `download ${d.url} and save it as ${d.path}`;
+
+/** The files of the lesson's download: the programs of every language and how to get the data, which it does not hold. */
 export function bundle(folder, facts, version = facts.biolang) {
   const files = {};
   const put = (name, content) => {
     if (files[name] !== undefined) throw new Error(`two files of the download are called ${name}`);
     files[name] = content;
   };
-  for (const d of facts.datasets) put(d.path, readFileSync(stored(folder, d)));
   for (const p of programs(facts)) {
     put(base(p.file), read(folder, p.file));
     for (const [name, text] of Object.entries(projectFiles(p.id, version))) put(name, text);
   }
   const plain = (s) => s.replace(/<[^>]+>/g, "").replaceAll("{version}", version);
-  put("README.txt", `${facts.title}\n${facts.summary}\n\nOpen a terminal in this folder. Each program reads data/ and writes its tables here.\n\n${
+  put("README.txt", `${facts.title}\n${facts.summary}\n\nFirst get the data into a folder data/ here:\n${
+    facts.datasets.map((d) => `  ${d.path}: ${dataHow(d)}`).join("\n")}\n\nOpen a terminal in this folder. Each program reads data/ and writes its tables here.\n\n${
     programs(facts).map((p) => {
       const s = setup[p.id];
       return [`${p.name} (${base(p.file)})`, `  Needs: ${s.needs}.`, ...(s.text ? [`  First: ${plain(s.text)}`] : []),

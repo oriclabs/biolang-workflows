@@ -45,9 +45,9 @@ def ma(res, column, file):
 
 
 if __name__ == "__main__":
-    counts_all = pd.read_csv("data/GSE96870_counts_cerebellum.csv.gz", index_col=0)
+    counts_all = pd.read_csv("data/GSE96870_counts_cerebellum.csv", index_col=0)
     samples = pd.read_csv("data/GSE96870_coldata_cerebellum.csv", index_col=0)
-    genes_info = pd.read_csv("data/GSE96870_rowranges.tsv.gz", sep="\t", dtype={"ENTREZID": str})
+    genes_info = pd.read_csv("data/GSE96870_rowranges.tsv", sep="\t", dtype={"ENTREZID": str})
 
     # Put the samples in order and leave out genes with too few reads.
     samples["Group"] = samples["sex"] + "_" + samples["time"]

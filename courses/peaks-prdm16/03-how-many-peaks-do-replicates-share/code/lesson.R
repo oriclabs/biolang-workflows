@@ -7,7 +7,7 @@ library(biolang)
 # Only where each peak is matters here: chromosome, start and end.
 reps <- c("WT_H3K27ac_ChIPseq_REP1", "WT_H3K27ac_ChIPseq_REP2", "WT_H3K27ac_ChIPseq_REP3")
 wt <- lapply(setNames(reps, reps), function(r) {
-  p <- read.delim(gzfile(sprintf("data/%s_peaks.narrowPeak.gz", r)), header = FALSE)
+  p <- read.delim(gzfile(sprintf("data/%s_peaks.narrowPeak", r)), header = FALSE)
   data.frame(chrom = p[[1]], start = p[[2]], end = p[[3]])
 })
 cat(sprintf("%s %d peaks\n", reps, sapply(wt, nrow)), sep = "")

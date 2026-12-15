@@ -11,7 +11,7 @@ overlaps); the exercises are the course's own, on the cKO replicates. The text, 
 BioLang code and the code for the other languages are ours.
 
 **Data:** the course's Peak_analysis project: the six files of `data/macs2/narrowPeak/`,
-compressed. Made by the course from GEO series GSE111658 (Baizabal and others, "The
+as they are. Made by the course from GEO series GSE111658 (Baizabal and others, "The
 Epigenetic State of PRDM16-Regulated Enhancers in Radial Glia Controls Cortical Neuron
 Position", Neuron 2018, https://doi.org/10.1016/j.neuron.2018.04.033) with the
 nf-core/chipseq pipeline. https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE111658

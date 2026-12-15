@@ -25,8 +25,8 @@ samples and three without PRDM16 (cKO).
 
 | File | What it holds |
 |---|---|
-| `multiBAMsummary_noinput.tab.gz` | the reads of each ChIP sample in 10 kb bins of the genome, from deepTools multiBamSummary |
-| `<sample>_peaks.narrowPeak.gz` | the peaks MACS2 called in each of the six samples |
+| `multiBAMsummary_noinput.tab` | the reads of each ChIP sample in 10 kb bins of the genome, from deepTools multiBamSummary |
+| `<sample>_peaks.narrowPeak` | the peaks MACS2 called in each of the six samples |
 
 ## Step: Read the reads in bins of the genome.
 

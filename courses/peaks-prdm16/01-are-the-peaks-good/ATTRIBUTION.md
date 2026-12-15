@@ -11,7 +11,7 @@ is CC0 1.0 and its lesson pages say CC BY 4.0; we follow the stricter of the two
 ours.
 
 **Data:** the course's Peak_analysis project: `meta/metrics.csv` and
-`data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak`, compressed. Made by the course
+`data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak`, as they are. Made by the course
 from GEO series GSE111658 (Baizabal and others, "The Epigenetic State of PRDM16-Regulated
 Enhancers in Radial Glia Controls Cortical Neuron Position", Neuron 2018,
 https://doi.org/10.1016/j.neuron.2018.04.033) with the nf-core/chipseq pipeline.

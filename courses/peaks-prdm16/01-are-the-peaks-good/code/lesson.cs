@@ -13,7 +13,7 @@ Console.WriteLine($"samples {metrics.RowCount}");
 
 // Read a peak file and see what each peak holds.
 // A narrowPeak file is BED with four more columns; it has no header line.
-var peaks = bl.ReadTsv("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak.gz", new JsonObject { ["header"] = false });
+var peaks = bl.ReadTsv("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak", new JsonObject { ["header"] = false });
 var starts = peaks.Column<long>("col2");
 var widths = peaks.Column<long>("col3").Select((end, i) => end - starts[i]).ToArray();
 var sorted = widths.Order().ToArray();

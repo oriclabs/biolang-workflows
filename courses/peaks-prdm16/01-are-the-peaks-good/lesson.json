@@ -26,16 +26,25 @@
       "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
       "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/01_Introduction_to_peak_files.html",
       "bytes": 2021,
-      "sha256": "9975c7dfd736eaad550a734fd4d36350a00a311110273848f15c648b1050cb4f"
+      "sha256": "9975c7dfd736eaad550a734fd4d36350a00a311110273848f15c648b1050cb4f",
+      "archive": {
+        "member": "Peak_analysis/meta/metrics.csv",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
     },
     {
-      "path": "data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak.gz",
-      "stored": "../data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak.gz",
-      "title": "Peaks of the first WT sample, as MACS2 called them (compressed from the course's project)",
+      "path": "data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+      "title": "Peaks of the first WT sample, as MACS2 called them (in the course's project)",
       "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
       "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/01_Introduction_to_peak_files.html",
-      "bytes": 2426072,
-      "sha256": "51e78f05ce09c0b1813f554917db959fd4839d520d5bbd4e727cbd254405c4c1"
+      "bytes": 9239995,
+      "sha256": "022aee7a1a1f7d1a4c56d26ba5de998b639463da6b77be1b13bc36e4a73378f3",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
     }
   ],
   "implementations": [

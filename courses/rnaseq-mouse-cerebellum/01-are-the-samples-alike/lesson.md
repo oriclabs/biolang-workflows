@@ -26,9 +26,9 @@ Study GSE96870 (Blackmore and others, 2017), as the course's repository holds it
 
 | File | What it holds |
 |---|---|
-| `GSE96870_counts_cerebellum.csv.gz` | reads of each of 41,786 genes (rows) in each of the 22 samples (columns) |
+| `GSE96870_counts_cerebellum.csv` | reads of each of 41,786 genes (rows) in each of the 22 samples (columns) |
 | `GSE96870_coldata_cerebellum.csv` | one row per sample: its GEO accession, `sex`, `time` (Day0, Day4 or Day8), `infection`, `mouse` and more |
-| `GSE96870_rowranges.tsv.gz` | one row per gene: its place on the genome, `ENTREZID`, `product` and `gbkey`, the kind of gene (mRNA, ncRNA and so on) |
+| `GSE96870_rowranges.tsv` | one row per gene: its place on the genome, `ENTREZID`, `product` and `gbkey`, the kind of gene (mRNA, ncRNA and so on) |
 
 ## Step: Put the samples in order and name them.
 

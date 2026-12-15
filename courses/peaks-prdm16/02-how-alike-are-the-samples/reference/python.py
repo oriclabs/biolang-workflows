@@ -82,7 +82,7 @@ def rank_plot(peaks, title, file):
 
 if __name__ == "__main__":
     # Read the reads in bins of the genome.
-    raw = pd.read_csv("data/multiBAMsummary_noinput.tab.gz", sep="\t")
+    raw = pd.read_csv("data/multiBAMsummary_noinput.tab", sep="\t")
     names = ["cKO_1", "cKO_2", "cKO_3", "WT_1", "WT_2", "WT_3"]
     counts = raw[[f"'{n}'" for n in names]].set_axis(names, axis=1)
     counts.index = raw.iloc[:, 0].astype(str) + ":" + raw["'start'"].astype(str)
@@ -136,7 +136,7 @@ if __name__ == "__main__":
     samples = [f"{g}_H3K27ac_ChIPseq_REP{r}" for g in ("cKO", "WT") for r in (1, 2, 3)]
     ranked = []
     for s in samples:
-        peaks = pd.read_csv(f"data/{s}_peaks.narrowPeak.gz", sep="\t", header=None)
+        peaks = pd.read_csv(f"data/{s}_peaks.narrowPeak", sep="\t", header=None)
         one = pd.DataFrame({"reps": s, "peak_enrichment": peaks[6], "peak_rank": peaks[6].rank(ascending=False)})
         ranked.append(one.sort_values("peak_rank", kind="stable"))
     every = pd.concat(ranked, ignore_index=True)

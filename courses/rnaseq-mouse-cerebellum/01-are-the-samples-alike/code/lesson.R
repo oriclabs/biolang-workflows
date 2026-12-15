@@ -3,9 +3,9 @@
 # Study GSE96870: 22 samples, female and male mice at day 0, 4 and 8.
 library(biolang)
 
-counts_all <- read.csv("data/GSE96870_counts_cerebellum.csv.gz", check.names = FALSE)
+counts_all <- read.csv("data/GSE96870_counts_cerebellum.csv", check.names = FALSE)
 samples <- read.csv("data/GSE96870_coldata_cerebellum.csv")
-genes_info <- read.delim("data/GSE96870_rowranges.tsv.gz", quote = "")
+genes_info <- read.delim("data/GSE96870_rowranges.tsv", quote = "")
 cat(sprintf("genes %d samples %d\n", nrow(counts_all), nrow(samples)))
 
 # Put the samples in order and name them.

@@ -34,7 +34,6 @@
   "datasets": [
     {
       "path": "data/combined_tidy_vcf.csv",
-      "stored": "../data/combined_tidy_vcf.csv",
       "title": "Variant calls of three E. coli samples, one row per variant (the course's file)",
       "url": "https://raw.githubusercontent.com/datacarpentry/genomics-r-intro/main/episodes/data/combined_tidy_vcf.csv",
       "page": "https://datacarpentry.github.io/genomics-r-intro/03-basics-factors-dataframes.html",

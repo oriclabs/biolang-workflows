@@ -7,7 +7,7 @@ suppressPackageStartupMessages({
 # Read the peaks of each replicate.
 sample_files <- list.files(path = "./data", pattern = "^WT_.*narrowPeak", full.names = T)
 # The course's str_remove("./data/macs2/narrowPeak//"), for the files of this lesson's folder.
-vars <- basename(sample_files) %>% str_remove("_peaks.narrowPeak.gz")
+vars <- basename(sample_files) %>% str_remove("_peaks.narrowPeak")
 for(r in 1:length(sample_files)){
   obj <- ChIPpeakAnno::toGRanges(gzfile(sample_files[r]), format="narrowPeak", header=FALSE)
   assign(vars[r], obj)

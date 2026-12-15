@@ -107,7 +107,7 @@ int main(void) {
 
     /* Read the reads in bins of the genome. */
     /* deepTools multiBamSummary counted each sample's reads in 10 kb bins; its names keep their quotes. */
-    Json *raw = call(bl, "read_tsv", "[\"data/multiBAMsummary_noinput.tab.gz\"]");
+    Json *raw = call(bl, "read_tsv", "[\"data/multiBAMsummary_noinput.tab\"]");
     const char *chrom = jstr(jat(jget(jget(raw, "$table"), "columns"), 0));
     size_t bins = jlen(raw);
     Text counts = {0};
@@ -193,7 +193,7 @@ int main(void) {
     Text strength = {0};
     text_printf(&strength, "[{\"$table\": {\"columns\": [\"sample\", \"genotype\", \"peaks\", \"median_enrichment\", \"above_4\"], \"rows\": [");
     for (int s = 0; s < SAMPLES; s++) {
-        Json *peaks = callf(bl, "read_tsv", "[\"data/%s_peaks.narrowPeak.gz\", {\"header\": false}]", PEAKS[s]);
+        Json *peaks = callf(bl, "read_tsv", "[\"data/%s_peaks.narrowPeak\", {\"header\": false}]", PEAKS[s]);
         peak_count[s] = jlen(peaks);
         enrichment[s] = malloc(peak_count[s] * sizeof *enrichment[s]);
         int above = 0;

@@ -92,7 +92,7 @@ int main(void) {
 
     /* Read a peak file and see what each peak holds. */
     /* A narrowPeak file is BED with four more columns; it has no header line. */
-    Json *peaks = call(bl, "read_tsv", "[\"data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak.gz\", {\"header\": false}]");
+    Json *peaks = call(bl, "read_tsv", "[\"data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak\", {\"header\": false}]");
     size_t n = jlen(peaks), top = 0;
     double *widths = malloc(n * sizeof *widths);
     for (size_t i = 0; i < n; i++) {

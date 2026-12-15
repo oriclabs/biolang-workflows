@@ -9,7 +9,7 @@ import pandas as pd
 # Read the peaks of each replicate.
 # Only where each peak is matters here: chromosome, start and end.
 reps = ["WT_H3K27ac_ChIPseq_REP1", "WT_H3K27ac_ChIPseq_REP2", "WT_H3K27ac_ChIPseq_REP3"]
-wt = {r: pd.read_csv(f"data/{r}_peaks.narrowPeak.gz", sep="\t", header=None, usecols=[0, 1, 2],
+wt = {r: pd.read_csv(f"data/{r}_peaks.narrowPeak", sep="\t", header=None, usecols=[0, 1, 2],
                      names=["chrom", "start", "end"]) for r in reps}
 for r in reps:
     print(f"{r} {len(wt[r])} peaks")

@@ -23,7 +23,7 @@ uses the peaks of the three WT replicates; the exercises use the three cKO ones.
 
 | File | What it holds |
 |---|---|
-| `<sample>_peaks.narrowPeak.gz` | the peaks MACS2 called in each sample: chromosome, start, end and seven more columns |
+| `<sample>_peaks.narrowPeak` | the peaks MACS2 called in each sample: chromosome, start, end and seven more columns |
 
 ## Step: Read the peaks of each replicate.
 

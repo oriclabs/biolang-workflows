@@ -30,9 +30,9 @@ static JsonArray Numbers(IEnumerable<double> xs) => new(xs.Select(x => (JsonNode
 static JsonArray Rows(double[][] rows) => new(rows.Select(r => (JsonNode)Numbers(r)).ToArray());
 static double[][] Columns(double[][] rows, int n) => Enumerable.Range(0, n).Select(j => rows.Select(r => r[j]).ToArray()).ToArray();
 
-var countsAll = bl.ReadCsv("data/GSE96870_counts_cerebellum.csv.gz");
+var countsAll = bl.ReadCsv("data/GSE96870_counts_cerebellum.csv");
 var sampleTable = bl.ReadCsv("data/GSE96870_coldata_cerebellum.csv");
-var genesInfo = bl.ReadTsv("data/GSE96870_rowranges.tsv.gz");
+var genesInfo = bl.ReadTsv("data/GSE96870_rowranges.tsv");
 Console.WriteLine($"genes {countsAll.RowCount} samples {sampleTable.RowCount}");
 
 // Put the samples in order and name them.

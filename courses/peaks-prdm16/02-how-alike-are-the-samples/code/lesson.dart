@@ -34,7 +34,7 @@ void main() {
 
   // Read the reads in bins of the genome.
   // deepTools multiBamSummary counted each sample's reads in 10 kb bins; its names keep their quotes.
-  final raw = bl.readTsv('data/multiBAMsummary_noinput.tab.gz');
+  final raw = bl.readTsv('data/multiBAMsummary_noinput.tab');
   const names = ['cKO_1', 'cKO_2', 'cKO_3', 'WT_1', 'WT_2', 'WT_3'];
   final at = [for (final n in names) raw.columns.indexOf("'$n'")];
   final start = raw.columns.indexOf("'start'");
@@ -106,7 +106,7 @@ void main() {
   final enrichments = [
     for (final s in samples)
       bl
-          .readTsv('data/${s}_peaks.narrowPeak.gz', {'header': false})
+          .readTsv('data/${s}_peaks.narrowPeak', {'header': false})
           .column('col7')
           .map((x) => (x as num).toDouble())
           .toList()

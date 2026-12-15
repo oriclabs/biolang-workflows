@@ -36,3 +36,7 @@ __pycache__/
 Thumbs.db
 .idea/
 .vscode/
+
+# Course data is downloaded from its sources, never kept here.
+courses/*/data/
+courses/*/*/data/

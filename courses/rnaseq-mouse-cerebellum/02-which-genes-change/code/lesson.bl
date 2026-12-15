@@ -3,9 +3,9 @@
 #
 # Study GSE96870: 22 samples, female and male mice at day 0, 4 and 8.
 
-let counts_all = read_csv("data/GSE96870_counts_cerebellum.csv.gz")
+let counts_all = read_csv("data/GSE96870_counts_cerebellum.csv")
 let samples = read_csv("data/GSE96870_coldata_cerebellum.csv")
-let genes_info = read_tsv("data/GSE96870_rowranges.tsv.gz")
+let genes_info = read_tsv("data/GSE96870_rowranges.tsv")
 
 # Put the samples in order and leave out genes with too few reads.
 # As in the last lesson: grouped by sex and day, and a gene needs more than 5

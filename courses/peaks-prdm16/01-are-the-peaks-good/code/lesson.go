@@ -65,7 +65,7 @@ func main() {
 
 	// Read a peak file and see what each peak holds.
 	// A narrowPeak file is BED with four more columns; it has no header line.
-	peaks := must(bl.ReadTsv("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak.gz", map[string]any{"header": false})).Records()
+	peaks := must(bl.ReadTsv("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak", map[string]any{"header": false})).Records()
 	widths := make([]float64, len(peaks))
 	top := peaks[0]
 	for i, p := range peaks {

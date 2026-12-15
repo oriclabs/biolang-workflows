@@ -7,9 +7,9 @@ import biolang as bl
 import numpy as np
 import pandas as pd
 
-counts_all = pd.read_csv("data/GSE96870_counts_cerebellum.csv.gz")
+counts_all = pd.read_csv("data/GSE96870_counts_cerebellum.csv")
 samples = pd.read_csv("data/GSE96870_coldata_cerebellum.csv")
-genes_info = pd.read_csv("data/GSE96870_rowranges.tsv.gz", sep="\t")
+genes_info = pd.read_csv("data/GSE96870_rowranges.tsv", sep="\t")
 print(f"genes {len(counts_all)} samples {len(samples)}")
 
 # Put the samples in order and name them.

@@ -10,7 +10,7 @@ void main() {
   // Only where each peak is matters here: chromosome, start and end.
   const reps = ['WT_H3K27ac_ChIPseq_REP1', 'WT_H3K27ac_ChIPseq_REP2', 'WT_H3K27ac_ChIPseq_REP3'];
   BlTable peaks(String name) {
-    var t = bl.readTsv('data/${name}_peaks.narrowPeak.gz', {'header': false});
+    var t = bl.readTsv('data/${name}_peaks.narrowPeak', {'header': false});
     for (final (from, to) in [('col1', 'chrom'), ('col2', 'start'), ('col3', 'end')]) {
       t = bl.rename(t, from, to);
     }

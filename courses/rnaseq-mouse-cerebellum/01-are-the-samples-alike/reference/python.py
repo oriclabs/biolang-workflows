@@ -26,9 +26,9 @@ def save(fig, file):
 
 
 if __name__ == "__main__":
-    counts_all = pd.read_csv("data/GSE96870_counts_cerebellum.csv.gz", index_col=0)
+    counts_all = pd.read_csv("data/GSE96870_counts_cerebellum.csv", index_col=0)
     samples = pd.read_csv("data/GSE96870_coldata_cerebellum.csv", index_col=0)
-    genes_info = pd.read_csv("data/GSE96870_rowranges.tsv.gz", sep="\t", index_col="gene")
+    genes_info = pd.read_csv("data/GSE96870_rowranges.tsv", sep="\t", index_col="gene")
     print(f"genes {len(counts_all)} samples {len(samples)}")
 
     # Put the samples in order and name them.

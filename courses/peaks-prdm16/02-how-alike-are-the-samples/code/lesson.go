@@ -70,7 +70,7 @@ func main() {
 
 	// Read the reads in bins of the genome.
 	// deepTools multiBamSummary counted each sample's reads in 10 kb bins; its names keep their quotes.
-	raw := must(bl.ReadTsv("data/multiBAMsummary_noinput.tab.gz"))
+	raw := must(bl.ReadTsv("data/multiBAMsummary_noinput.tab"))
 	names := []string{"cKO_1", "cKO_2", "cKO_3", "WT_1", "WT_2", "WT_3"}
 	at := make([]int, len(names))
 	for k, n := range names {
@@ -159,7 +159,7 @@ func main() {
 	enrichments := make([][]float64, len(samples))
 	every := biolang.Table{Columns: []string{"reps", "peak_enrichment", "peak_rank", "genotype"}}
 	for i, s := range samples {
-		peaks := must(bl.ReadTsv("data/"+s+"_peaks.narrowPeak.gz", map[string]any{"header": false}))
+		peaks := must(bl.ReadTsv("data/"+s+"_peaks.narrowPeak", map[string]any{"header": false}))
 		column, _ := peaks.Column("col7")
 		for _, x := range column {
 			enrichments[i] = append(enrichments[i], num(x))

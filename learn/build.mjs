@@ -118,12 +118,14 @@ function lesson(course, name, where) {
   for (const section of sections) {
     const title = section.split("\n")[0], text = section.slice(title.length);
     if (title === "Data") {
-      body.push(`<h2 id="setup">Setup</h2><p><a href="${name}.zip" download>Download this lesson</a> (${size(packed.length)}): the data and the programs of every language. Unpack it and open a terminal in its folder.</p><p>Install only what the language you work in needs. The <code>bl</code> program is for BioLang code; the packages for the other languages carry BioLang themselves.</p>` + `<div class="code">${all.map((i) => {
+      body.push(`<h2 id="setup">Setup</h2><p><a href="${name}.zip" download>Download this lesson</a> (${size(packed.length)}): the programs of every language. Unpack it, put the data in a folder <code>data</code> inside it from the links under <a href="#data">Data</a>, and open a terminal in its folder.</p><p>Install only what the language you work in needs. The <code>bl</code> program is for BioLang code; the packages for the other languages carry BioLang themselves.</p>` + `<div class="code">${all.map((i) => {
         const s = setup[i.id], v = (t) => html(t.replaceAll("{version}", facts.biolang));
         return `<section data-code="${i.id}"><h4>${html(i.name)}</h4><p>${html(s.needs)}.${i.note ? ` ${html(i.note)}` : ""}</p>${s.text ? `<p>${s.text.replaceAll("{version}", facts.biolang)}</p>` : ""}${s.install ? `<pre><code>${v(s.install)}</code></pre>` : ""}`
           + (s.check ? `<p>Check it: <code>${v(s.check)}</code></p>` : "") + `<p>Run the lesson: <code>${html(i.run)}</code></p></section>`;
       }).join("")}</div>`);
-      body.push(`<h2 id="data">Data</h2>${markdown(text)}${facts.datasets.map((d) => `<p><a href="${d.url}">${html(d.title)}</a>, ${size(d.bytes)}, from <a href="${d.page}">its own page</a>. In the lesson's folder it is <code>${html(d.path)}</code>.</p>`).join("")}`);
+      body.push(`<h2 id="data">Data</h2>${markdown(text)}${facts.datasets.map((d) => d.archive
+        ? `<p>${html(d.title)}, ${size(d.bytes)}: the file <code>${html(d.archive.member)}</code> of <a href="${d.url}">this archive</a> (${size(d.archive.bytes)}), from <a href="${d.page}">its own page</a>. Unpack the archive once and copy the file to <code>${html(d.path)}</code>.</p>`
+        : `<p><a href="${d.url}">${html(d.title)}</a>, ${size(d.bytes)}, from <a href="${d.page}">its own page</a>. Save it as <code>${html(d.path)}</code>.</p>`).join("")}`);
       body.push(`<h3>Read the data</h3>${code("")}`);
     } else if (title.startsWith("Step: ")) {
       const t = title.slice(6);
@@ -138,7 +140,7 @@ function lesson(course, name, where) {
   body.push(`<h2>The same thing in other tools</h2><div class="scroll"><table><tr><th>What</th>${n.columns.map((c) => `<th>${html(c)}</th>`).join("")}</tr>${
     n.rows.map(([a, ...r]) => `<tr><td>${html(a)}</td>${r.map((c) => `<td>${/[(=]/.test(c) ? `<code>${html(c)}</code>` : html(c)}</td>`).join("")}</tr>`).join("")}</table></div>`);
   body.push(`<h2 id="comparison">Comparison</h2>${comparison(facts, results)}<h3>Why they differ</h3><ul>${facts.explained.map((d) => `<li>${inline(d)}</li>`).join("")}</ul>`);
-  body.push(`<h2 id="script">The whole script</h2><p>Each one runs from the folder of <a href="${name}.zip" download>the lesson's download</a>, which has the data and, for JavaScript, Dart, .NET, Go and C, the project file too.</p>${code(null)}`);
+  body.push(`<h2 id="script">The whole script</h2><p>Each one runs from the folder of <a href="${name}.zip" download>the lesson's download</a>, which has, for JavaScript, Dart, .NET, Go and C, the project file too, with the data from the links under <a href="#data">Data</a>.</p>${code(null)}`);
   const s = facts.source;
   body.push(`<h2>Source</h2><p>Follows <a href="${s.url}">${html(s.title)}</a> by the ${html(s.authors)}, <a href="${s.licenceUrl}">${html(s.licence)}</a>${s.doi ? ", " : ""}${s.doi ? `<a href="https://doi.org/${s.doi}">doi:${s.doi}</a>` : ""}. ${html(s.changed)}</p>${facts.upstream ? `<p>The course's own pages, unchanged: ${facts.upstream.map((u) => `<a href="${u.url}">${html(u.title)}</a>`).join(", ")}.</p>` : ""}`);
   const choose = `<label class="choose">Work in <select id="language">${facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}<optgroup label="Other tools">${

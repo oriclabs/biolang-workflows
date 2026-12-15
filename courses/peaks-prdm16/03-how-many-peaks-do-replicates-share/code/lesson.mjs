@@ -19,7 +19,7 @@ const csv = (head, lines) => [head, ...lines].map((r) => r.join(",")).join("\n")
 // Only where each peak is matters here: chromosome, start and end.
 const reps = ["WT_H3K27ac_ChIPseq_REP1", "WT_H3K27ac_ChIPseq_REP2", "WT_H3K27ac_ChIPseq_REP3"];
 const peaks = (name) => {
-  let t = bl.readTsv(`data/${name}_peaks.narrowPeak.gz`, { header: false });
+  let t = bl.readTsv(`data/${name}_peaks.narrowPeak`, { header: false });
   for (const [from, to] of [["col1", "chrom"], ["col2", "start"], ["col3", "end"]]) t = bl.rename(t, from, to);
   return bl.select(t, ["chrom", "start", "end"]);
 };

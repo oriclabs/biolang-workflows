@@ -14,9 +14,9 @@ const median = (xs) => { const s = [...xs].sort((a, b) => a - b); const h = s.le
 // R's quantile, type 7.
 const quantile = (xs, p) => { const s = [...xs].sort((a, b) => a - b); const h = (s.length - 1) * p; const lo = Math.floor(h); return s[lo] + (h - lo) * ((s[Math.min(lo + 1, s.length - 1)]) - s[lo]); };
 
-const countsAll = bl.readCsv("data/GSE96870_counts_cerebellum.csv.gz").toRows();
+const countsAll = bl.readCsv("data/GSE96870_counts_cerebellum.csv").toRows();
 const sampleRows = bl.readCsv("data/GSE96870_coldata_cerebellum.csv").toRows();
-const genesInfo = bl.readTsv("data/GSE96870_rowranges.tsv.gz").toRows();
+const genesInfo = bl.readTsv("data/GSE96870_rowranges.tsv").toRows();
 console.log(`genes ${countsAll.length} samples ${sampleRows.length}`);
 
 // Put the samples in order and name them.

@@ -33,7 +33,7 @@ peaks with MACS2 and measured each sample. Two of its files are used here:
 | File | What it holds |
 |---|---|
 | `metrics.csv` | one row per sample: reads, mapping, cross-correlation, FRiP, NRF and peak count |
-| `WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak.gz` | the peaks of the first WT sample, as MACS2 wrote them |
+| `WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak` | the peaks of the first WT sample, as MACS2 wrote them |
 
 ## Step: Read a peak file and see what each peak holds.
 

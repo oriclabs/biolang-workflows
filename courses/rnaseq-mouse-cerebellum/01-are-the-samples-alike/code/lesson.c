@@ -207,9 +207,9 @@ static int by_text(const void *a, const void *b) { return strcmp(*(const char *c
 
 int main(void) {
     uint64_t bl = open_session();
-    Json *counts_all = call(bl, "read_csv", "[\"data/GSE96870_counts_cerebellum.csv.gz\"]");
+    Json *counts_all = call(bl, "read_csv", "[\"data/GSE96870_counts_cerebellum.csv\"]");
     Json *sample_table = call(bl, "read_csv", "[\"data/GSE96870_coldata_cerebellum.csv\"]");
-    Json *genes_info = call(bl, "read_tsv", "[\"data/GSE96870_rowranges.tsv.gz\"]");
+    Json *genes_info = call(bl, "read_tsv", "[\"data/GSE96870_rowranges.tsv\"]");
     size_t all_genes = jlen(counts_all);
     printf("genes %zu samples %zu\n", all_genes, jlen(sample_table));
 

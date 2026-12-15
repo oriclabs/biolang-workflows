@@ -15,7 +15,7 @@ static JsonArray Strings(IEnumerable<string> xs) => new(xs.Select(x => (JsonNode
 string[] reps = ["WT_H3K27ac_ChIPseq_REP1", "WT_H3K27ac_ChIPseq_REP2", "WT_H3K27ac_ChIPseq_REP3"];
 Table Peaks(string name)
 {
-    var t = bl.ReadTsv($"data/{name}_peaks.narrowPeak.gz", new JsonObject { ["header"] = false });
+    var t = bl.ReadTsv($"data/{name}_peaks.narrowPeak", new JsonObject { ["header"] = false });
     foreach (var (from, to) in new[] { ("col1", "chrom"), ("col2", "start"), ("col3", "end") }) t = bl.Rename(t, from, to);
     return bl.Select(t, Strings(["chrom", "start", "end"]));
 }
