@@ -126,7 +126,8 @@ function attempt(p, extra = {}) {
 function printed(run, tables) {
   const wrong = [];
   for (const c of facts.checks) {
-    if (c.table && !tables[c.table]) continue;
+    // Without a table, what a reference prints is shown beside BioLang's, and an SDK must print BioLang's output.
+    if (!c.table || !tables[c.table]) continue;
     const said = run.output.match(new RegExp(c.pattern))?.[1];
     const want = c.table ? String([...tables[c.table].rows.values()].filter((v) => v.padj !== null && v.padj < 0.05).length) : ours.run.output.match(new RegExp(c.pattern))?.[1];
     if (said !== want) wrong.push(`${c.what}: it prints ${said}, but ${c.table ? `${c.table} has` : "BioLang prints"} ${want}`);

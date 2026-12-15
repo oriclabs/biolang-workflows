@@ -175,6 +175,9 @@ export function judge(found, accepted) {
   return { rows, errors };
 }
 
+/** A table with adjusted p-values is also compared by its list: the rows below 0.05. */
+export const listed = (t) => t.columns.includes("padj");
+
 /** All columns of all tables of a lesson, for one other program. */
 export function compareTables(facts, ours, theirs, { exact = false, without = [] } = {}) {
   const found = [];
@@ -183,7 +186,7 @@ export function compareTables(facts, ours, theirs, { exact = false, without = []
     if (!theirs[t.file]) throw new Error(`${t.file} was not written`);
     const a = ours[t.file], b = theirs[t.file];
     for (const column of exact ? a.columns : t.columns) found.push({ table: t.file, column, ...compareColumn(a, b, column, exact ? "sdk" : undefined) });
-    found.push({ table: t.file, column: "list", ...compareList(a, b) });
+    if (listed(t)) found.push({ table: t.file, column: "list", ...compareList(a, b) });
   }
   return found;
 }

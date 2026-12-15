@@ -2,7 +2,7 @@
 // Code and results come from the tested files, never from the page text.
 import { existsSync, mkdirSync, readdirSync, writeFileSync, copyFileSync, cpSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { base, bundle, categories, courses, here, inputs, platforms, programs, read, setup, zip } from "./lib.mjs";
+import { base, bundle, categories, courses, here, inputs, listed as hasList, platforms, programs, read, setup, zip } from "./lib.mjs";
 
 const out = process.argv[2] ?? join(here, "out");
 const html = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -142,7 +142,7 @@ const REASON = { SEARCH: "stops its search at another point", METHOD: "uses anot
 /** The results of every tool, how close they are gene by gene, and each SDK. Nothing here is typed by hand. */
 function comparison(facts, { runs, comparisons, proof }) {
   const table = (head, rows) => `<div class="scroll"><table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
-  const ran = (id) => runs[id]?.state === "RAN", number = (v) => (Number.isFinite(Number(v)) ? Number(v).toLocaleString("en-US") : html(v));
+  const ran = (id) => runs[id]?.state === "RAN", number = (v) => (/^\d+$/.test(String(v)) ? Number(v).toLocaleString("en-US") : html(v));
   const value = (p, check) => {
     if (p.without?.includes(check.table)) return "Not available";
     return ran(p.id) ? number(runs[p.id].output.match(new RegExp(check.pattern))[1]) : STATE[runs[p.id]?.state] ?? STATE.NOT_RUN;
@@ -157,19 +157,23 @@ function comparison(facts, { runs, comparisons, proof }) {
   const refs = facts.references.filter((p) => ran(p.id));
   const share = (r) => (r.state === "MATCH" ? "All" : r.share > 0.9995 ? "More than 99.9%" : `${(100 * r.share).toFixed(r.share > 0.95 ? 1 : 0)}%`);
   const gap = (x) => (x < 1e-4 ? "below 0.01%" : `${(100 * x).toFixed(x < 1e-3 ? 2 : 1)}%`);
-  const close = facts.tables.map((t) => `<h4>${html(t.what)}</h4>${table(["Genes with the same value as BioLang", ...refs.map((p) => html(p.tool))],
-    [...t.columns, "list"].map((c) => [html(facts.columns[c]), ...refs.map((p) => {
+  // What a row of a table is: a gene unless the table says otherwise ("rows": "samples").
+  const rowsOf = (t) => t.rows ?? "genes";
+  const close = facts.tables.map((t) => `<h4>${html(t.what)}</h4>${table([`${rowsOf(t)[0].toUpperCase()}${rowsOf(t).slice(1)} with the same value as BioLang`, ...refs.map((p) => html(p.tool))],
+    [...t.columns, ...(hasList(t) ? ["list"] : [])].map((c) => [html(facts.columns[c]), ...refs.map((p) => {
       const r = comparisons[p.id].find((x) => x.table === t.file && x.column === c);
       return r ? share(r) + (r.state !== "MATCH" && r.typical !== undefined && r.typical !== null ? `, typical gap ${gap(r.typical)}` : "") : "Not available";
     })]))}`).join("");
   const why = refs.map((p) => {
     const reasons = [...new Set(comparisons[p.id].filter((r) => r.reason).map((r) => r.reason))];
     const match = comparisons[p.id].filter((r) => r.state === "MATCH").length;
-    return `<li>${html(p.tool)}: ${match} of ${comparisons[p.id].length} comparisons match for every gene. ${reasons.length ? `The others are counted as different: it ${reasons.map((r) => REASON[r]).join(", and ")}.` : ""}</li>`;
+    return `<li>${html(p.tool)}: ${match} of ${comparisons[p.id].length} comparisons match in every row. ${reasons.length ? `The others are counted as different: it ${reasons.map((r) => REASON[r]).join(", and ")}.` : ""}</li>`;
   }).join("");
   const proved = proof?.state === "PROVED" ? `<p><strong>Checked:</strong> ${html(facts.proof.what)} ${facts.tables.map((t) => {
     const r = proof.rows.find((x) => x.table === t.file && x.column === "list");
-    return `${html(t.what)}: ${number(r.shared)} of ${number(r.rows)} genes the same.`;
+    if (r) return `${html(t.what)}: ${number(r.shared)} of ${number(r.rows)} ${rowsOf(t)} the same.`;
+    const all = proof.rows.filter((x) => x.table === t.file), same = all.reduce((n, x) => n + x.same, 0), of = all.reduce((n, x) => n + x.rows, 0);
+    return `${html(t.what)}: ${same === of ? "all" : number(same) + " of"} ${number(of)} values the same.`;
   }).join(" ")}</p>` : "";
 
   const state = (p) => (agree(p) ? "Same as BioLang" : ran(p.id) ? "Different: a bug" : STATE[runs[p.id]?.state] ?? STATE.NOT_RUN);
@@ -179,7 +183,7 @@ function comparison(facts, { runs, comparisons, proof }) {
     ...platforms.map((p) => [html(p.name), facts.platforms?.[p.id] ?? STATE.NOT_RUN, "", "", ""])]);
   const left = sdks.filter((p) => !ran(p.id)).length;
   return `${results}${left ? `<p>${left} of ${sdks.length} SDKs are not run yet.</p>` : ""}
-<details><summary>Gene by gene</summary><p>The same means three digits for a number, and 2% for a p-value.</p>${close}<ul>${why}</ul></details>
+<details><summary>Value by value</summary><p>The same means three digits for a number, and 2% for a p-value.</p>${close}<ul>${why}</ul></details>
 <details><summary>Every language, with versions</summary><p>Same as BioLang means every value of every gene to nine digits, and a p-value to eight. Further than that, programs built by different compilers can round in the last bit.</p>${each}</details>${proved}`;
 }
 

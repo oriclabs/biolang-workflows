@@ -1,0 +1,11 @@
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let names = ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"]
+let genes = to_table(vst(counts))
+let spread = genes |> mutate("spread", |g| variance(names |> map(|s| g[s]))) |> sort_by(|g| 0 - g.spread)
+
+# 1. The same principal components, from the 2000 genes that vary the most.
+let p = matrix_from_table(spread |> head(2000), names) |> transpose() |> pca(2)
+println(f"1. {p.explained_variance_ratio[0] * 100:.1f}%")
+
+# 2. The gene that varies the most between the samples.
+println(f"2. {(spread |> head(1)).name[0]}")

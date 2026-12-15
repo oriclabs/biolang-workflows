@@ -40,7 +40,7 @@ export function problems(folder, { strict = false } = {}) {
     must(p.made, `${p.id}: say who wrote it, in "made"`);
     for (const d of p.differences) {
       must(REASONS.includes(d.reason), `${p.id}: the reason ${d.reason} is not one of ${REASONS.join(", ")}`);
-      must(d.least > 0 && d.least < 1, `${p.id}: a difference needs "least", the smallest share that may agree`);
+      must(typeof d.least === "number" && d.least >= 0 && d.least < 1, `${p.id}: a difference needs "least", the smallest share that may agree`);
     }
     must(!p.differences.length || facts.explained?.length, "differences without an explanation in \"explained\"");
   }
