@@ -1,15 +1,47 @@
 // Shows the code in the reader's language, and searches the list. Without it every language is shown.
 const choose = document.getElementById("language"), beside = document.getElementById("beside");
 if (choose) {
-  const remembered = (key) => { try { return localStorage.getItem(key) ?? ""; } catch { return ""; } };
+  const remembered = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const has = (select, value) => [...select.options].some((o) => o.value === value);
   if (has(choose, remembered("language"))) choose.value = remembered("language");
-  if (has(beside, remembered("beside"))) beside.value = remembered("beside");
+  // At first the tool the course itself uses is beside.
+  if (remembered("beside") === null) beside.value = beside.querySelector("[data-first]")?.value ?? "";
+  else if (has(beside, remembered("beside"))) beside.value = remembered("beside");
+  // Two languages are side by side, except the whole scripts and on a phone, where they are tabs:
+  // a long line needs the whole width.
+  const narrow = matchMedia("(max-width: 42rem)");
   const show = () => {
-    for (const s of document.querySelectorAll("[data-code]")) s.hidden = s.dataset.code !== choose.value && s.dataset.code !== beside.value;
-    for (const c of document.querySelectorAll(".code")) c.classList.toggle("two", beside.value !== "" && beside.value !== choose.value);
+    const wanted = (s) => s.dataset.code === choose.value || s.dataset.code === beside.value;
+    for (const c of document.querySelectorAll(".code")) {
+      c.querySelector(":scope > .tabs")?.remove();
+      const shown = [...c.querySelectorAll(":scope > section")].filter(wanted);
+      for (const s of c.querySelectorAll(":scope > section")) s.hidden = !wanted(s);
+      const tabbed = shown.length === 2 && (c.classList.contains("whole") || narrow.matches);
+      c.classList.toggle("two", shown.length === 2 && !tabbed);
+      if (!tabbed) continue;
+      const tabs = document.createElement("div");
+      tabs.className = "tabs";
+      tabs.setAttribute("role", "tablist");
+      const pick = (id) => {
+        c.dataset.tab = id;
+        for (const s of shown) s.hidden = s.dataset.code !== id;
+        for (const b of tabs.children) b.setAttribute("aria-selected", String(b.dataset.tab === id));
+      };
+      for (const s of shown) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("role", "tab");
+        b.dataset.tab = s.dataset.code;
+        b.textContent = s.querySelector("h4").firstChild.textContent.trim();
+        b.addEventListener("click", () => pick(s.dataset.code));
+        tabs.append(b);
+      }
+      c.prepend(tabs);
+      pick(shown.some((s) => s.dataset.code === c.dataset.tab) ? c.dataset.tab : choose.value);
+    }
     try { localStorage.setItem("language", choose.value); localStorage.setItem("beside", beside.value); } catch { /* not kept */ }
   };
+  narrow.addEventListener("change", show);
   choose.addEventListener("change", show);
   beside.addEventListener("change", show);
   show();
@@ -36,7 +68,7 @@ if (search) {
     try { history.replaceState(null, "", `${now.size ? `?${now}` : location.pathname}`); } catch { /* opened from disk */ }
   };
   for (const f of filters) f.addEventListener("click", () => { category = f.dataset.filter; find(); });
-  document.getElementById("categories").hidden = false;
+  document.getElementById("categories").hidden = document.getElementById("categories").dataset.few === "true" && !category;
   search.addEventListener("input", find);
   find();
 }
@@ -63,3 +95,19 @@ if (theme && window.BioLangTheme) {
 // On a phone the contents start closed, above the lesson.
 const contents = document.querySelector(".toc");
 if (contents && matchMedia("(max-width: 69.99rem)").matches) contents.open = false;
+// The contents mark the section being read: the last one whose heading is above the middle of the screen.
+if (contents) {
+  const links = [...contents.querySelectorAll("a[href^='#']")];
+  const sections = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  let shown = null;
+  const mark = () => {
+    let at = 0;
+    sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight / 2) at = i; });
+    if (links[at] === shown) return;
+    shown?.removeAttribute("aria-current");
+    shown = links[at];
+    shown.setAttribute("aria-current", "location");
+  };
+  addEventListener("scroll", () => requestAnimationFrame(mark), { passive: true });
+  mark();
+}

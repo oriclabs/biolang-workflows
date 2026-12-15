@@ -19,6 +19,20 @@ jobs:
       - run: python scripts/check_repository.py
       - run: node scripts/check-mermaid-init.mjs
 
+  lessons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the programs that run and check the lessons
+        run: node --test learn/test.mjs
+      - name: Check every lesson and its stored results
+        run: node learn/check.mjs
+      - name: Build the pages
+        run: node learn/build.mjs "$RUNNER_TEMP/learn"
+
   executable-learning-material:
     runs-on: ubuntu-latest
     steps:

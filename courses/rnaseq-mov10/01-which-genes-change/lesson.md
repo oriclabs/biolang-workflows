@@ -59,6 +59,11 @@ MOV10 itself comes first, with a `log2fc` of 5.1: about 34 times its normal leve
 what the experiment did to the cells, so it is a good check that the samples are labelled
 correctly.
 
+## Step: Save every gene.
+
+Save all genes, not only those on the list. A later step, such as looking for pathways,
+needs to know which genes were tested and did not change.
+
 ## Common mistakes
 
 - **Normalized counts as input.** The model needs raw counts. CPM or TPM values give wrong

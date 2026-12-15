@@ -34,10 +34,13 @@ List<(string Gene, double Change, double Stat, double Padj)> Tested(JsonObject t
 }
 
 var alpha = new JsonObject { ["alpha"] = 0.05 };
+var tables = new Dictionary<string, JsonNode>();
 var results = new Dictionary<string, List<(string Gene, double Change, double Stat, double Padj)>>();
 foreach (var group in new[] { "overexpression", "knockdown" })
 {
-    results[group] = Tested(bl.NbTest(fit, "group" + group, alpha));
+    var test = bl.NbTest(fit, "group" + group, alpha);
+    tables[group] = test["results"]!;
+    results[group] = Tested(test);
     var found = results[group].Where(g => g.Padj < 0.05).ToList();
     var up = found.Count(g => g.Change > 0);
     Console.WriteLine($"{group}: {found.Count} genes change, {up} up and {found.Count - up} down");
@@ -45,10 +48,16 @@ foreach (var group in new[] { "overexpression", "knockdown" })
 
 // Genes that differ between any of the three groups.
 var same = bl.ModelMatrix(samples, "~ 1", new JsonObject { ["rows"] = "sample" });
-var any = bl.NbTest(fit, new Dictionary<string, object?> { ["reduced"] = same }, alpha);
+var any = bl.NbTest(fit, new JsonObject { ["reduced"] = same }, alpha);
 Console.WriteLine($"any difference: {any["summary"]!["significant"]} genes");
 
 // The surest changes of the overexpression.
 Console.WriteLine("gene log2fc stat");
 foreach (var g in results["overexpression"].OrderByDescending(g => Math.Abs(g.Stat)).Take(5))
     Console.WriteLine($"{g.Gene} {g.Change:F3} {g.Stat:F1}");
+
+// Save every gene.
+tables["any"] = any["results"]!;
+foreach (var (name, table) in tables)
+    bl.WriteCsv(table, name + ".csv");
+Console.WriteLine("saved overexpression.csv knockdown.csv any.csv");

@@ -16,9 +16,12 @@ let fit = nb_fit(counts, design)
 println("size factors " + (fit.size_factors |> map(|f| f"{f:.4f}") |> join(" ")))
 
 # How many genes change in each group?
+let results = {
+    overexpression: nb_test(fit, "groupoverexpression", {alpha: 0.05}).results,
+    knockdown: nb_test(fit, "groupknockdown", {alpha: 0.05}).results
+}
 ["overexpression", "knockdown"] |> each(|group| {
-    let found = nb_test(fit, "group" + group, {alpha: 0.05}).results
-        |> filter(|g| g.padj != nil && g.padj < 0.05)
+    let found = results[group] |> filter(|g| g.padj != nil && g.padj < 0.05)
     let up = found |> filter(|g| g.log2fc > 0) |> len()
     println(f"{group}: {len(found)} genes change, {up} up and {len(found) - up} down")
 })
@@ -30,6 +33,12 @@ println(f"any difference: {any.summary.significant} genes")
 
 # The surest changes of the overexpression.
 println("gene log2fc stat")
-nb_test(fit, "groupoverexpression", {alpha: 0.05}).results
+results.overexpression
     |> filter(|g| g.padj != nil) |> sort_by(|g| 0 - abs(g.stat)) |> head(5)
     |> each(|g| println(f"{g.gene} {g.log2fc:.3f} {g.stat:.1f}"))
+
+# Save every gene.
+write_csv(results.overexpression, "overexpression.csv")
+write_csv(results.knockdown, "knockdown.csv")
+write_csv(any.results, "any.csv")
+println("saved overexpression.csv knockdown.csv any.csv")

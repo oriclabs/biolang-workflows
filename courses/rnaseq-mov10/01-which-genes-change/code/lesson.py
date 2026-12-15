@@ -36,3 +36,9 @@ print("gene log2fc stat")
 surest = results["overexpression"].dropna(subset=["padj"]).sort_values("stat", key=abs, ascending=False)
 for g in surest.head(5).itertuples():
     print(f"{g.gene} {g.log2fc:.3f} {g.stat:.1f}")
+
+# Save every gene.
+results["any"] = any_group["results"].to_pandas()
+for name, table in results.items():
+    table.to_csv(f"{name}.csv", index=False)
+print("saved overexpression.csv knockdown.csv any.csv")

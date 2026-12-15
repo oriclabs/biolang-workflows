@@ -6,7 +6,7 @@ import 'package:biolang/biolang.dart';
 void main() {
   final bl = BioLang.open().session();
   final counts = bl.readTsv('data/GSE50499_GEO_Ceman_counts.txt.gz');
-  const samples = BlTable(['sample', 'group'], [
+  final samples = BlTable(['sample', 'group'], [
     ['KD.2', 'knockdown'],
     ['KD.3', 'knockdown'],
     ['OE.1', 'overexpression'],
@@ -28,10 +28,11 @@ void main() {
   print('size factors ${factors.map((f) => f.toStringAsFixed(4)).join(' ')}');
 
   // How many genes change in each group?
-  final results = <String, List<Map<String, Object?>>>{};
+  final tables = <String, BlTable>{}, results = <String, List<Map<String, Object?>>>{};
   for (final group in ['overexpression', 'knockdown']) {
     final test = bl.nbTest(fit, 'group$group', {'alpha': 0.05});
-    final tested = (test['results'] as BlTable).toRecords().where((g) => g['padj'] != null).toList();
+    tables[group] = test['results'] as BlTable;
+    final tested = tables[group]!.toRecords().where((g) => g['padj'] != null).toList();
     final found = tested.where((g) => (g['padj'] as double) < 0.05).toList();
     final up = found.where((g) => (g['log2fc'] as double) > 0).length;
     print('$group: ${found.length} genes change, $up up and ${found.length - up} down');
@@ -50,4 +51,10 @@ void main() {
   for (final g in surest.take(5)) {
     print('${g['gene']} ${(g['log2fc'] as double).toStringAsFixed(3)} ${(g['stat'] as double).toStringAsFixed(1)}');
   }
+
+  // Save every gene.
+  tables['any'] = any['results'] as BlTable;
+  tables.forEach((name, table) => bl.writeCsv(table, '$name.csv'));
+  print('saved overexpression.csv knockdown.csv any.csv');
+  bl.close();
 }

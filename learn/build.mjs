@@ -1,17 +1,13 @@
 // Writes the Learn pages: node learn/build.mjs <output folder>
 // Code and results come from the tested files, never from the page text.
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, copyFileSync, cpSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync, copyFileSync, cpSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { base, bundle, categories, courses, here, inputs, platforms, programs, read, setup, zip } from "./lib.mjs";
 
-const here = dirname(fileURLToPath(import.meta.url));
 const out = process.argv[2] ?? join(here, "out");
-const courses = join(here, "..", "courses");
-const setup = JSON.parse(readFileSync(join(here, "setup.json"), "utf8"));
 const html = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const inline = (s) => html(s)
   .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-const read = (...p) => readFileSync(join(...p), "utf8").replace(/\r\n/g, "\n");
 
 /** The small part of Markdown the lessons use. */
 function markdown(text) {
@@ -81,22 +77,25 @@ function lesson(course, name) {
   const [, ...sections] = `\n${read(folder, "lesson.md")}`.split(/\n## /);
   const intro = read(folder, "lesson.md").split("\n## ")[0].replace(/^# .*\n/, "");
   const titles = sections.map((s) => s.split("\n")[0]).filter((t) => t.startsWith("Step: ")).map((t) => t.slice(6));
-  const all = [...facts.implementations, ...facts.originals];
+  const all = programs(facts);
   for (const i of all) { i.code = read(folder, i.file); i.steps = steps(i.code, titles); }
-  const results = existsSync(join(folder, "results.json")) ? JSON.parse(read(folder, "results.json")) : { runs: {} };
-  const code = (title) => `<div class="code">${all.map((i) => `<section data-code="${i.id}"><h4>${html(i.name)}</h4><pre><code>${
+  const results = existsSync(join(folder, "results.json")) ? JSON.parse(read(folder, "results.json")) : { runs: {}, comparisons: {} };
+  // A result of another version of the program is not shown as this one's.
+  for (const i of all) if (results.runs[i.id]?.state === "RAN" && results.runs[i.id].inputs !== inputs(folder, facts, i)) results.runs[i.id] = { state: "NOT_RUN" };
+  const code = (title) => `<div class="code${title === null ? " whole" : ""}">${all.map((i) => `<section data-code="${i.id}"><h4>${html(i.tool ?? i.name)}${i.made ? ` <small>${html(i.made.toLowerCase())}</small>` : ""}</h4>${
+    title === null ? `<p><a href="${base(i.file)}" download>Download ${html(base(i.file))}</a></p>` : ""}<pre><code>${
     title === null ? coloured(i.code, i.id) : i.steps[title] ? coloured(i.steps[title], i.id) : "Not available in this tool"}</code></pre></section>`).join("")}</div>`;
+  const packed = zip(name, bundle(folder, facts));
   const body = [];
   for (const section of sections) {
     const title = section.split("\n")[0], text = section.slice(title.length);
     if (title === "Data") {
-      body.push(`<h2 id="setup">Setup</h2>` + `<div class="code">${all.map((i) => {
+      body.push(`<h2 id="setup">Setup</h2><p><a href="${name}.zip" download>Download this lesson</a> (${size(packed.length)}): the data and the programs of every language. Unpack it and open a terminal in its folder.</p><p>Install only what the language you work in needs. The <code>bl</code> program is for BioLang code; the packages for the other languages carry BioLang themselves.</p>` + `<div class="code">${all.map((i) => {
         const s = setup[i.id], v = (t) => html(t.replaceAll("{version}", facts.biolang));
-        return `<section data-code="${i.id}"><h4>${html(i.name)}</h4><p>${html(s.needs)}.${i.note ? ` ${html(i.note)}` : ""}</p><pre><code>${v(s.install)}</code></pre>`
+        return `<section data-code="${i.id}"><h4>${html(i.name)}</h4><p>${html(s.needs)}.${i.note ? ` ${html(i.note)}` : ""}</p>${s.text ? `<p>${s.text.replaceAll("{version}", facts.biolang)}</p>` : ""}${s.install ? `<pre><code>${v(s.install)}</code></pre>` : ""}`
           + (s.check ? `<p>Check it: <code>${v(s.check)}</code></p>` : "") + `<p>Run the lesson: <code>${html(i.run)}</code></p></section>`;
       }).join("")}</div>`);
-      const d = facts.datasets[0];
-      body.push(`<h2 id="data">Data</h2>${markdown(text)}<p><a href="${d.url}">${html(d.title)}</a>, ${Math.round(d.bytes / 1024)} KB, from <a href="${d.page}">its own page</a>. Put it in a folder named <code>data</code>.</p>`);
+      body.push(`<h2 id="data">Data</h2>${markdown(text)}${facts.datasets.map((d) => `<p><a href="${d.url}">${html(d.title)}</a>, ${size(d.bytes)}, from <a href="${d.page}">its own page</a>. In the lesson's folder it is <code>${html(d.path)}</code>.</p>`).join("")}`);
       body.push(`<h3>Read the data</h3>${code("")}`);
     } else if (title.startsWith("Step: ")) {
       const t = title.slice(6);
@@ -108,15 +107,17 @@ function lesson(course, name) {
     } else body.push(`<h2>${html(title)}</h2>${markdown(text)}`);
   }
   const n = facts.names;
-  body.push(`<h2>The same thing in other tools</h2><div class="scroll"><table><tr><th>What</th><th>BioLang</th><th>DESeq2</th><th>PyDESeq2</th></tr>${
-    n.map(([a, ...r]) => `<tr><td>${html(a)}</td>${r.map((c) => `<td>${/[(=]/.test(c) ? `<code>${html(c)}</code>` : html(c)}</td>`).join("")}</tr>`).join("")}</table></div>`);
-  body.push(`<h2 id="comparison">Comparison</h2>${comparison(facts, results)}<h3>Why they differ</h3><ul>${facts.differences.map((d) => `<li>${html(d)}</li>`).join("")}</ul>`);
-  body.push(`<h2 id="script">The whole script</h2>${code(null)}`);
+  body.push(`<h2>The same thing in other tools</h2><div class="scroll"><table><tr><th>What</th>${n.columns.map((c) => `<th>${html(c)}</th>`).join("")}</tr>${
+    n.rows.map(([a, ...r]) => `<tr><td>${html(a)}</td>${r.map((c) => `<td>${/[(=]/.test(c) ? `<code>${html(c)}</code>` : html(c)}</td>`).join("")}</tr>`).join("")}</table></div>`);
+  body.push(`<h2 id="comparison">Comparison</h2>${comparison(facts, results)}<h3>Why they differ</h3><ul>${facts.explained.map((d) => `<li>${inline(d)}</li>`).join("")}</ul>`);
+  body.push(`<h2 id="script">The whole script</h2><p>Each one runs from the folder of <a href="${name}.zip" download>the lesson's download</a>, which has the data and, for JavaScript, Dart, .NET, Go and C, the project file too.</p>${code(null)}`);
   const s = facts.source;
-  body.push(`<h2>Source</h2><p>Follows <a href="${s.url}">${html(s.title)}</a> by the ${html(s.authors)}, <a href="${s.licenceUrl}">${html(s.licence)}</a>, <a href="https://doi.org/${s.doi}">doi:${s.doi}</a>. ${html(s.changed)}</p>`);
-  const choose = `<label class="choose">Show code in <select id="language">${facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}<optgroup label="Original tools">${
-    facts.originals.map((i) => `<option value="${i.id}">${html(i.name)} (${html(i.tool)})</option>`).join("")}</optgroup></select></label>
-<label class="choose">beside <select id="beside"><option value="">nothing</option>${all.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}</select></label>`;
+  body.push(`<h2>Source</h2><p>Follows <a href="${s.url}">${html(s.title)}</a> by the ${html(s.authors)}, <a href="${s.licenceUrl}">${html(s.licence)}</a>${s.doi ? ", " : ""}${s.doi ? `<a href="https://doi.org/${s.doi}">doi:${s.doi}</a>` : ""}. ${html(s.changed)}</p>${facts.upstream ? `<p>The course's own pages, unchanged: ${facts.upstream.map((u) => `<a href="${u.url}">${html(u.title)}</a>`).join(", ")}.</p>` : ""}`);
+  const choose = `<label class="choose">Work in <select id="language">${facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}<optgroup label="Other tools">${
+    facts.references.map((i) => `<option value="${i.id}">${html(i.name)} (${html(i.tool)})</option>`).join("")}</optgroup></select></label>
+<label class="choose">compare with <select id="beside"><option value="">nothing</option>${
+    facts.references.map((i, n) => `<option value="${i.id}"${n === 0 ? " data-first" : ""}>${html(i.tool)} (${html(i.name)})</option>`).join("")}<optgroup label="BioLang in another language">${
+    facts.implementations.map((i) => `<option value="${i.id}">${html(i.name)}</option>`).join("")}</optgroup></select></label>`;
   let contents = "";
   const text = body.join("\n").replace(/<h2(?: id="([^"]+)")?>(.*?)<\/h2>/g, (_, id, title) => {
     id ??= slug(title);
@@ -127,28 +128,61 @@ function lesson(course, name) {
     `<main class="lesson"><details class="toc" open><summary>On this page</summary><ul>${contents}</ul></details><article><h1>${html(facts.title)}</h1><p class="meta"><a href="ROOT/index.html?category=${encodeURIComponent(facts.category)}">${html(facts.category)}</a>, ${html(facts.level.toLowerCase())}, about ${facts.minutes} minutes. You need to know: ${facts.needs.map((x) => x[0].toLowerCase() + x.slice(1)).map(html).join("; ")}.</p>
 <p class="tags">Tags: ${facts.tags.map((t) => `<a href="ROOT/index.html?q=${encodeURIComponent(t)}">${html(t)}</a>`).join(", ")}</p>
 ${markdown(intro)}<div class="bar">${choose}</div>${text}</article></main>`));
+  writeFileSync(join(out, course, name, `${name}.zip`), packed);
+  // Each whole script on its own, beside the page.
+  for (const i of all) writeFileSync(join(out, course, name, base(i.file)), i.code);
   return { ...facts, path: `${course}/${name}/index.html` };
 }
 
-/** One row for each result; the SDKs share a column while they agree. */
-function comparison(facts, { runs, date }) {
-  const value = (id, check) => runs[id]?.output?.match(new RegExp(check.pattern))?.[1];
-  const show = (v) => (v === undefined ? "Not available" : Number(v).toLocaleString("en-US"));
-  const sdks = facts.implementations.filter((i) => i.id !== "biolang");
-  const ran = sdks.filter((i) => runs[i.id]);
-  const same = ran.every((i) => facts.checks.every((c) => value(i.id, c) === value("biolang", c)));
-  const seconds = (id) => (runs[id] ? `${runs[id].seconds.toFixed(1)} s` : "Not run yet");
-  const tools = [...facts.originals.map((o) => [o.id, o.tool]), ["biolang", same && ran.length === sdks.length ? "BioLang and all SDKs" : "BioLang"]];
-  const table = `<div class="scroll"><table><tr><th>Result</th>${tools.map(([, t]) => `<th>${html(t)}</th>`).join("")}</tr>${
-    facts.checks.map((c) => `<tr><td>${html(c.what)}</td>${tools.map(([id]) => `<td>${show(value(id, c))}</td>`).join("")}</tr>`).join("")
-  }<tr><td>Time</td>${tools.map(([id]) => `<td>${seconds(id)}</td>`).join("")}</tr></table></div>`;
-  const each = `<details><summary>Each SDK</summary><div class="scroll"><table><tr><th>Result</th>${sdks.map((i) => `<th>${html(i.name)}</th>`).join("")}</tr>${
-    facts.checks.map((c) => `<tr><td>${html(c.what)}</td>${sdks.map((i) => `<td>${runs[i.id] ? show(value(i.id, c)) : "Not run yet"}</td>`).join("")}</tr>`).join("")
-  }<tr><td>Time</td>${sdks.map((i) => `<td>${seconds(i.id)}</td>`).join("")}</tr></table></div></details>`;
-  return `${table}${each}<p>Biopython: no step of this lesson.${date ? ` Measured ${html(date)}.` : ""}</p>`;
+const size = (bytes) => (bytes < 1e6 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1048576).toFixed(1)} MB`);
+const SYSTEM = { win32: "Windows", darwin: "macOS", linux: "Linux" };
+const STATE = { NOT_RUN: "Not run yet", ERROR: "Failed" };
+const REASON = { SEARCH: "stops its search at another point", METHOD: "uses another method", DEFAULTS: "has other settings", VERSION: "is another version", RANDOM: "draws other random numbers", REFERENCE: "has an error", DATA: "has other data" };
+
+/** The results of every tool, how close they are gene by gene, and each SDK. Nothing here is typed by hand. */
+function comparison(facts, { runs, comparisons, proof }) {
+  const table = (head, rows) => `<div class="scroll"><table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  const ran = (id) => runs[id]?.state === "RAN", number = (v) => (Number.isFinite(Number(v)) ? Number(v).toLocaleString("en-US") : html(v));
+  const value = (p, check) => {
+    if (p.without?.includes(check.table)) return "Not available";
+    return ran(p.id) ? number(runs[p.id].output.match(new RegExp(check.pattern))[1]) : STATE[runs[p.id]?.state] ?? STATE.NOT_RUN;
+  };
+  const own = facts.implementations[0], sdks = facts.implementations.slice(1);
+  const agree = (p) => ran(p.id) && comparisons[p.id]?.every((r) => r.state === "MATCH");
+  const tools = [...facts.references, own], title = (p) => (p === own ? (sdks.every(agree) ? "BioLang and all SDKs" : "BioLang") : html(p.tool));
+  const seconds = (p) => (ran(p.id) ? `${runs[p.id].seconds.toFixed(1)} s` : STATE[runs[p.id]?.state] ?? STATE.NOT_RUN);
+  const shown = facts.checks.filter((c) => !c.hidden);
+  const results = table(["Result", ...tools.map(title)], [...shown.map((c) => [html(c.what), ...tools.map((p) => value(p, c))]), ["Time, with starting", ...tools.map(seconds)]]);
+
+  const refs = facts.references.filter((p) => ran(p.id));
+  const share = (r) => (r.state === "MATCH" ? "All" : r.share > 0.9995 ? "More than 99.9%" : `${(100 * r.share).toFixed(r.share > 0.95 ? 1 : 0)}%`);
+  const gap = (x) => (x < 1e-4 ? "below 0.01%" : `${(100 * x).toFixed(x < 1e-3 ? 2 : 1)}%`);
+  const close = facts.tables.map((t) => `<h4>${html(t.what)}</h4>${table(["Genes with the same value as BioLang", ...refs.map((p) => html(p.tool))],
+    [...t.columns, "list"].map((c) => [html(facts.columns[c]), ...refs.map((p) => {
+      const r = comparisons[p.id].find((x) => x.table === t.file && x.column === c);
+      return r ? share(r) + (r.state !== "MATCH" && r.typical !== undefined && r.typical !== null ? `, typical gap ${gap(r.typical)}` : "") : "Not available";
+    })]))}`).join("");
+  const why = refs.map((p) => {
+    const reasons = [...new Set(comparisons[p.id].filter((r) => r.reason).map((r) => r.reason))];
+    const match = comparisons[p.id].filter((r) => r.state === "MATCH").length;
+    return `<li>${html(p.tool)}: ${match} of ${comparisons[p.id].length} comparisons match for every gene. ${reasons.length ? `The others are counted as different: it ${reasons.map((r) => REASON[r]).join(", and ")}.` : ""}</li>`;
+  }).join("");
+  const proved = proof?.state === "PROVED" ? `<p><strong>Checked:</strong> ${html(facts.proof.what)} ${facts.tables.map((t) => {
+    const r = proof.rows.find((x) => x.table === t.file && x.column === "list");
+    return `${html(t.what)}: ${number(r.shared)} of ${number(r.rows)} genes the same.`;
+  }).join(" ")}</p>` : "";
+
+  const state = (p) => (agree(p) ? "Same as BioLang" : ran(p.id) ? "Different: a bug" : STATE[runs[p.id]?.state] ?? STATE.NOT_RUN);
+  const each = table(["", "Result", "Version", "Time", "Run on"], [
+    ...facts.implementations.map((p) => { const run = runs[p.id] ?? {}; return [html(p.name), p === own ? "" : state(p), html(run.build ?? run.version ?? ""), ran(p.id) ? seconds(p) : "", ran(p.id) ? `${html(run.system.replace(/^\w+/, (x) => SYSTEM[x] ?? x))}, ${run.date}` : ""]; }),
+    ...facts.references.map((p) => { const run = runs[p.id] ?? {}; return [html(p.tool), "See above", html(run.version ?? ""), ran(p.id) ? seconds(p) : "", ran(p.id) ? `${html(run.system.replace(/^\w+/, (x) => SYSTEM[x] ?? x))}, ${run.date}` : ""]; }),
+    ...platforms.map((p) => [html(p.name), facts.platforms?.[p.id] ?? STATE.NOT_RUN, "", "", ""])]);
+  const left = sdks.filter((p) => !ran(p.id)).length;
+  return `${results}${left ? `<p>${left} of ${sdks.length} SDKs are not run yet.</p>` : ""}
+<details><summary>Gene by gene</summary><p>The same means three digits for a number, and 2% for a p-value.</p>${close}<ul>${why}</ul></details>
+<details><summary>Every language, with versions</summary><p>Same as BioLang means every value of every gene to nine digits, and a p-value to eight. Further than that, programs built by different compilers can round in the last bit.</p>${each}</details>${proved}`;
 }
 
-const categories = JSON.parse(read(here, "categories.json"));
 /** One category from the list, and at most five tags: more would only be noise. */
 function sorted(l) {
   if (!categories.includes(l.category)) throw new Error(`${l.title}: the category "${l.category}" is not in categories.json`);
@@ -163,12 +197,12 @@ for (const course of readdirSync(courses)) {
   for (const name of readdirSync(join(courses, course)).sort()) if (existsSync(join(courses, course, name, "lesson.json"))) c.lessons.push(lesson(course, name));
   made.push(c);
 }
-const row = (l, kind) => `<li data-category="${html(sorted(l).category)}" data-words="${html([l.title, l.summary, l.category, ...l.tags, ...(l.originals ?? []).map((o) => o.tool), ...(l.names ?? []).flat(), ...(l.words ?? [])].join(" ").toLowerCase())}"><a href="${l.path}"><b>${html(l.title)}</b><span>${html(l.category)}</span><span>${kind}</span><span>${html(l.level)}</span><span>${l.time ?? `${l.minutes} min`}</span><i>${html(l.summary)}</i></a></li>`;
+const row = (l, kind) => `<li data-category="${html(sorted(l).category)}" data-words="${html([l.title, l.summary, l.category, ...l.tags, ...(l.references ?? []).map((o) => o.tool), ...(l.names?.rows ?? []).flat(), ...(l.words ?? [])].join(" ").toLowerCase())}"><a href="${l.path}"><b>${html(l.title)}</b><span>${html(l.category)}</span><span>${kind}</span><span>${html(l.level)}</span><span>${l.time ?? `${l.minutes} min`}</span><i>${html(l.summary)}</i></a></li>`;
 const listed = JSON.parse(read(here, "listed.json"));
 write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses in BioLang, Python, R and five more languages, checked against the original tools.", `<main><h1>Learn bioinformatics</h1>
 <p class="lead">Real analyses in BioLang, Python, R and five more languages, checked against the original tools.</p>
 <p class="search"><label for="search">Search lessons</label><input id="search" type="search" placeholder="Topic, function or tool, such as DESeq2"></p>
-<p class="filter" id="categories" role="group" aria-label="Category" hidden><button type="button" data-filter="" aria-pressed="true">All</button>${
+<p class="filter" id="categories" role="group" aria-label="Category" data-few="${made.flatMap((m) => m.lessons).length + listed.length < 15}" hidden><button type="button" data-filter="" aria-pressed="true">All</button>${
   categories.map((c) => [c, [...made.flatMap((m) => m.lessons), ...listed].filter((l) => l.category === c).length]).filter(([, n]) => n)
     .map(([c, n]) => `<button type="button" data-filter="${html(c)}" aria-pressed="false">${html(c)} (${n})</button>`).join("")}</p>
 <p>New here? <a href="https://www.biolang.dev/docs/tutorials/hello-genomics.html">Start with a first analysis</a>.</p>

@@ -1,4 +1,4 @@
-# The same question with DESeq2, the steps of "Introduction to DGE" by the
+# The same question with DESeq2. Adapted from the course: the steps of "Introduction to DGE" by the
 # Harvard Chan Bioinformatics Core (CC BY 4.0), lessons 01b, 02, 04b, 05b, 05c
 # and 08a put together. Changed: the study's own counts from GEO instead of the
 # course's Salmon files, whose link no longer works, and the printed summary.
@@ -38,3 +38,9 @@ cat("gene log2fc stat\n")
 top <- subset(as.data.frame(res$overexpression), !is.na(padj))
 top <- head(top[order(-abs(top$stat)), ], 5)
 cat(sprintf("%s %.3f %.1f\n", rownames(top), top$log2FoldChange, top$stat), sep = "")
+
+## Save every gene.
+res$any <- res_LRT
+for (name in names(res)) write.csv(as.data.frame(res[[name]]), paste0(name, ".csv"))
+cat("saved overexpression.csv knockdown.csv any.csv\n")
+write.csv(data.frame(gene = rownames(dds), dispersion = dispersions(dds)), "dispersions.csv", row.names = FALSE)

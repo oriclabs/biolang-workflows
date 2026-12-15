@@ -37,3 +37,8 @@ if __name__ == "__main__":
     surest = results["overexpression"].dropna(subset=["padj"]).sort_values("stat", key=abs, ascending=False)
     for gene, g in surest.head(5).iterrows():
         print(f"{gene} {g['log2FoldChange']:.3f} {g['stat']:.1f}")
+
+    # Save every gene.
+    for name, table in results.items():
+        table.to_csv(f"{name}.csv")
+    print("saved overexpression.csv knockdown.csv")

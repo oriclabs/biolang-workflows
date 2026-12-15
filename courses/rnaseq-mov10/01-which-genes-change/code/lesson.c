@@ -85,5 +85,12 @@ int main(void) {
     /* The surest changes of the overexpression. */
     printf("gene log2fc stat\n");
     report(over, "overexpression", 1);
+
+    /* Save every gene. */
+    call_on(bl, "write_csv", jget(over, "results"), ", \"overexpression.csv\"");
+    call_on(bl, "write_csv", jget(down, "results"), ", \"knockdown.csv\"");
+    call_on(bl, "write_csv", jget(any, "results"), ", \"any.csv\"");
+    printf("saved overexpression.csv knockdown.csv any.csv\n");
+    bl_session_close(bl);
     return 0;
 }

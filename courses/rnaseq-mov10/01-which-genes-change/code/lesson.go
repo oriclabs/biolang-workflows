@@ -46,11 +46,13 @@ func main() {
 	fmt.Println()
 
 	// How many genes change in each group?
+	tables := map[string]biolang.Table{}
 	results := map[string][]map[string]any{}
 	for _, group := range []string{"overexpression", "knockdown"} {
 		test := must(bl.NbTest(fit, "group"+group, map[string]any{"alpha": 0.05}))
 		found, up := 0, 0
-		for _, g := range test["results"].(biolang.Table).Records() {
+		tables[group] = test["results"].(biolang.Table)
+		for _, g := range tables[group].Records() {
 			padj, tested := g["padj"].(float64)
 			if !tested {
 				continue
@@ -68,8 +70,8 @@ func main() {
 
 	// Genes that differ between any of the three groups.
 	same := must(bl.ModelMatrix(samples, "~ 1", map[string]any{"rows": "sample"}))
-	any := must(bl.NbTest(fit, map[string]any{"reduced": same}, map[string]any{"alpha": 0.05}))
-	fmt.Printf("any difference: %v genes\n", any["summary"].(map[string]any)["significant"])
+	anyGroup := must(bl.NbTest(fit, map[string]any{"reduced": same}, map[string]any{"alpha": 0.05}))
+	fmt.Printf("any difference: %v genes\n", anyGroup["summary"].(map[string]any)["significant"])
 
 	// The surest changes of the overexpression.
 	fmt.Println("gene log2fc stat")
@@ -79,4 +81,11 @@ func main() {
 	for _, g := range surest[:5] {
 		fmt.Printf("%s %.3f %.1f\n", g["gene"], g["log2fc"], g["stat"])
 	}
+
+	// Save every gene.
+	tables["any"] = anyGroup["results"].(biolang.Table)
+	for name, table := range tables {
+		must(bl.WriteCsv(table, name+".csv"))
+	}
+	fmt.Println("saved overexpression.csv knockdown.csv any.csv")
 }

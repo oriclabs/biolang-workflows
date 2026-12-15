@@ -40,27 +40,78 @@
     { "id": "go", "name": "Go", "file": "code/lesson.go", "run": "go run lesson.go" },
     { "id": "c", "name": "C", "file": "code/lesson.c", "run": "./lesson" }
   ],
-  "originals": [
-    { "id": "bioconductor", "name": "Bioconductor", "tool": "DESeq2 1.50.2", "file": "original/bioconductor.R", "run": "Rscript bioconductor.R" },
-    { "id": "pydeseq2", "name": "Python original", "tool": "PyDESeq2 0.7.0", "file": "original/python.py", "run": "python python.py",
-      "note": "Biopython has no differential expression. PyDESeq2 is the Python version of DESeq2. It has no likelihood ratio test." }
+  "references": [
+    { "id": "bioconductor", "name": "Bioconductor", "tool": "DESeq2 1.50.2", "file": "reference/bioconductor.R", "run": "Rscript bioconductor.R",
+      "made": "Adapted from the course",
+      "columnNames": { "baseMean": "base_mean", "log2FoldChange": "log2fc", "lfcSE": "se" },
+      "gives": ["dispersions.csv"],
+      "differences": [
+        { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["log2fc"], "reason": "SEARCH", "least": 0.9 },
+        { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["se", "stat"], "reason": "SEARCH", "least": 0.35 },
+        { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["pvalue", "padj"], "reason": "SEARCH", "least": 0.7 },
+        { "tables": ["any.csv"], "columns": ["stat"], "reason": "SEARCH", "least": 0.15 },
+        { "tables": ["any.csv"], "columns": ["pvalue", "padj"], "reason": "SEARCH", "least": 0.5 },
+        { "tables": ["overexpression.csv", "knockdown.csv", "any.csv"], "columns": ["list"], "reason": "SEARCH", "least": 0.99 }
+      ] },
+    { "id": "pydeseq2", "name": "Python reference", "tool": "PyDESeq2 0.7.0", "file": "reference/python.py", "run": "python python.py",
+      "made": "Written by us",
+      "note": "Biopython has no differential expression. PyDESeq2 is the Python version of DESeq2. It has no likelihood ratio test.",
+      "columnNames": { "baseMean": "base_mean", "log2FoldChange": "log2fc", "lfcSE": "se" },
+      "without": ["any.csv"],
+      "differences": [
+        { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["log2fc"], "reason": "METHOD", "least": 0.55 },
+        { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["se", "stat"], "reason": "METHOD", "least": 0.2 },
+        { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["pvalue", "padj"], "reason": "METHOD", "least": 0.45 },
+        { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["list"], "reason": "METHOD", "least": 0.97 }
+      ] }
   ],
-  "names": [
-    ["Design of the comparison", "model_matrix(samples, \"~ group\")", "design = ~ group", "design=\"~group\""],
-    ["Fit the model", "nb_fit(counts, design)", "DESeq(dds)", "dds.deseq2()"],
-    ["One group against the control", "nb_test(fit, \"groupknockdown\")", "results(dds, contrast = ...)", "DeseqStats(dds, contrast=...)"],
-    ["All groups at once", "nb_test(fit, {reduced: same})", "DESeq(dds, test = \"LRT\", reduced = ~ 1)", "Not there"],
-    ["Shrunken fold changes", "nb_shrink(fit, \"groupknockdown\")", "lfcShrink(dds, type = \"apeglm\")", "lfc_shrink()"]
+  "upstream": [
+    { "title": "Setup and overview", "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/01b_DGE_setup_and_overview.md" },
+    { "title": "Count normalization", "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/02_DGE_count_normalization.md" },
+    { "title": "DESeq2 analysis", "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/04b_DGE_DESeq2_analysis.md" },
+    { "title": "Wald test results", "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/05b_wald_test_results.md" },
+    { "title": "Summarizing results", "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/05c_summarizing_results.md" },
+    { "title": "Likelihood ratio test", "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/08a_DGE_LRT_results.md" }
   ],
+  "names": {
+    "columns": ["BioLang", "DESeq2", "PyDESeq2"],
+    "rows": [
+      ["Design of the comparison", "model_matrix(samples, \"~ group\")", "design = ~ group", "design=\"~group\""],
+      ["Fit the model", "nb_fit(counts, design)", "DESeq(dds)", "dds.deseq2()"],
+      ["One group against the control", "nb_test(fit, \"groupknockdown\")", "results(dds, contrast = ...)", "DeseqStats(dds, contrast=...)"],
+      ["All groups at once", "nb_test(fit, {reduced: same})", "DESeq(dds, test = \"LRT\", reduced = ~ 1)", "Not there"],
+      ["Shrunken fold changes", "nb_shrink(fit, \"groupknockdown\")", "lfcShrink(dds, type = \"apeglm\")", "lfc_shrink()"]
+    ]
+  },
+  "tables": [
+    { "file": "overexpression.csv", "what": "Overexpression", "columns": ["base_mean", "log2fc", "se", "stat", "pvalue", "padj"] },
+    { "file": "knockdown.csv", "what": "Knockdown", "columns": ["base_mean", "log2fc", "se", "stat", "pvalue", "padj"] },
+    { "file": "any.csv", "what": "Any difference", "columns": ["base_mean", "stat", "pvalue", "padj"] }
+  ],
+  "columns": {
+    "base_mean": "Mean level", "log2fc": "Fold change", "se": "Its standard error", "stat": "Test statistic",
+    "pvalue": "p-value", "padj": "Adjusted p-value", "list": "Which genes have padj below 0.05"
+  },
   "checks": [
-    { "what": "Genes changed by the overexpression", "pattern": "overexpression: (\\d+)", "state": "EQUIVALENT", "reason": "METHOD" },
-    { "what": "Genes changed by the knockdown", "pattern": "knockdown: (\\d+)", "state": "EQUIVALENT", "reason": "METHOD" },
-    { "what": "Genes with any difference", "pattern": "any difference: (\\d+)", "state": "EQUIVALENT", "reason": "METHOD" }
+    { "what": "Size factors", "pattern": "size factors (.+)", "hidden": true },
+    { "what": "Genes changed by the overexpression", "pattern": "overexpression: (\\d+)", "table": "overexpression.csv" },
+    { "what": "Genes changed by the knockdown", "pattern": "knockdown: (\\d+)", "table": "knockdown.csv" },
+    { "what": "Genes with any difference", "pattern": "any difference: (\\d+)", "table": "any.csv" }
   ],
-  "differences": [
-    "The size factors and the fold changes agree to three or four digits for nearly every gene.",
-    "The lists differ by about 1 gene in 100. All three programs follow the same paper, but each estimates how much a gene varies with its own numerical search. Genes close to the 0.05 line can fall on either side.",
-    "All 6,468 genes BioLang finds for the overexpression are also on the list of DESeq2. Given the variation that DESeq2 estimates, BioLang finds exactly its 6,511 genes."
+  "proof": { "file": "proof.bl", "with": "bioconductor",
+    "what": "Given DESeq2's estimates of how much each gene varies, BioLang gives DESeq2's results.",
+    "differences": [
+      { "tables": ["overexpression.csv", "knockdown.csv"], "columns": ["log2fc", "stat"], "reason": "SEARCH", "least": 0.999 },
+      { "tables": ["any.csv"], "columns": ["stat"], "reason": "SEARCH", "least": 0.55 },
+      { "tables": ["any.csv"], "columns": ["pvalue", "padj"], "reason": "SEARCH", "least": 0.9 },
+      { "tables": ["any.csv"], "columns": ["list"], "reason": "SEARCH", "least": 0.999 }
+    ] },
+  "explained": [
+    "**DESeq2:** the same formulas, but its search for the best value stops earlier. How much a gene varies comes out different for 5,437 of 19,748 genes. For all but one of these BioLang's value fits the counts as well or better, by the likelihood that both programs maximise.",
+    "That changes the standard errors by about 1% for most genes, and which genes are on the list for fewer than 1 in 100: those close to the 0.05 line.",
+    "The likelihood ratio test has the same cause. A typical BioLang statistic is right to 10 digits, a DESeq2 one to 2; 434 of DESeq2's are below 0, which this test cannot be.",
+    "**PyDESeq2:** before the genes are compared with each other, its values and BioLang's agree for 99% of genes. Then it fits another curve through them and treats fewer genes as outliers. BioLang follows DESeq2 there.",
+    "None of this changes what you would conclude about MOV10."
   ],
-  "exercises": { "file": "exercises.bl", "answers": ["375 genes", "2388 genes"] }
+  "exercises": { "file": "exercises.bl", "answers": ["367 genes", "2403 genes"] }
 }

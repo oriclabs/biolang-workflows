@@ -35,3 +35,8 @@ cat("gene log2fc stat\n")
 surest <- subset(results$overexpression, !is.na(padj))
 surest <- head(surest[order(-abs(surest$stat)), ], 5)
 cat(sprintf("%s %.3f %.1f\n", surest$gene, surest$log2fc, surest$stat), sep = "")
+
+# Save every gene.
+results$any <- any_group$results
+for (name in names(results)) write.csv(results[[name]], paste0(name, ".csv"), row.names = FALSE)
+cat("saved overexpression.csv knockdown.csv any.csv\n")
