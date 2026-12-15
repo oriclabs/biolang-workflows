@@ -117,7 +117,7 @@
     "peak_count": "Peaks"
   },
   "checks": [
-    { "what": "Peaks of the first WT sample", "pattern": "peaks (\\d+)\\n" },
+    { "what": "Peaks of the first WT sample", "pattern": "peaks (\\d+) *\\n" },
     { "what": "Their median width", "pattern": "median width (\\d+)" },
     { "what": "Samples under 20 million reads", "pattern": "under 20 million reads: (\\d+)" },
     { "what": "Lowest NRF", "pattern": "lowest NRF ([\\d.]+)" },

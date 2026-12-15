@@ -1,0 +1,444 @@
+{
+  "schema": 1,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "1110b8eed153a168",
+      "seconds": 3.8,
+      "output": "genes 27430 samples 22\ncoefficients [(Intercept), sexMale, timeDay4, timeDay8]\nday 8 against day 0: up 4472 down 4282 outliers 10 low mean 3723\n  Asl mean 701.3 log2fc 1.117 p 7.101e-79\n  Apod mean 18765.1 log2fc 1.447 p 3.098e-72\n  Cyp2d22 mean 2550.5 log2fc 0.91 p 3.054e-60\n  Klk6 mean 546.5 log2fc -1.672 p 2.598e-56\n  Fcrls mean 184.2 log2fc -1.947 p 1.907e-52\n  A330076C08Rik mean 107.2 log2fc -1.75 p 8.421e-52\nmale against female: up 51 down 69 outliers 10 low mean 8504\nday 8, nothing left out: up 4322 down 4129 outliers 10 low mean 0\nsaved Day8vsDay0.csv, top_genes.csv and the plots",
+      "tables": "fbd4205a9b18c2b2"
+    },
+    "bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.50.2",
+      "system": "win32 x64",
+      "inputs": "416b917e64982c61",
+      "seconds": 28,
+      "output": "genes 27430 samples 22\ncoefficients [Intercept, sex_Male_vs_Female, time_Day4_vs_Day0, time_Day8_vs_Day0]\n\nout of 27430 with nonzero total read count\nadjusted p-value < 0.1\nLFC > 0 (up)       : 4472, 16%\nLFC < 0 (down)     : 4282, 16%\noutliers [1]       : 10, 0.036%\nlow counts [2]     : 3723, 14%\n(mean count < 1)\n[1] see 'cooksCutoff' argument of ?results\n[2] see 'independentFiltering' argument of ?results\n\nday 8 against day 0: up 4472 down 4282 outliers 10 low mean 3723\n  Asl mean 701.3 log2fc 1.117 p 6.712e-79\n  Apod mean 18765.1 log2fc 1.447 p 3.132e-72\n  Cyp2d22 mean 2550.5 log2fc 0.91 p 3.107e-60\n  Klk6 mean 546.5 log2fc -1.672 p 2.593e-56\n  Fcrls mean 184.2 log2fc -1.947 p 1.805e-52\n  A330076C08Rik mean 107.2 log2fc -1.75 p 7.634e-52\nmale against female: up 51 down 70 outliers 10 low mean 8504\nday 8, nothing left out: up 4324 down 4129 outliers 10 low mean 0\nsaved Day8vsDay0.csv, top_genes.csv and the plots",
+      "tables": "683ea2dc0f7e79f5"
+    },
+    "matplotlib": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "3.11.2",
+      "system": "win32 x64",
+      "inputs": "fb43eef568d5a7e1",
+      "seconds": 106.4,
+      "output": "genes 27430 samples 22\ncoefficients [Intercept, sex[T.Male], time[T.Day4], time[T.Day8]]\nday 8 against day 0: up 4496 down 4306 outliers 10 low mean 4255\n  Asl mean 701.3 log2fc 1.117 p 1.318e-78\n  Apod mean 18765.1 log2fc 1.447 p 7.417e-72\n  Cyp2d22 mean 2550.5 log2fc 0.91 p 7.590e-60\n  Klk6 mean 546.5 log2fc -1.672 p 2.295e-56\n  Fcrls mean 184.2 log2fc -1.947 p 7.570e-53\n  A330076C08Rik mean 107.2 log2fc -1.75 p 2.789e-52\nmale against female: up 50 down 68 outliers 10 low mean 7972\nday 8, nothing left out: up 4354 down 4145 outliers 10 low mean 0\nsaved Day8vsDay0.csv, top_genes.csv and the plots",
+      "tables": "5396edbe00d92b49"
+    }
+  },
+  "comparisons": {
+    "bioconductor": [
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "base_mean",
+        "rows": 27430,
+        "same": 27430,
+        "share": 1,
+        "typical": 6.893606181260447e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "log2fc",
+        "rows": 27430,
+        "same": 26669,
+        "share": 0.9722566532993073,
+        "typical": 0.000011065757947305745,
+        "worst": {
+          "row": "Gm5859",
+          "ours": 0.004343684460223261,
+          "theirs": 0
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "se",
+        "rows": 27430,
+        "same": 25102,
+        "share": 0.9151294203426905,
+        "typical": 0.0004397231050720419,
+        "worst": {
+          "row": "Cdhr4",
+          "ours": 0.24331389830937206,
+          "theirs": 0.276297804405691
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "stat",
+        "rows": 27430,
+        "same": 24388,
+        "share": 0.8890995260663507,
+        "typical": 0.00038831836400885514,
+        "worst": {
+          "row": "Gm5859",
+          "ours": 0.0017921956487610983,
+          "theirs": 0
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "pvalue",
+        "rows": 27430,
+        "same": 27295,
+        "share": 0.9950783813343055,
+        "typical": 0.0006288513124808212,
+        "worst": {
+          "row": "Gkn3",
+          "ours": 2.2174421992815883e-19,
+          "theirs": 1.73769733277237e-15
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "padj",
+        "rows": 27430,
+        "same": 27314,
+        "share": 0.9957710535909589,
+        "typical": 0.0006196720839202699,
+        "worst": {
+          "row": "Gkn3",
+          "ours": 2.6673465886485178e-17,
+          "theirs": 1.16652163441096e-13
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "shrunk",
+        "rows": 27430,
+        "same": 8837,
+        "share": 0.32216551221290557,
+        "typical": 0.002070788096353366,
+        "worst": {
+          "row": "Epha4",
+          "ours": -0.00001280804128041159,
+          "theirs": 0.0000460303429892223
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "list",
+        "ours": 7393,
+        "theirs": 7400,
+        "shared": 7393,
+        "rows": 7400,
+        "same": 7393,
+        "share": 0.999054054054054,
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "top_genes.csv",
+        "column": "base_mean",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 8.321040889231313e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_genes.csv",
+        "column": "log2fc",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 3.491219949272388e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_genes.csv",
+        "column": "pvalue",
+        "rows": 10,
+        "same": 7,
+        "share": 0.7,
+        "typical": 0.021546077298011928,
+        "worst": {
+          "row": "A330076C08Rik",
+          "ours": 8.421404401296823e-52,
+          "theirs": 7.6343414511804e-52
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "top_genes.csv",
+        "column": "padj",
+        "rows": 10,
+        "same": 7,
+        "share": 0.7,
+        "typical": 0.021546077298010374,
+        "worst": {
+          "row": "A330076C08Rik",
+          "ours": 3.32603366829218e-48,
+          "theirs": 3.0151831561437e-48
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "top_genes.csv",
+        "column": "list",
+        "ours": 10,
+        "theirs": 10,
+        "shared": 10,
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "state": "MATCH"
+      }
+    ],
+    "matplotlib": [
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "base_mean",
+        "rows": 27430,
+        "same": 27430,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "log2fc",
+        "rows": 27430,
+        "same": 20871,
+        "share": 0.760882245716369,
+        "typical": 0.00013662125472935525,
+        "worst": {
+          "row": "0610043K17Rik",
+          "ours": -0.0002571648302104954,
+          "theirs": 0.00001616705442770314
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "se",
+        "rows": 27430,
+        "same": 2186,
+        "share": 0.07969376594969012,
+        "typical": 0.0073093559032223,
+        "worst": {
+          "row": "LOC105244895",
+          "ours": 2.2830188130415325,
+          "theirs": 3.5170511779585154
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "stat",
+        "rows": 27430,
+        "same": 2248,
+        "share": 0.08195406489245352,
+        "typical": 0.006399427018106203,
+        "worst": {
+          "row": "0610043K17Rik",
+          "ours": -0.0010143293439442702,
+          "theirs": 0.0000644081788307689
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "pvalue",
+        "rows": 27430,
+        "same": 17679,
+        "share": 0.6445133065986146,
+        "typical": 0.012713402320816542,
+        "worst": {
+          "row": "Chil3",
+          "ours": 2.0577508639813392e-19,
+          "theirs": 4.129271556045361e-15
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "padj",
+        "rows": 27430,
+        "same": 17686,
+        "share": 0.6447685016405396,
+        "typical": 0.015858247720960405,
+        "worst": {
+          "row": "LOC102632599",
+          "ours": 0.8323568847805777,
+          "theirs": null
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "shrunk",
+        "rows": 27430,
+        "same": 9813,
+        "share": 0.35774699234414875,
+        "typical": 0.005020355229012769,
+        "worst": {
+          "row": "Epha4",
+          "ours": -0.00001280804128041159,
+          "theirs": 0.00001701354045041948
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "Day8vsDay0.csv",
+        "column": "list",
+        "ours": 7393,
+        "theirs": 7464,
+        "shared": 7386,
+        "rows": 7471,
+        "same": 7386,
+        "share": 0.9886226743407843,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "top_genes.csv",
+        "column": "base_mean",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_genes.csv",
+        "column": "log2fc",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0.0000025434110233845787,
+        "state": "MATCH"
+      },
+      {
+        "table": "top_genes.csv",
+        "column": "pvalue",
+        "rows": 10,
+        "same": 0,
+        "share": 0,
+        "typical": 0.4651046520817737,
+        "worst": {
+          "row": "A330076C08Rik",
+          "ours": 8.421404401296823e-52,
+          "theirs": 2.789095324508665e-52
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "top_genes.csv",
+        "column": "padj",
+        "rows": 10,
+        "same": 0,
+        "share": 0,
+        "typical": 0.44874672243736013,
+        "worst": {
+          "row": "A330076C08Rik",
+          "ours": 3.32603366829218e-48,
+          "theirs": 1.0768232198707206e-48
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "top_genes.csv",
+        "column": "list",
+        "ours": 10,
+        "theirs": 10,
+        "shared": 10,
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "dispersions.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dispersions.png"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-dispersions.png"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-dispersions.png"
+      }
+    },
+    "ma.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ma.png"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-ma.png"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-ma.png"
+      }
+    },
+    "ma_shrunk.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ma_shrunk.png"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-ma_shrunk.png"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-ma_shrunk.png"
+      }
+    },
+    "top_genes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/top_genes.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-top_genes.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-top_genes.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-15"
+  }
+}
