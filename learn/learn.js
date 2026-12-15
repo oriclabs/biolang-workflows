@@ -54,11 +54,20 @@ if (search) {
   const find = () => {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
+    // Single lessons are listed only for a search or a category; otherwise the courses stand for them.
+    const asking = words.length > 0 || category !== "";
     for (const item of document.querySelectorAll("[data-words]")) {
-      item.hidden = (category !== "" && item.dataset.category !== category) || !words.every((w) => item.dataset.words.includes(w));
+      item.hidden = (category !== "" && !item.dataset.category.split("|").includes(category)) || !words.every((w) => item.dataset.words.includes(w));
       if (!item.hidden) shown += 1;
     }
-    for (const part of document.querySelectorAll("main section")) part.hidden = !part.querySelector("[data-words]:not([hidden])");
+    // A long list shows its first few until asked for all, or until a search narrows it.
+    for (const list of document.querySelectorAll("[data-few]")) {
+      const few = Number(list.dataset.few), items = [...list.children].filter((i) => !i.hidden);
+      const cut = !asking && !list.dataset.all && items.length > few;
+      items.forEach((i, n) => { if (cut && n >= few) i.hidden = true; });
+      more.hidden = !cut;
+    }
+    for (const part of document.querySelectorAll("main section")) part.hidden = !part.querySelector("[data-words]:not([hidden])") || (part.dataset.results !== undefined && !asking);
     for (const f of filters) f.setAttribute("aria-pressed", String(f.dataset.filter === category));
     document.getElementById("none").hidden = shown > 0;
     // The address keeps the search, so that it can be shared.
@@ -67,6 +76,8 @@ if (search) {
     if (category) now.set("category", category);
     try { history.replaceState(null, "", `${now.size ? `?${now}` : location.pathname}`); } catch { /* opened from disk */ }
   };
+  const more = document.getElementById("more");
+  more?.addEventListener("click", () => { more.closest("section").querySelector("[data-few]").dataset.all = "yes"; find(); });
   for (const f of filters) f.addEventListener("click", () => { category = f.dataset.filter; find(); });
   document.getElementById("categories").hidden = document.getElementById("categories").dataset.few === "true" && !category;
   search.addEventListener("input", find);

@@ -76,7 +76,7 @@ function place(course, title, names, at) {
   const next = (i) => names[i] && `<a href="../${names[i].name}/index.html">${html(names[i].title)}</a>`;
   return {
     // Above the title: the course and its lessons in order, this one marked.
-    top: `<nav class="course" aria-label="The course this lesson is part of"><p>Lesson ${at + 1} of ${names.length} in the course <a href="ROOT/index.html#${course}">${html(title)}</a></p><ol>${names.map((n, i) => i === at
+    top: `<nav class="course" aria-label="The course this lesson is part of"><p>Lesson ${at + 1} of ${names.length} in the course <a href="../index.html">${html(title)}</a></p><ol>${names.map((n, i) => i === at
       ? `<li aria-current="page"><span>${html(n.title)}</span></li>` : `<li><a href="../${n.name}/index.html">${html(n.title)}</a></li>`).join("")}</ol></nav>`,
     end: `<nav class="pager" aria-label="Lessons of the course">${at > 0 ? `<p>Before: ${next(at - 1)}</p>` : ""}${at + 1 < names.length ? `<p>Next: ${next(at + 1)}</p>` : `<p>This is the last lesson of the course.</p>`}</nav>`,
   };
@@ -232,7 +232,20 @@ for (const course of readdirSync(courses)) {
   names.forEach(({ name }, at) => c.lessons.push(lesson(course, name, place(course, c.title, names, at))));
   made.push(c);
 }
-const row = (l, kind) => `<li data-category="${html(sorted(l).category)}" data-words="${html([l.title, l.summary, l.category, ...l.tags, ...(l.references ?? []).map((o) => o.tool), ...(l.names?.rows ?? []).flat(), ...(l.words ?? [])].join(" ").toLowerCase())}"><a href="${l.path}"><b>${html(l.title)}</b><span>${html(l.category)}</span><span>${kind}</span><span>${html(l.level)}</span><span>${l.time ?? `${l.minutes} min`}</span><i>${html(l.summary)}</i></a></li>`;
+/** About how long a course takes, from its lessons' minutes. */
+const duration = (minutes) => (minutes < 90 ? `${minutes} min` : `about ${Math.round(minutes / 30) / 2} hours`.replace(".5 hours", "½ hours"));
+const levels = (ls) => [...new Set(ls.map((l) => l.level))].join(" to ");
+// Each course has its own page: its lessons in order, and where it comes from.
+for (const c of made) {
+  const minutes = c.lessons.reduce((n, l) => n + l.minutes, 0), s = c.lessons[0]?.source;
+  write(`${c.id}/index.html`, page(`${c.title} - BioLang Learn`, c.summary, `<main><p class="up"><a href="../index.html">All courses and lessons</a></p><h1>${html(c.title)}</h1>
+<p class="lead">${html(c.summary)}</p><p class="meta">${c.lessons.length} lessons, ${duration(minutes)}, ${html(levels(c.lessons).toLowerCase())}.${s ? ` Follows <a href="${s.url}">${html(s.title)}</a> by the ${html(s.authors)}, <a href="${s.licenceUrl}">${html(s.licence)}</a>.` : ""}</p>
+<ol class="list steps">${c.lessons.map((l) => `<li><a href="${l.path.slice(c.id.length + 1)}"><b>${html(l.title)}</b><span>${l.minutes} min</span><i>${html(l.summary)}</i></a></li>`).join("")}</ol>
+${c.lessons[0] ? `<p><a href="${c.lessons[0].path.slice(c.id.length + 1)}">Start with lesson 1: ${html(c.lessons[0].title)}</a></p>` : ""}</main>`));
+  c.minutes = minutes;
+}
+const words = (l) => [l.title, l.summary, l.category, ...l.tags, ...(l.references ?? []).map((o) => o.tool), ...(l.names?.rows ?? []).flat(), ...(l.words ?? [])].join(" ").toLowerCase();
+const row = (l, kind) => `<li data-category="${html(sorted(l).category)}" data-words="${html(words(l))}"><a href="${l.path}"><b>${html(l.title)}</b><span>${html(l.category)}</span><span>${kind}</span><span>${html(l.level)}</span><span>${l.time ?? `${l.minutes} min`}</span><i>${html(l.summary)}</i></a></li>`;
 const listed = JSON.parse(read(here, "listed.json"));
 write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses in BioLang, Python, R and five more languages, checked against the original tools.", `<main><h1>Learn bioinformatics</h1>
 <p class="lead">Real analyses in BioLang, Python, R and five more languages, checked against the original tools.</p>
@@ -241,8 +254,9 @@ write("index.html", page("Learn bioinformatics - BioLang Learn", "Real analyses 
   categories.map((c) => [c, [...made.flatMap((m) => m.lessons), ...listed].filter((l) => l.category === c).length]).filter(([, n]) => n)
     .map(([c, n]) => `<button type="button" data-filter="${html(c)}" aria-pressed="false">${html(c)} (${n})</button>`).join("")}</p>
 <p>New here? <a href="https://www.biolang.dev/docs/tutorials/hello-genomics.html">Start with a first analysis</a>.</p>
-<section><h2>Courses</h2>${made.map((c) => `<section id="${c.id}"><h3>${html(c.title)}</h3><p>${html(c.summary)}</p><ol class="list">${c.lessons.map((l) => row(l, "Lesson")).join("")}</ol></section>`).join("")}</section>
-<section><h2>Tutorials, books and practice</h2><ul class="list">${listed.map((l) => row(l, l.type)).join("")}</ul></section>
+<section><h2>Courses</h2><p class="note">Each course is a series of lessons on one study, in order.</p><ul class="list">${made.map((c) => `<li id="${c.id}" data-category="${html([...new Set(c.lessons.map((l) => l.category))].join("|"))}" data-words="${html([c.title, c.summary, ...c.lessons.map(words)].join(" ").toLowerCase())}"><a href="${c.id}/index.html"><b>${html(c.title)}</b><span>${html(c.lessons[0]?.category ?? "")}</span><span>${c.lessons.length} lessons</span><span>${html(levels(c.lessons))}</span><span>${duration(c.minutes)}</span><i>${html(c.summary)}</i></a></li>`).join("")}</ul></section>
+<section id="lessons" data-results hidden><h2>Lessons</h2><ul class="list">${made.flatMap((c) => c.lessons.map((l) => row({ ...l, summary: `${l.summary} In the course ${c.title}.` }, "Lesson"))).join("")}</ul></section>
+<section><h2>Tutorials, books and practice</h2><ul class="list" data-few="8">${listed.map((l) => row(l, l.type)).join("")}</ul><p><button type="button" id="more" hidden>Show all ${listed.length}</button></p></section>
 <p id="none" hidden>Nothing found. Try another word, or look in the <a href="https://www.biolang.dev/docs/">documentation</a>.</p></main>`));
 cpSync(join(here, "design"), join(out, "design"), { recursive: true });
 for (const f of ["learn.css", "learn.js", "favicon.svg"]) copyFileSync(join(here, f), join(out, f));
