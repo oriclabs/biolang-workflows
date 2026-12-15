@@ -60,6 +60,11 @@
     "install": "install.packages(c(\"dplyr\", \"ggplot2\"))",
     "check": "Rscript -e \"packageVersion('ggplot2')\""
   },
+  "dplyr": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(\"dplyr\")",
+    "check": "Rscript -e \"packageVersion('dplyr')\""
+  },
   "chippeakanno": {
     "needs": "R 4.5 or later",
     "install": "install.packages(c(\"BiocManager\", \"dplyr\", \"UpSetR\"))\nBiocManager::install(\"ChIPpeakAnno\")",

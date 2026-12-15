@@ -1,0 +1,8 @@
+# 1. How many variants of SRR2584866 have a read depth (DP) of at least 10?
+let variants = read_csv("data/combined_tidy_vcf.csv")
+println(f"1. {variants |> filter(|v| v.sample_id == \"SRR2584866\" && v.DP >= 10) |> len()}")
+
+# 2. What is the mean mapping quality (MQ) of each sample, to one decimal, in the order of their names?
+let mq = variants |> group_by("sample_id") |> summarize(|id, rows| {sample_id: id, mean_MQ: mean(rows.MQ)})
+    |> sort_by(|s| s.sample_id) |> map(|s| f"{s.mean_MQ:.1f}")
+println(f"2. {mq |> join(\" \")}")

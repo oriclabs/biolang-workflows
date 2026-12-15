@@ -86,6 +86,7 @@ const how = {
   bioconductor: r(tool("DESEQ2_RSCRIPT", tool("RSCRIPT", "Rscript")), "DESeq2"),
   pydeseq2: python(tool("PYDESEQ2_PYTHON", "python"), "pydeseq2"),
   ggplot2: r(tool("RSCRIPT", "Rscript"), "ggplot2"),
+  dplyr: r(tool("RSCRIPT", "Rscript"), "dplyr"),
   chippeakanno: r(tool("RSCRIPT", "Rscript"), "ChIPpeakAnno"),
   matplotlib: python(tool("PYTHON", "python"), "matplotlib"),
 };

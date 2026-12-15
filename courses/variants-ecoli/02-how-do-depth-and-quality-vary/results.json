@@ -1,0 +1,1332 @@
+{
+  "schema": 1,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "46dc10ca4026316c",
+      "seconds": 0.2,
+      "output": "variants 801\ndeepest 79 at 627610\ncalls with MQ below 40: 34\nSRR2584863 19 SNPs 6 indels\nSRR2584866 675 SNPs 91 indels\nSRR2589044 6 SNPs 4 indels\nmost common depth about 9.4\nsaved indels.csv samples.csv and 17 plots",
+      "tables": "d83d90a57ea550bf"
+    },
+    "python": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "8c78505e02d420c7",
+      "seconds": 1.2,
+      "output": "variants 801\ndeepest 79 at 627610\ncalls with MQ below 40: 34\nSRR2584863 19 SNPs 6 indels\nSRR2584866 675 SNPs 91 indels\nSRR2589044 6 SNPs 4 indels\nmost common depth about 9.4\nsaved indels.csv samples.csv and 17 plots",
+      "tables": "77b0648664b2f933"
+    },
+    "r": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "e01ddeb737d2b616",
+      "seconds": 0.6,
+      "output": "variants 801\ndeepest 79 at 627610\ncalls with MQ below 40: 34\nSRR2584863 19 SNPs 6 indels\nSRR2584866 675 SNPs 91 indels\nSRR2589044 6 SNPs 4 indels\nmost common depth about 9.4\nsaved indels.csv samples.csv and 17 plots",
+      "tables": "5e217366ed45d92b"
+    },
+    "javascript": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "5c16882bc02c39cd",
+      "seconds": 1.1,
+      "output": "variants 801\ndeepest 79 at 627610\ncalls with MQ below 40: 34\nSRR2584863 19 SNPs 6 indels\nSRR2584866 675 SNPs 91 indels\nSRR2589044 6 SNPs 4 indels\nmost common depth about 9.4\nsaved indels.csv samples.csv and 17 plots",
+      "tables": "4d970f1e1fdd5440"
+    },
+    "dart": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "9aa0b10418bd0136",
+      "seconds": 5,
+      "output": "variants 801\ndeepest 79 at 627610\ncalls with MQ below 40: 34\nSRR2584863 19 SNPs 6 indels\nSRR2584866 675 SNPs 91 indels\nSRR2589044 6 SNPs 4 indels\nmost common depth about 9.4\nsaved indels.csv samples.csv and 17 plots",
+      "tables": "4d970f1e1fdd5440"
+    },
+    "dotnet": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "d82bbc787b3e90a5",
+      "seconds": 1.6,
+      "output": "variants 801\ndeepest 79 at 627610\ncalls with MQ below 40: 34\nSRR2584863 19 SNPs 6 indels\nSRR2584866 675 SNPs 91 indels\nSRR2589044 6 SNPs 4 indels\nmost common depth about 9.4\nsaved indels.csv samples.csv and 17 plots",
+      "tables": "4d970f1e1fdd5440"
+    },
+    "go": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "80ae065ab82bd59a",
+      "seconds": 0.5,
+      "output": "variants 801\ndeepest 79 at 627610\ncalls with MQ below 40: 34\nSRR2584863 19 SNPs 6 indels\nSRR2584866 675 SNPs 91 indels\nSRR2589044 6 SNPs 4 indels\nmost common depth about 9.4\nsaved indels.csv samples.csv and 17 plots",
+      "tables": "4d970f1e1fdd5440"
+    },
+    "c": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "fba853381c997471",
+      "seconds": 0.7,
+      "output": "variants 801\ndeepest 79 at 627610\ncalls with MQ below 40: 34\nSRR2584863 19 SNPs 6 indels\nSRR2584866 675 SNPs 91 indels\nSRR2589044 6 SNPs 4 indels\nmost common depth about 9.4\nsaved indels.csv samples.csv and 17 plots",
+      "tables": "4d970f1e1fdd5440"
+    },
+    "ggplot2": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "4.0.3",
+      "system": "win32 x64",
+      "inputs": "142840e155fb9ad2",
+      "seconds": 3,
+      "output": "variants 801\ndeepest 79 at 627610\ncalls with MQ below 40: 34\nSRR2584863 19 SNPs 6 indels\nSRR2584866 675 SNPs 91 indels\nSRR2589044 6 SNPs 4 indels\nmost common depth about 9.4\nsaved indels.csv samples.csv and 17 plots",
+      "tables": "5e217366ed45d92b"
+    },
+    "matplotlib": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "3.11.2",
+      "system": "win32 x64",
+      "inputs": "3fa2b876dbd31fab",
+      "seconds": 2.1,
+      "output": "variants 801\ndeepest 79 at 627610\ncalls with MQ below 40: 34\nSRR2584863 19 SNPs 6 indels\nSRR2584866 675 SNPs 91 indels\nSRR2589044 6 SNPs 4 indels\nmost common depth about 9.4\nsaved indels.csv samples.csv and 17 plots",
+      "tables": "77b0648664b2f933"
+    }
+  },
+  "comparisons": {
+    "python": [
+      {
+        "table": "indels.csv",
+        "column": "snps",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "indels.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_MQ",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_QUAL",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "r": [
+      {
+        "table": "indels.csv",
+        "column": "snps",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "indels.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_MQ",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.279795993804215e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_QUAL",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "javascript": [
+      {
+        "table": "indels.csv",
+        "column": "snps",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "indels.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_MQ",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_QUAL",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.6431366592614726e-16,
+        "state": "MATCH"
+      }
+    ],
+    "dart": [
+      {
+        "table": "indels.csv",
+        "column": "snps",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "indels.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_MQ",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_QUAL",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.6431366592614726e-16,
+        "state": "MATCH"
+      }
+    ],
+    "dotnet": [
+      {
+        "table": "indels.csv",
+        "column": "snps",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "indels.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_MQ",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_QUAL",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.6431366592614726e-16,
+        "state": "MATCH"
+      }
+    ],
+    "go": [
+      {
+        "table": "indels.csv",
+        "column": "snps",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "indels.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_MQ",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_QUAL",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.6431366592614726e-16,
+        "state": "MATCH"
+      }
+    ],
+    "c": [
+      {
+        "table": "indels.csv",
+        "column": "snps",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "indels.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_MQ",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_QUAL",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.6431366592614726e-16,
+        "state": "MATCH"
+      }
+    ],
+    "ggplot2": [
+      {
+        "table": "indels.csv",
+        "column": "snps",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "indels.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_MQ",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 1.279795993804215e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_QUAL",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "matplotlib": [
+      {
+        "table": "indels.csv",
+        "column": "snps",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "indels.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_MQ",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_QUAL",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "depth.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "depth.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "depth.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "depth.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "depth.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "depth.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "depth.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "depth.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-depth.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-depth.svg"
+      }
+    },
+    "depth_alpha.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth_alpha.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "depth_alpha.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "depth_alpha.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "depth_alpha.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "depth_alpha.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "depth_alpha.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "depth_alpha.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "depth_alpha.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-depth_alpha.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-depth_alpha.svg"
+      }
+    },
+    "depth_blue.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth_blue.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "depth_blue.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "depth_blue.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "depth_blue.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "depth_blue.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "depth_blue.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "depth_blue.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "depth_blue.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-depth_blue.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-depth_blue.svg"
+      }
+    },
+    "depth_samples.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth_samples.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "depth_samples.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "depth_samples.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "depth_samples.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "depth_samples.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "depth_samples.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "depth_samples.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "depth_samples.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-depth_samples.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-depth_samples.svg"
+      }
+    },
+    "depth_lines.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth_lines.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "depth_lines.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "depth_lines.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "depth_lines.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "depth_lines.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "depth_lines.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "depth_lines.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "depth_lines.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-depth_lines.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-depth_lines.svg"
+      }
+    },
+    "depth_labels.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth_labels.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "depth_labels.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "depth_labels.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "depth_labels.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "depth_labels.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "depth_labels.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "depth_labels.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "depth_labels.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-depth_labels.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-depth_labels.svg"
+      }
+    },
+    "depth_title.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth_title.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "depth_title.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "depth_title.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "depth_title.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "depth_title.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "depth_title.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "depth_title.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "depth_title.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-depth_title.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-depth_title.svg"
+      }
+    },
+    "quality.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/quality.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "quality.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "quality.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "quality.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "quality.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "quality.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "quality.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "quality.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-quality.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-quality.svg"
+      }
+    },
+    "depth_font.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth_font.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "depth_font.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "depth_font.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "depth_font.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "depth_font.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "depth_font.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "depth_font.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "depth_font.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-depth_font.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-depth_font.svg"
+      }
+    },
+    "quality_columns.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/quality_columns.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "quality_columns.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "quality_columns.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "quality_columns.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "quality_columns.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "quality_columns.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "quality_columns.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "quality_columns.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-quality_columns.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-quality_columns.svg"
+      }
+    },
+    "quality_rows.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/quality_rows.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "quality_rows.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "quality_rows.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "quality_rows.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "quality_rows.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "quality_rows.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "quality_rows.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "quality_rows.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-quality_rows.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-quality_rows.svg"
+      }
+    },
+    "quality_white.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/quality_white.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "quality_white.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "quality_white.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "quality_white.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "quality_white.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "quality_white.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "quality_white.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "quality_white.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-quality_white.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-quality_white.svg"
+      }
+    },
+    "qual_rows.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/qual_rows.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "qual_rows.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "qual_rows.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "qual_rows.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "qual_rows.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "qual_rows.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "qual_rows.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "qual_rows.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-qual_rows.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-qual_rows.svg"
+      }
+    },
+    "indels.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/indels.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "indels.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "indels.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "indels.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "indels.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "indels.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "indels.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "indels.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-indels.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-indels.svg"
+      }
+    },
+    "indels_outline.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/indels_outline.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "indels_outline.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "indels_outline.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "indels_outline.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "indels_outline.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "indels_outline.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "indels_outline.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "indels_outline.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-indels_outline.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-indels_outline.svg"
+      }
+    },
+    "depth_density.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth_density.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "depth_density.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "depth_density.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "depth_density.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "depth_density.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "depth_density.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "depth_density.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "depth_density.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-depth_density.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-depth_density.svg"
+      }
+    },
+    "depth_density_samples.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/depth_density_samples.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "depth_density_samples.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "depth_density_samples.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "depth_density_samples.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "depth_density_samples.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "depth_density_samples.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "depth_density_samples.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "depth_density_samples.svg"
+      },
+      "ggplot2": {
+        "state": "SAVED",
+        "file": "figures/ggplot2-depth_density_samples.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-depth_density_samples.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-15"
+  }
+}
