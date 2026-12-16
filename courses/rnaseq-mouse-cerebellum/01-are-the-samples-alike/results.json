@@ -3,10 +3,10 @@
   "runs": {
     "biolang": {
       "state": "RAN",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "version": "1.9.1",
       "system": "win32 x64",
-      "inputs": "f7b85ba1eaf4e6f5",
+      "inputs": "542bfde486da4f6c",
       "seconds": 6.7,
       "output": "genes 41786 samples 22\nevery sample has counts: true\ngenes with more than 5 reads: 27430\nmore than 10: 25736, more than 20: 23860\n  C_region: 14\n  J_segment: 14\n  V_segment: 22\n  exon: 1765\n  mRNA: 16859\n  misc_RNA: 1539\n  ncRNA: 6789\n  precursor_RNA: 362\n  rRNA: 2\n  tRNA: 64\nlibrary sizes from 31.6 to 43.4 million\nsize factors 0.9094 0.8566 1.0423 1.1065 1.1185 1.0160 0.9792 0.9150 0.9311 1.2171 1.0834 0.9291 0.9351 1.1545 1.0003 1.1344 0.8756 1.0435 1.1337 0.8850 0.9341 1.0079\nsamples whose nearest is of their own group: 14 of 22\nPC1 37.2% PC2 25.9% of the variance\nraw counts: PC1 39.9% PC2 23.0%\nsaved samples.csv, gene_types.csv and the plots",
       "tables": "8eda5efab4716e1e"
@@ -41,21 +41,21 @@
     },
     "bioconductor": {
       "state": "RAN",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "version": "1.50.2",
       "system": "win32 x64",
-      "inputs": "5a6fc72630decc4b",
-      "seconds": 8.2,
+      "inputs": "df0e5aced138af58",
+      "seconds": 11.6,
       "output": "genes 41786 samples 22\nevery sample has counts: true\ngenes with more than 5 reads: 27430\nmore than 10: 25736, more than 20: 23860\n  C_region: 14\n  exon: 1765\n  J_segment: 14\n  misc_RNA: 1539\n  mRNA: 16859\n  ncRNA: 6789\n  precursor_RNA: 362\n  rRNA: 2\n  tRNA: 64\n  V_segment: 22\nlibrary sizes from 31.6 to 43.4 million\nsize factors 0.9094 0.8566 1.0423 1.1065 1.1185 1.0160 0.9792 0.9150 0.9311 1.2171 1.0834 0.9291 0.9351 1.1545 1.0003 1.1344 0.8756 1.0435 1.1337 0.8850 0.9341 1.0079 \nsamples whose nearest is of their own group: 14 of 22\nPC1 37.2% PC2 25.9% of the variance\nraw counts: PC1 39.9% PC2 23.0%\nsaved samples.csv, gene_types.csv and the plots",
       "tables": "dcddcd92b85e220f"
     },
     "matplotlib": {
       "state": "RAN",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "version": "3.11.2",
       "system": "win32 x64",
-      "inputs": "a6cbd1bf4cf28f35",
-      "seconds": 28.1,
+      "inputs": "615eca5739510454",
+      "seconds": 30.5,
       "output": "genes 41786 samples 22\nevery sample has counts: true\ngenes with more than 5 reads: 27430\nmore than 10: 25736, more than 20: 23860\n  C_region: 14\n  J_segment: 14\n  V_segment: 22\n  exon: 1765\n  mRNA: 16859\n  misc_RNA: 1539\n  ncRNA: 6789\n  precursor_RNA: 362\n  rRNA: 2\n  tRNA: 64\nlibrary sizes from 31.6 to 43.4 million\nsize factors 0.9094 0.8566 1.0423 1.1065 1.1185 1.0160 0.9792 0.9150 0.9311 1.2171 1.0834 0.9291 0.9351 1.1545 1.0003 1.1344 0.8756 1.0435 1.1337 0.8850 0.9341 1.0079\nsamples whose nearest is of their own group: 15 of 22\nPC1 37.5% PC2 24.3% of the variance\nraw counts: PC1 39.9% PC2 23.0%\nsaved samples.csv, gene_types.csv and the plots",
       "tables": "2cf4c15fdbd6e880"
     }
@@ -335,6 +335,6 @@
   "proof": null,
   "exercises": {
     "state": "MATCH",
-    "date": "2026-12-15"
+    "date": "2026-12-16"
   }
 }

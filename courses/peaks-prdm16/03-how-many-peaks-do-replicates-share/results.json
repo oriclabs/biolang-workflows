@@ -3,101 +3,101 @@
   "runs": {
     "biolang": {
       "state": "RAN",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "version": "1.9.1",
       "system": "win32 x64",
-      "inputs": "af9672ae83d5cddc",
-      "seconds": 2.2,
+      "inputs": "35fb1bdbcb4ef914",
+      "seconds": 2.3,
       "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
       "tables": "8be9b000db8cc74d"
     },
     "python": {
       "state": "RAN",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "version": "1.9.1",
       "system": "win32 x64",
-      "inputs": "29c12611b33fe93d",
-      "seconds": 2.2,
+      "inputs": "743689adfa3b4e9b",
+      "seconds": 3.6,
       "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
       "tables": "8be9b000db8cc74d"
     },
     "r": {
       "state": "RAN",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "version": "1.9.1",
       "system": "win32 x64",
-      "inputs": "5c1feafdca8d27a6",
-      "seconds": 2.8,
+      "inputs": "7ff23501a9a8f2ff",
+      "seconds": 7,
       "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
       "tables": "8be9b000db8cc74d"
     },
     "javascript": {
       "state": "RAN",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "version": "1.9.1",
       "system": "win32 x64",
-      "inputs": "b07c59da1ff7d39a",
-      "seconds": 1.2,
+      "inputs": "77b6011449688184",
+      "seconds": 1.6,
       "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
       "tables": "8be9b000db8cc74d"
     },
     "dart": {
       "state": "RAN",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "version": "1.9.1",
       "system": "win32 x64",
-      "inputs": "84ee5f34c1de90ea",
-      "seconds": 10.1,
+      "inputs": "ed369e01a8510bf2",
+      "seconds": 15.3,
       "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
       "tables": "8be9b000db8cc74d"
     },
     "dotnet": {
       "state": "RAN",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "version": "1.10.0",
       "system": "win32 x64",
-      "inputs": "ffd3ad86c2d61114",
-      "seconds": 13.3,
+      "inputs": "38f5a3a89c7dacb1",
+      "seconds": 21.2,
       "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
       "tables": "8be9b000db8cc74d"
     },
     "go": {
       "state": "RAN",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "version": "1.10.0",
       "system": "win32 x64",
-      "inputs": "9622dffe7846d2fc",
-      "seconds": 7,
+      "inputs": "376a3c8d7ff23eca",
+      "seconds": 9.7,
       "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
       "tables": "8be9b000db8cc74d"
     },
     "c": {
       "state": "RAN",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "version": "1.10.0",
       "system": "win32 x64",
-      "inputs": "3671c3a520c243e7",
-      "seconds": 14.1,
+      "inputs": "2451b31db7384915",
+      "seconds": 17.2,
       "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
       "tables": "8be9b000db8cc74d"
     },
     "chippeakanno": {
       "state": "RAN",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "version": "3.44.0",
       "system": "win32 x64",
-      "inputs": "81e0fde7ed52d6aa",
-      "seconds": 31.2,
+      "inputs": "2186cd427db432f3",
+      "seconds": 43,
       "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
       "tables": "34a8aea1428013d1"
     },
     "matplotlib": {
       "state": "RAN",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "version": "3.11.2",
       "system": "win32 x64",
-      "inputs": "58c6f5ca9f796639",
-      "seconds": 2.8,
+      "inputs": "0fcc112e0f0d5691",
+      "seconds": 6.5,
       "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
       "tables": "8be9b000db8cc74d"
     }
@@ -598,6 +598,6 @@
   "proof": null,
   "exercises": {
     "state": "MATCH",
-    "date": "2026-12-15"
+    "date": "2026-12-16"
   }
 }
