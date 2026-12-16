@@ -1,0 +1,252 @@
+{
+  "schema": 3,
+  "id": "variants-which-variants-did-each-sample-get",
+  "type": "lesson",
+  "title": "Which variants did each sample get?",
+  "summary": "Read a table of variant calls in three E. coli samples, count the bases the SNPs change to, filter the calls by quality and sum up each sample.",
+  "category": "Variants",
+  "tags": [
+    "variants",
+    "VCF",
+    "tables",
+    "bar plot",
+    "E. coli"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": [
+    "What a table of rows and columns is"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "variants-ecoli",
+    "title": "Variant calls: tables and plots",
+    "order": 1
+  },
+  "source": {
+    "title": "Data Analysis and Visualization with R for Genomics",
+    "authors": "Data Carpentry",
+    "url": "https://datacarpentry.github.io/genomics-r-intro/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps follow the course's episodes on factors and data frames and on dplyr; the R reference is the course's own code. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/combined_tidy_vcf.csv",
+      "title": "Variant calls of three E. coli samples, one row per variant (the course's file)",
+      "url": "https://raw.githubusercontent.com/datacarpentry/genomics-r-intro/main/episodes/data/combined_tidy_vcf.csv",
+      "page": "https://datacarpentry.github.io/genomics-r-intro/03-basics-factors-dataframes.html",
+      "bytes": 172202,
+      "sha256": "af55d5614bda36379f857120c8fcd17c23a526bc5d022c3b0270529e96d41985"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "dplyr",
+      "name": "R",
+      "tool": "base R graphics and dplyr",
+      "file": "reference/dplyr.R",
+      "run": "Rscript dplyr.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "differences": []
+    },
+    {
+      "id": "matplotlib",
+      "name": "Python reference",
+      "tool": "pandas and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "The bars are drawn with matplotlib as R's plot() of a factor draws them.",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "R Basics continued - factors and data frames",
+      "url": "https://github.com/datacarpentry/genomics-r-intro/blob/main/episodes/03-basics-factors-dataframes.Rmd"
+    },
+    {
+      "title": "Data Wrangling and Analyses with Tidyverse",
+      "url": "https://github.com/datacarpentry/genomics-r-intro/blob/main/episodes/05-dplyr.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "R and dplyr",
+      "pandas"
+    ],
+    "rows": [
+      [
+        "Read a CSV file",
+        "read_csv(file)",
+        "read.csv(file)",
+        "pd.read_csv(file)"
+      ],
+      [
+        "Count the rows of each value",
+        "count_by(\"ALT\")",
+        "summary(factor(x))",
+        "value_counts()"
+      ],
+      [
+        "Bars of the counts",
+        "layered_plot(t, {x: \"ALT\", layers: [{geom: \"bar\"}]})",
+        "plot(factor(x))",
+        "plt.bar(...)"
+      ],
+      [
+        "Keep the rows that pass a test",
+        "filter(|v| v.QUAL >= 100)",
+        "filter(variants, QUAL >= 100)",
+        "variants[variants[\"QUAL\"] >= 100]"
+      ],
+      [
+        "Add a column",
+        "mutate(\"POLPROB\", |v| ...)",
+        "mutate(POLPROB = ...)",
+        "assign(POLPROB=...)"
+      ],
+      [
+        "Sum up groups",
+        "group_by(\"sample_id\") |> summarize(...)",
+        "group_by(sample_id) %>% summarize(...)",
+        "groupby(\"sample_id\").agg(...)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "alt_bases.csv",
+      "rows": "bases",
+      "what": "SNPs that change to each base",
+      "columns": [
+        "count"
+      ]
+    },
+    {
+      "file": "samples.csv",
+      "rows": "samples",
+      "what": "Variants, indels and read depth of each sample",
+      "columns": [
+        "variants",
+        "indels",
+        "mean_DP",
+        "median_DP",
+        "min_DP",
+        "max_DP"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "snps.svg",
+      "what": "SNPs that change to each base",
+      "step": "Which bases do the SNPs change to?",
+      "references": {
+        "dplyr": "snps.svg",
+        "matplotlib": "snps.svg"
+      },
+      "numbers": "alt_bases.csv"
+    },
+    {
+      "file": "snps_ordered.svg",
+      "what": "The same, from the rarest base to the commonest",
+      "step": "Which bases do the SNPs change to?",
+      "references": {
+        "dplyr": "snps_ordered.svg",
+        "matplotlib": "snps_ordered.svg"
+      },
+      "numbers": "alt_bases.csv"
+    }
+  ],
+  "columns": {
+    "base": "Base",
+    "count": "SNPs",
+    "sample_id": "Sample",
+    "variants": "Variants",
+    "indels": "Indels",
+    "mean_DP": "Mean depth",
+    "median_DP": "Median depth",
+    "min_DP": "Least depth",
+    "max_DP": "Most depth"
+  },
+  "checks": [
+    {
+      "what": "Variants",
+      "pattern": "variants (\\d+) columns"
+    },
+    {
+      "what": "Calls of SRR2584863 with QUAL of 100 or more",
+      "pattern": "QUAL >= 100: (\\d+)"
+    },
+    {
+      "what": "SNPs between 1 and 2 Mb with QUAL above 200",
+      "pattern": "QUAL > 200: (\\d+)"
+    },
+    {
+      "what": "Indels",
+      "pattern": "indels (\\d+)\\n"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "414",
+      "55.5 58.3 59.2"
+    ]
+  }
+}

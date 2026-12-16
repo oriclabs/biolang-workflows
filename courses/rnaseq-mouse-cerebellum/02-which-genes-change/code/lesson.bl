@@ -1,0 +1,92 @@
+# Which genes change? Read counts of mouse cerebellum before and 4 and 8 days
+# after influenza infection, tested gene by gene with DESeq2's model.
+#
+# Study GSE96870: 22 samples, female and male mice at day 0, 4 and 8.
+
+let counts_all = read_csv("data/GSE96870_counts_cerebellum.csv")
+let samples = read_csv("data/GSE96870_coldata_cerebellum.csv")
+let genes_info = read_tsv("data/GSE96870_rowranges.tsv")
+
+# Put the samples in order and leave out genes with too few reads.
+# As in the last lesson: grouped by sex and day, and a gene needs more than 5
+# reads over all 22 samples.
+let groups = ["Female_Day0", "Male_Day0", "Female_Day4", "Male_Day4", "Female_Day8", "Male_Day8"]
+let info = samples
+    |> mutate("Label", |s| f"{s.sex}_{s.time}_{s.mouse}")
+    |> mutate("Group", |s| f"{s.sex}_{s.time}")
+    |> mutate("rank", |s| index_of(groups, s.Group))
+    |> sort_by(|s| s.rank)
+let names = info.sample
+let counts = counts_all |> filter(|g| sum(names |> map(|s| g[s])) > 5) |> select("gene", ...names)
+println(f"genes {len(counts)} samples {len(names)}")
+
+# Fit the model.
+# The design ~ sex + time: one coefficient for male against female, and one
+# each for day 4 and day 8 against day 0. The fit works out the size factors,
+# each gene's dispersion, and shrinks the dispersions towards a trend.
+let design = model_matrix(info, "~ sex + time", {rows: "sample", reference: {sex: "Female", time: "Day0"}})
+println(f"coefficients {colnames(design)}")
+let fit = nb_fit(counts, design)
+save_png(dispersion_plot(fit, {width: 700, height: 700}), "dispersions.png")
+
+# Test day 8 against day 0.
+# A Wald test of the day 8 coefficient. The model holds sex, so the change is
+# the one seen in both sexes.
+let show = |name, s| println(f"{name}: up {s.up} down {s.down} outliers {s.outliers} low mean {s.low_mean}")
+let day8 = nb_test(fit, "timeDay8", {alpha: 0.1})
+show("day 8 against day 0", day8.summary)
+let top = day8.results |> filter(|g| g.pvalue != nil) |> sort_by(|g| g.pvalue) |> head(6)
+top |> each(|g| println(f"  {g.gene} mean {round(g.base_mean, 1)} log2fc {round(g.log2fc, 3)} p {g.pvalue:.3e}"))
+
+# Test male against female.
+# The same fit answers it: only the coefficient changes.
+show("male against female", nb_test(fit, "sexMale", {alpha: 0.1}).summary)
+
+# Leave out no genes before the adjustment.
+# By default genes with a low mean are left out of the adjustment of the
+# p-values when that finds more genes.
+show("day 8, nothing left out", nb_test(fit, "timeDay8", {alpha: 0.1, filter: false}).summary)
+
+# Draw the changes against the mean.
+# plotMA: the log fold change of each gene against its mean, the genes found in
+# blue. Then the same with the changes shrunk: genes with few reads tell little,
+# so their changes shrink towards 0.
+let shrunk = nb_shrink(fit, "timeDay8")
+let genes = day8.results |> bind_cols(shrunk.results |> select("log2fc") |> rename("log2fc", "shrunk"))
+# plotMA's y range: 1.1 times the 99th percentile of the sizes of the changes.
+let ma = |column| {
+    let sizes = genes |> filter(|g| g[column] != nil) |> map(|g| abs(g[column]))
+    let edge = quantile(sizes, 0.99) * 1.1
+    ma_plot(genes, {a: "base_mean", m: column, alpha: 0.1, x_scale: "log10", y_limits: [0 - edge, edge], title: "",
+        xlabel: "mean of normalized counts", ylabel: "log fold change", width: 700, height: 700})
+}
+save_png(ma("log2fc"), "ma.png")
+save_png(ma("shrunk"), "ma_shrunk.png")
+
+# Draw the ten genes that change most surely.
+# Their vst levels, each gene scaled to mean 0 and standard deviation 1, the
+# genes clustered and the samples in their order.
+let ten = genes |> filter(|g| g.pvalue != nil) |> sort_by(|g| g.pvalue) |> head(10)
+let level = vst(counts, {nsub: 1000}) |> to_table()
+let scaled = ten.gene |> map(|g| {
+    let r = level |> filter(|r| r.name == g) |> first()
+    let v = names |> map(|s| r[s])
+    let m = mean(v)
+    let sd = stdev(v)
+    v |> map(|x| (x - m) / sd)
+})
+save_svg(clustered_heatmap(matrix(scaled), {order: "hierarchical", distance: "euclidean", linkage: "complete",
+    dendrogram: "rows", style: "complexheatmap", column_order: info.Label, annotation_order: ["time", "sex"],
+    row_labels: ten.gene, col_labels: info.Label, legend_title: "scaled vst",
+    column_annotations: {time: info.time, sex: info.sex},
+    annotation_colors: {time: {Day0: "#E69F00", Day4: "#56B4E9", Day8: "#009E73"}, sex: {Female: "#CC79A7", Male: "#0072B2"}},
+    width: 700, height: 700}), "top_genes.svg")
+
+# Save the results.
+# Each gene's test with where it lies and what it is.
+let place = genes_info |> select("gene", "seqnames", "start", "end", "strand", "ENTREZID", "product", "gbkey")
+let out = genes |> select("gene", "base_mean", "log2fc", "se", "stat", "pvalue", "padj", "shrunk")
+    |> left_join(place, "gene")
+write_csv(out, "Day8vsDay0.csv")
+write_csv(ten |> select("gene", "base_mean", "log2fc", "pvalue", "padj"), "top_genes.csv")
+println("saved Day8vsDay0.csv, top_genes.csv and the plots")

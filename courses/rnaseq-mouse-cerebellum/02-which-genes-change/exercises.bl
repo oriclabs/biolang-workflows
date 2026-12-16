@@ -1,0 +1,22 @@
+# Exercises: run from the lesson's folder, with its data/ beside this file.
+let counts_all = read_csv("data/GSE96870_counts_cerebellum.csv")
+let samples = read_csv("data/GSE96870_coldata_cerebellum.csv")
+let names = samples.sample
+let counts = counts_all |> filter(|g| sum(names |> map(|s| g[s])) > 5) |> select("gene", ...names)
+let design = model_matrix(samples, "~ sex + time", {rows: "sample", reference: {sex: "Female", time: "Day0"}})
+let fit = nb_fit(counts, design)
+
+# 1. Which gene changes most surely between day 0 and day 4 (the smallest p-value)?
+let day4 = nb_test(fit, "timeDay4", {alpha: 0.1}).results |> filter(|g| g.pvalue != nil) |> sort_by(|g| g.pvalue)
+println(f"1. {first(day4).gene}")
+
+# 2. About how many genes differ between day 8 and day 4 (adjusted p-value below 0.1),
+#    to the nearest hundred? Compare the two day coefficients: timeDay8 minus timeDay4.
+let late = nb_test(fit, {timeDay8: 1, timeDay4: -1}, {alpha: 0.1}).summary
+println(f"2. {round((late.up + late.down) / 100.0) * 100}")
+
+# 3. Of the genes found for day 8 against day 0, how many change more than two-fold
+#    (an absolute log2 fold change above 1)?
+let found = nb_test(fit, "timeDay8", {alpha: 0.1}).results
+    |> filter(|g| g.padj != nil and g.padj < 0.1 and abs(g.log2fc) > 1)
+println(f"3. {len(found)}")

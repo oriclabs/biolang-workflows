@@ -1,0 +1,154 @@
+# Are the samples alike? Read counts of mouse cerebellum, before and 4 and 8
+# days after influenza infection, looked at before any test.
+#
+# Study GSE96870: 22 samples, female and male mice at day 0, 4 and 8.
+
+let counts_all = read_csv("data/GSE96870_counts_cerebellum.csv")
+let samples = read_csv("data/GSE96870_coldata_cerebellum.csv")
+let genes_info = read_tsv("data/GSE96870_rowranges.tsv")
+println(f"genes {len(counts_all)} samples {len(samples)}")
+
+# Put the samples in order and name them.
+# The course orders them by group, female before male, day 0 to day 8, and
+# names each by sex, day and mouse.
+let groups = ["Female_Day0", "Male_Day0", "Female_Day4", "Male_Day4", "Female_Day8", "Male_Day8"]
+let info = samples
+    |> mutate("Label", |s| f"{s.sex}_{s.time}_{s.mouse}")
+    |> mutate("Group", |s| f"{s.sex}_{s.time}")
+    |> mutate("rank", |s| index_of(groups, s.Group))
+    |> sort_by(|s| s.rank)
+let names = info.sample
+let labels = info.Label
+println(f"every sample has counts: {names |> all(|s| contains(columns(counts_all), s))}")
+
+# Leave out genes with too few reads.
+# A gene needs more than 5 reads over all 22 samples.
+let total = |g| sum(names |> map(|s| g[s]))
+let counts = counts_all |> filter(|g| total(g) > 5) |> select("gene", ...names)
+println(f"genes with more than 5 reads: {len(counts)}")
+println(f"more than 10: {counts_all |> filter(|g| total(g) > 10) |> len()}, more than 20: {counts_all |> filter(|g| total(g) > 20) |> len()}")
+let kinds = counts |> inner_join(genes_info |> select("gene", "gbkey"), "gene")
+    |> group_by("gbkey") |> summarize(|key, rows| {gbkey: key, genes: len(rows)})
+kinds |> each(|k| println(f"  {k.gbkey}: {k.genes}"))
+
+# Compare the library sizes.
+# The reads counted in each sample, in millions, coloured by group.
+let m = matrix_from_table(counts, names)
+let lib = col_sums(m)
+let size_of = |s| lib[index_of(names, s)]
+let by_sample = info |> mutate("libSize", |s| size_of(s.sample) / 1000000.0)
+save_svg(layered_plot(by_sample, {x: "Label", y: "libSize", fill_by: "Group", x_levels: labels, color_levels: groups,
+    legend_title: "Group", layers: [{geom: "col"}], theme: "bw", xlabel: "Sample", ylabel: "Total count in millions",
+    x_tick_angle: 45, x_tick_hjust: 1, x_tick_vjust: 1, width: 700, height: 700}), "lib_size.svg")
+println(f"library sizes from {min(lib) / 1000000.0:.1f} to {max(lib) / 1000000.0:.1f} million")
+
+# Work out the size factors.
+# DESeq2's median of ratios: each sample against the geometric mean of every gene.
+let factors = size_factors(counts)
+let factor_of = |s| factors[index_of(names, s)]
+println("size factors " + (factors |> map(|f| f"{f:.4f}") |> join(" ")))
+let sized = info |> mutate("libSize", |s| size_of(s.sample)) |> mutate("sizeFactor", |s| factor_of(s.sample))
+save_svg(layered_plot(sized, {x: "libSize", y: "sizeFactor", color_by: "Group", color_levels: groups,
+    layers: [{geom: "point", size: 5}], theme: "bw", minor_grid: true, xlabel: "Library size", ylabel: "Size factor",
+    width: 700, height: 700}), "size_factors.svg")
+
+# See how the spread grows with the mean.
+# meanSdPlot of vsn: each gene's standard deviation over the samples against
+# its mean, counted in hexagons, with the running median in red.
+fn mean_sd(values, file) {
+    let genes = values |> map(|g| {
+        let v = names |> map(|s| g[s])
+        {mean: mean(v), sd: stdev(v)}
+    }) |> table()
+    # The running median: genes ranked by mean, the median sd in windows of
+    # a tenth of them, every fortieth.
+    let ranked_sd = (genes |> sort_by(|g| g.mean)).sd
+    let n = len(genes)
+    let line = range(1, 40) |> map(|i| {
+        let mid = i * 0.025
+        let window = range(0, n) |> filter(|k| abs((k + 1) / n - mid) <= 0.05) |> map(|k| ranked_sd[k])
+        {mean: quantile(genes.mean, mid), sd: median(window)}
+    }) |> table()
+    save_svg(layered_plot(genes, {x: "mean", y: "sd", fill_scale: "log",
+        layers: [{geom: "hex", bins: 50}, {geom: "line", data: line, color: "red"}], width: 700, height: 700}), file)
+}
+mean_sd(counts, "mean_sd_raw.svg")
+# The variance stabilising transformation evens the spread out, as DESeq2's
+# vst() with its 1000 spread genes.
+let level = vst(counts, {nsub: 1000}) |> to_table()
+mean_sd(level, "mean_sd_vst.svg")
+
+# Measure how far apart the samples are.
+# Euclidean distances between the samples' transformed levels, clustered.
+let by_level = matrix_from_table(level, names) |> transpose()
+let apart = dist_matrix(by_level, "euclidean")
+let blues = ["#F7FBFF", "#DEEBF7", "#C6DBEF", "#9ECAE1", "#6BAED6", "#4292C6", "#2171B5", "#08519C", "#08306B"]
+save_svg(clustered_heatmap(apart, {order: "hierarchical", distance: "given", linkage: "complete", style: "complexheatmap",
+    row_labels: labels, col_labels: labels, colors: blues, legend_title: "Euclidean\ndistance",
+    column_annotations: {sex: info.sex, time: info.time}, annotation_order: ["sex", "time"], annotation_side: "bottom",
+    annotation_colors: {sex: {Female: "red", Male: "blue"}, time: {Day0: "yellow", Day4: "forestgreen", Day8: "#A020F0"}},
+    width: 700, height: 700}), "distances.svg")
+let nearest = range(0, len(names)) |> map(|i| {
+    let others = range(0, len(names)) |> filter(|j| j != i)
+    let j = others |> sort_by(|j| matrix_at(apart, i, j)) |> first()
+    {sample: labels[i], nearest: labels[j], same: info.Group[i] == info.Group[j]}
+})
+let same_group = nearest |> filter(|p| p.same) |> len()
+println(f"samples whose nearest is of their own group: {same_group} of {len(names)}")
+
+# Find the main directions of variation.
+# PCA of the 500 genes whose levels vary most, centred, as DESeq2's plotPCA.
+fn top_pca(values) {
+    let top = values
+        |> mutate("spread", |g| variance(names |> map(|s| g[s])))
+        |> sort_by(|g| 0 - g.spread) |> head(500)
+    matrix_from_table(top, names) |> transpose() |> pca(2)
+}
+# A component's sign means nothing: turn each so Female_Day0_9 lies below
+# and left, as in the course.
+fn places_of(p) {
+    let first = index_of(labels, "Female_Day0_9")
+    let turn = |c| if p.scores[first][c] > 0 { -1.0 } else { 1.0 }
+    info |> mutate("libSize", |s| size_of(s.sample) / 1000000.0)
+        |> mutate("PC1", |s| p.scores[index_of(names, s.sample)][0] * turn(0))
+        |> mutate("PC2", |s| p.scores[index_of(names, s.sample)][1] * turn(1))
+}
+let p = top_pca(level)
+let share = p.explained_variance_ratio
+let pct = |x| round(x * 100)
+println(f"PC1 {share[0] * 100:.1f}% PC2 {share[1] * 100:.1f}% of the variance")
+let places = places_of(p)
+let axes = {xlabel: f"PC1: {pct(share[0])}% variance", ylabel: f"PC2: {pct(share[1])}% variance",
+    theme: "minimal", minor_grid: true, coord_fixed: true, layers: [{geom: "point", size: 5}], width: 700, height: 700}
+save_svg(layered_plot(places, {x: "PC1", y: "PC2", color_by: "sex", shape_by: "time",
+    palette: {Male: "blue", Female: "red"}, ...axes}), "pca.svg")
+# The exercise: the groups renamed sampleA to sampleF and the days shuffled,
+# as if each "sample" were one donor measured at several times.
+let shuffle = [9, 4, 7, 1, 2, 22, 12, 3, 18, 10, 6, 21, 17, 20, 19, 13, 14, 5, 11, 16, 8, 15]
+let letters = ["sampleA", "sampleB", "sampleC", "sampleD", "sampleE", "sampleF"]
+let days = places.time
+let exercise = places
+    |> mutate("sample", |s| letters[index_of(groups, s.Group)])
+    |> mutate("time", |s| days[shuffle[index_of(labels, s.Label)] - 1])
+save_svg(layered_plot(exercise, {x: "PC1", y: "PC2", color_by: "sample", shape_by: "time", ...axes}), "pca_exercise.svg")
+
+# Colour the samples by library size.
+# On the transformed levels the library size does not line up with the
+# components; on the raw counts it is the first one.
+save_svg(layered_plot(places, {x: "PC1", y: "PC2", color_by: "libSize", palette: "viridis",
+    legend_title: "Total count in millions", ...axes}), "pca_lib.svg")
+let raw = top_pca(counts)
+let raw_share = raw.explained_variance_ratio
+println(f"raw counts: PC1 {raw_share[0] * 100:.1f}% PC2 {raw_share[1] * 100:.1f}%")
+let raw_places = places_of(raw)
+save_svg(layered_plot(raw_places, {x: "PC1", y: "PC2", color_by: "libSize", palette: "viridis",
+    legend_title: "Total count in millions", ...axes,
+    xlabel: f"PC1: {pct(raw_share[0])}% variance", ylabel: f"PC2: {pct(raw_share[1])}% variance"}), "pca_lib_counts.svg")
+
+# Save the results.
+write_csv(places |> mutate("sizeFactor", |s| factor_of(s.sample))
+    |> select("sample", "Label", "Group", "libSize", "sizeFactor", "PC1", "PC2")
+    |> rename("Label", "label") |> rename("Group", "group") |> rename("libSize", "lib_size_millions")
+    |> rename("sizeFactor", "size_factor"), "samples.csv")
+write_csv(kinds, "gene_types.csv")
+println("saved samples.csv, gene_types.csv and the plots")

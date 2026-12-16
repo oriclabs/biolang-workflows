@@ -1,0 +1,376 @@
+{
+  "schema": 3,
+  "id": "variants-how-do-depth-and-quality-vary",
+  "type": "lesson",
+  "title": "How do depth and quality vary along the genome?",
+  "summary": "Draw the read depth and mapping quality of variant calls along the genome layer by layer, as ggplot2 does: colours by sample, panels, bar counts and density curves.",
+  "category": "Variants",
+  "tags": [
+    "variants",
+    "ggplot2",
+    "plots",
+    "facets",
+    "density"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "The first lesson of this course"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "variants-ecoli",
+    "title": "Variant calls: tables and plots",
+    "order": 2
+  },
+  "source": {
+    "title": "Data Analysis and Visualization with R for Genomics",
+    "authors": "Data Carpentry",
+    "url": "https://datacarpentry.github.io/genomics-r-intro/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and every plot follow the course's episode on ggplot2; the R reference is the course's own code. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/combined_tidy_vcf.csv",
+      "title": "Variant calls of three E. coli samples, one row per variant (the course's file)",
+      "url": "https://raw.githubusercontent.com/datacarpentry/genomics-r-intro/main/episodes/data/combined_tidy_vcf.csv",
+      "page": "https://datacarpentry.github.io/genomics-r-intro/06-data-visualization.html",
+      "bytes": 172202,
+      "sha256": "af55d5614bda36379f857120c8fcd17c23a526bc5d022c3b0270529e96d41985"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "ggplot2",
+      "file": "reference/ggplot2.R",
+      "run": "Rscript ggplot2.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "differences": []
+    },
+    {
+      "id": "matplotlib",
+      "name": "Python reference",
+      "tool": "pandas, numpy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "matplotlib has no layers or facets of ggplot's kind: the panels and legends are laid out by hand, and the density curves are computed with numpy as stat_density computes them.",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Data Visualization with ggplot2",
+      "url": "https://github.com/datacarpentry/genomics-r-intro/blob/main/episodes/06-data-visualization.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "ggplot2",
+      "matplotlib"
+    ],
+    "rows": [
+      [
+        "Points",
+        "layered_plot(t, {x: \"POS\", y: \"DP\", layers: [{geom: \"point\"}]})",
+        "ggplot(t, aes(x = POS, y = DP)) + geom_point()",
+        "ax.scatter(x, y)"
+      ],
+      [
+        "Colour by a column",
+        "color_by: \"sample_id\"",
+        "aes(color = sample_id)",
+        "one scatter for each sample"
+      ],
+      [
+        "Axis names and title",
+        "xlabel, ylabel, title",
+        "labs(x, y, title)",
+        "ax.set_xlabel, ax.set_title"
+      ],
+      [
+        "Panels",
+        "facet_by: \"sample_id\", facet_layout: \"rows\"",
+        "facet_grid(sample_id ~ .)",
+        "plt.subplots(3, 1, sharex=True)"
+      ],
+      [
+        "Count the rows",
+        "{geom: \"bar\"}",
+        "geom_bar()",
+        "ax.bar(values, counts)"
+      ],
+      [
+        "Density curve",
+        "{geom: \"density\"}",
+        "geom_density()",
+        "a kernel sum with numpy"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "indels.csv",
+      "rows": "samples",
+      "what": "SNPs and indels of each sample",
+      "columns": [
+        "snps",
+        "indels"
+      ]
+    },
+    {
+      "file": "samples.csv",
+      "rows": "samples",
+      "what": "Variants, mean read depth, mapping quality and call quality of each sample",
+      "columns": [
+        "variants",
+        "mean_DP",
+        "mean_MQ",
+        "mean_QUAL"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "depth.svg",
+      "what": "Read depth of each variant along the genome",
+      "step": "Plot the read depth along the genome.",
+      "references": {
+        "ggplot2": "depth.svg",
+        "matplotlib": "depth.svg"
+      }
+    },
+    {
+      "file": "depth_alpha.svg",
+      "what": "The same, the points half see-through",
+      "step": "Plot the read depth along the genome.",
+      "references": {
+        "ggplot2": "depth_alpha.svg",
+        "matplotlib": "depth_alpha.svg"
+      }
+    },
+    {
+      "file": "depth_blue.svg",
+      "what": "The same, in blue",
+      "step": "Plot the read depth along the genome.",
+      "references": {
+        "ggplot2": "depth_blue.svg",
+        "matplotlib": "depth_blue.svg"
+      }
+    },
+    {
+      "file": "depth_samples.svg",
+      "what": "Read depth, coloured by sample",
+      "step": "Colour the points by sample.",
+      "references": {
+        "ggplot2": "depth_samples.svg",
+        "matplotlib": "depth_samples.svg"
+      }
+    },
+    {
+      "file": "depth_lines.svg",
+      "what": "Read depth as a line for each sample",
+      "step": "Colour the points by sample.",
+      "references": {
+        "ggplot2": "depth_lines.svg",
+        "matplotlib": "depth_lines.svg"
+      }
+    },
+    {
+      "file": "depth_labels.svg",
+      "what": "Read depth with named axes",
+      "step": "Name the axes and give the plot a title.",
+      "references": {
+        "ggplot2": "depth_labels.svg",
+        "matplotlib": "depth_labels.svg"
+      }
+    },
+    {
+      "file": "depth_title.svg",
+      "what": "Read depth with a title",
+      "step": "Name the axes and give the plot a title.",
+      "references": {
+        "ggplot2": "depth_title.svg",
+        "matplotlib": "depth_title.svg"
+      }
+    },
+    {
+      "file": "quality.svg",
+      "what": "Mapping quality along the genome",
+      "step": "Name the axes and give the plot a title.",
+      "references": {
+        "ggplot2": "quality.svg",
+        "matplotlib": "quality.svg"
+      }
+    },
+    {
+      "file": "depth_font.svg",
+      "what": "Read depth in the Bookman typeface",
+      "step": "Name the axes and give the plot a title.",
+      "references": {
+        "ggplot2": "depth_font.svg",
+        "matplotlib": "depth_font.svg"
+      }
+    },
+    {
+      "file": "quality_columns.svg",
+      "what": "Mapping quality, one panel for each sample side by side",
+      "step": "Split the plot into one panel for each sample.",
+      "references": {
+        "ggplot2": "quality_columns.svg",
+        "matplotlib": "quality_columns.svg"
+      }
+    },
+    {
+      "file": "quality_rows.svg",
+      "what": "Mapping quality, one panel for each sample one above another",
+      "step": "Split the plot into one panel for each sample.",
+      "references": {
+        "ggplot2": "quality_rows.svg",
+        "matplotlib": "quality_rows.svg"
+      }
+    },
+    {
+      "file": "quality_white.svg",
+      "what": "The same on a white background without grid lines",
+      "step": "Split the plot into one panel for each sample.",
+      "references": {
+        "ggplot2": "quality_white.svg",
+        "matplotlib": "quality_white.svg"
+      }
+    },
+    {
+      "file": "qual_rows.svg",
+      "what": "Call quality, one panel for each sample",
+      "step": "Split the plot into one panel for each sample.",
+      "references": {
+        "ggplot2": "qual_rows.svg",
+        "matplotlib": "qual_rows.svg"
+      }
+    },
+    {
+      "file": "indels.svg",
+      "what": "SNPs and indels of each sample",
+      "step": "Count the indels of each sample.",
+      "references": {
+        "ggplot2": "indels.svg",
+        "matplotlib": "indels.svg"
+      },
+      "numbers": "indels.csv"
+    },
+    {
+      "file": "indels_outline.svg",
+      "what": "The same with coloured outlines and no legend",
+      "step": "Count the indels of each sample.",
+      "references": {
+        "ggplot2": "indels_outline.svg",
+        "matplotlib": "indels_outline.svg"
+      },
+      "numbers": "indels.csv"
+    },
+    {
+      "file": "depth_density.svg",
+      "what": "Spread of the read depth",
+      "step": "How is the read depth spread?",
+      "references": {
+        "ggplot2": "depth_density.svg",
+        "matplotlib": "depth_density.svg"
+      }
+    },
+    {
+      "file": "depth_density_samples.svg",
+      "what": "Spread of the read depth of each sample",
+      "step": "How is the read depth spread?",
+      "references": {
+        "ggplot2": "depth_density_samples.svg",
+        "matplotlib": "depth_density_samples.svg"
+      }
+    }
+  ],
+  "columns": {
+    "sample_id": "Sample",
+    "snps": "SNPs",
+    "indels": "Indels",
+    "variants": "Variants",
+    "mean_DP": "Mean depth",
+    "mean_MQ": "Mean mapping quality",
+    "mean_QUAL": "Mean call quality"
+  },
+  "checks": [
+    {
+      "what": "Variants",
+      "pattern": "variants (\\d+)"
+    },
+    {
+      "what": "Calls with a mapping quality below 40",
+      "pattern": "MQ below 40: (\\d+)"
+    },
+    {
+      "what": "Most common read depth",
+      "pattern": "most common depth about ([\\d.]+)"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "22",
+      "9.2"
+    ]
+  }
+}

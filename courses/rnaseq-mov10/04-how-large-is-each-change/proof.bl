@@ -1,0 +1,20 @@
+# DESeq2 and BioLang differ in one step: how much each gene varies, the
+# dispersion (see lesson 3). Given DESeq2's dispersions, BioLang must give
+# DESeq2's tests and, shrunk with the same kind of prior, apeglm's changes.
+# The runner puts DESeq2's dispersions in dispersions.csv.
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let samples = table({
+    sample: ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"],
+    group: ["knockdown", "knockdown", "overexpression", "overexpression", "overexpression",
+            "control", "control", "control"]
+})
+let theirs = read_csv("dispersions.csv").dispersion |> map(|d| if d == nil { nil } else { float(d) })
+let design = model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}})
+let fit = nb_fit(counts, design, {dispersions: theirs})
+let test = nb_test(fit, "groupoverexpression", {alpha: 0.05})
+let shrunk = nb_shrink(fit, "groupoverexpression")
+let genes = test.results |> bind_cols(shrunk.results
+    |> select("log2fc", "posterior_sd")
+    |> rename("log2fc", "shrunk")
+    |> rename("posterior_sd", "shrunk_sd"))
+write_csv(genes |> select("gene", "base_mean", "log2fc", "se", "pvalue", "padj", "shrunk", "shrunk_sd"), "overexpression.csv")

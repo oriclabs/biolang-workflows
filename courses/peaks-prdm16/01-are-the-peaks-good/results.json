@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "c6e3654c6e8edf2d",
+      "seconds": 0.7,
+      "output": "samples 12\npeaks 100570\nmedian width 400\nwidest 47225\nstrongest chr13:83722962\nunder 20 million reads: 4\nlowest mapping rate 94%\nlowest NSC 1.385141 lowest RSC 1.646798\nFRiP from 0.409283 to 0.500679\nlowest NRF 0.759\npeaks from 81030 to 111978\nsaved quality.csv total_reads.svg mapping_rate.svg nsc.svg rsc.svg frip.svg nrf.svg peaks.svg",
+      "tables": "f655b207b1e94330"
+    },
+    "python": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "r": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "javascript": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "dart": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "dotnet": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "go": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "c": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "ggplot2": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "matplotlib": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    }
+  },
+  "comparisons": {},
+  "figures": {
+    "total_reads.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/total_reads.svg"
+      }
+    },
+    "mapping_rate.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/mapping_rate.svg"
+      }
+    },
+    "nsc.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/nsc.svg"
+      }
+    },
+    "rsc.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/rsc.svg"
+      }
+    },
+    "frip.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/frip.svg"
+      }
+    },
+    "nrf.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/nrf.svg"
+      }
+    },
+    "peaks.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/peaks.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-15"
+  }
+}

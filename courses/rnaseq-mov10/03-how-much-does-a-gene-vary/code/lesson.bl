@@ -1,0 +1,59 @@
+# How deeply was each sample sequenced, and how much does each gene vary
+# between samples of one group? The model of the first lesson needs both.
+# Counts of study GSE50499: three control samples, two with MOV10 knocked down
+# and three that make too much of it.
+
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let samples = table({
+    sample: ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"],
+    group: ["knockdown", "knockdown", "overexpression", "overexpression", "overexpression",
+            "control", "control", "control"]
+})
+let names = samples.sample
+println(f"genes {len(counts)} samples {len(samples)}")
+
+# Look at how the counts are spread.
+# Most genes have few reads and a few very many. Between samples of one group,
+# a count would vary as much as its mean if it were Poisson: the red line.
+save_svg(histogram(counts["OE.1"], {bins: 200, theme: "ggplot", title: "",
+    xlabel: "Raw expression counts", ylabel: "Number of genes", width: 600, height: 400}), "counts.svg")
+let controls = ["IR.1", "IR.2", "IR.3"]
+let spread = counts
+    |> mutate("mean_counts", |g| mean(controls |> map(|s| g[s])))
+    |> mutate("variance_counts", |g| variance(controls |> map(|s| g[s])))
+    |> select("ID", "mean_counts", "variance_counts")
+let read = spread |> filter(|g| g.mean_counts > 0)
+println(f"variance over mean, median of {len(read)} genes: {median(read |> map(|g| g.variance_counts / g.mean_counts)):.2f}")
+save_png(layered_plot(spread, {x: "mean_counts", y: "variance_counts", x_scale: "log10", y_scale: "log10",
+    x_limits: [1, 1e9], y_limits: [1, 1e9], expand: 0.05, x_breaks: [100, 100000, 100000000],
+    y_breaks: [100, 100000, 100000000], theme: "grey", width: 600, height: 400, names: false,
+    layers: [{geom: "point"}, {geom: "abline", intercept: 0, slope: 1, color: "red", linewidth: 1.5}]}), "mean_variance.png")
+
+# Correct for how deeply each sample was sequenced.
+let factors = size_factors(counts)
+println("size factors " + (factors |> map(|f| f"{f:.4f}") |> join(" ")))
+let normalized = counts
+for i in range(0, len(names)) {
+    normalized = normalized |> mutate(names[i], |g| g[names[i]] / factors[i])
+}
+let millions = |t| names |> map(|n| f"{sum(t |> col(n)) / 1000000:.2f}") |> join(" ")
+println("reads in millions " + millions(counts))
+println("normalized in millions " + millions(normalized))
+
+# Estimate how much each gene varies.
+let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}))
+let tested = fit.genes |> filter(|g| g.gene_dispersion != nil)
+println(f"genes with reads: {len(tested)}")
+println(f"kept their own value: {tested |> filter(|g| g.dispersion_outlier) |> len()} genes")
+println(f"typical dispersion: {median(tested.dispersion):.4f}")
+
+# Plot the dispersions.
+# As DESeq2's plotDispEsts draws them: each gene's own estimate in black, the
+# curve in red, the final values in blue, those that kept their own circled.
+save_png(dispersion_plot(fit), "dispersions.png")
+
+# Save the results.
+write_csv(spread |> rename("ID", "gene"), "spread.csv")
+write_csv(normalized |> rename("ID", "gene"), "normalized.csv")
+write_csv(fit.genes |> select("gene", "base_mean", "gene_dispersion", "trend_dispersion", "dispersion"), "dispersions.csv")
+println("saved spread.csv normalized.csv dispersions.csv and the plots")

@@ -1,0 +1,91 @@
+# How alike are the samples? Reads across the whole genome first, then the
+# strength of each sample's peaks.
+# ChIP-seq of H3K27ac in mouse cortex: three normal (WT) samples and three without PRDM16 (cKO).
+
+# Read the reads in bins of the genome.
+# deepTools multiBamSummary counted each sample's reads in 10 kb bins; its names keep their quotes.
+let raw = read_tsv("data/multiBAMsummary_noinput.tab")
+let names = ["cKO_1", "cKO_2", "cKO_3", "WT_1", "WT_2", "WT_3"]
+let counts = raw
+    |> mutate("bin", |r| f"{r[columns(raw)[0]]}:{r[\"'start'\"]}")
+    |> select(["bin", ...names |> map(|n| f"'{n}'")])
+let counts = names |> reduce(|t, n| rename(t, f"'{n}'", n), counts)
+let genotype = names |> map(|n| split(n, "_")[0])
+println(f"bins {len(counts)} samples {len(names)}")
+
+# Where does each sample sit on the principal components?
+# The counts on a scale where a bin's spread does not grow with its level, as DESeq2's vst() makes it.
+let level = vst(counts, {nsub: 1000})
+let p = matrix_from_table(to_table(level), names) |> transpose() |> pca(2)
+let share = p.explained_variance_ratio
+println(f"PC1 {share[0] * 100:.1f}% PC2 {share[1] * 100:.1f}%")
+# The sign of a component means nothing: turn PC1 so that WT_3 is positive, and PC2 so that WT_1 is.
+let turn = [[0, 5], [1, 3]] |> map(|c| if p.scores[c[1]][c[0]] < 0 { -1.0 } else { 1.0 })
+let places = table({
+    sample: names, genotype: genotype,
+    PC1: p.scores |> map(|r| r[0] * turn[0]),
+    PC2: p.scores |> map(|r| r[1] * turn[1])
+})
+places |> each(|s| println(f"{s.sample} {s.PC1:.2f} {s.PC2:.2f}"))
+save_svg(layered_plot(places, {
+    x: "PC1", y: "PC2", color_by: "genotype", theme: "bw", width: 700, height: 500,
+    xlabel: f"PC1 ({round(share[0] * 100)}% of variance)", ylabel: f"PC2 ({round(share[1] * 100)}% of variance)",
+    x_expand: [0.3, 0.3], axis_size: 22.9, tick_size: 19.1,
+    layers: [{geom: "point"}, {geom: "text", label: "sample", repel: true}]}), "pca.svg")
+
+# How alike is every pair of samples?
+# The correlation of the transformed counts over all bins, clustered, with each genotype above its column.
+let alike = cor_matrix(level)
+let pairs = to_table(alike)
+let within = names |> map(|a| names |> filter(|b| b != a && split(b, "_")[0] == split(a, "_")[0])
+    |> map(|b| pairs |> filter(|r| r.name == a) |> map(|r| r[b]))) |> flatten() |> flatten()
+println(f"least alike in a group: {min(within):.4f}")
+let yl_or_rd = ["#FFFFB2", "#FED976", "#FEB24C", "#FD8D3C", "#F03B20", "#BD0026"]
+save_svg(clustered_heatmap(alike, {order: "hierarchical", title: "", theme: "ggplot", colors: yl_or_rd, border: "#999999",
+    column_annotations: {genotype: genotype}, palette: "ggplot", legend_title: "",
+    annotation_colors: {genotype: {cKO: "#00DAE0", WT: "#FF9289"}},
+    row_labels_side: "right", column_label_angle: 90, width: 700, height: 600}), "heatmap.svg")
+
+# How strong are each sample's peaks?
+# Each sample's peaks, strongest first: the signal column of the narrowPeak file against its rank.
+let samples = ["cKO_H3K27ac_ChIPseq_REP1", "cKO_H3K27ac_ChIPseq_REP2", "cKO_H3K27ac_ChIPseq_REP3",
+               "WT_H3K27ac_ChIPseq_REP1", "WT_H3K27ac_ChIPseq_REP2", "WT_H3K27ac_ChIPseq_REP3"]
+let ranked = |name| read_tsv(f"data/{name}_peaks.narrowPeak", {header: false})
+    |> mutate("peak_enrichment", |r| r.col7)
+    |> mutate("down", |r| 0 - r.col7) |> rank_col("down")
+    |> mutate("peak_rank", |r| r.down_rank)
+    |> mutate("reps", |r| name)
+    |> select(["reps", "peak_enrichment", "peak_rank"])
+let all = samples |> map(ranked) |> reduce(|a, b| concat(a, b))
+let rank_plot = |t, title| layered_plot(t, {
+    x: "peak_rank", y: "peak_enrichment", color_by: "reps", theme: "bw", width: 700, height: 500,
+    title: title, title_align: "center", xlabel: "Peak rank", ylabel: "Peak enrichment", legend_title: "",
+    vertical_grid: false, horizontal_grid: false,
+    layers: [{geom: "line"}, {geom: "hline", yintercept: 4, linetype: "dashed", color: "red"}]})
+save_svg(rank_plot(all |> filter(|r| starts_with(r.reps, "WT")), "WT samples"), "wt_rank.svg")
+save_svg(rank_plot(all |> filter(|r| starts_with(r.reps, "cKO")), "cKO samples"), "cko_rank.svg")
+let strength = samples |> map(|s| {
+    let mine = all |> filter(|r| r.reps == s)
+    {sample: s, genotype: split(s, "_")[0], peaks: len(mine), median_enrichment: median(mine.peak_enrichment),
+     above_4: len(mine |> filter(|r| r.peak_enrichment >= 4))}
+}) |> table()
+strength |> each(|s| println(f"{s.sample} peaks {s.peaks} median {s.median_enrichment:.2f} at least 4: {s.above_4}"))
+
+# How are the enrichments spread in each genotype?
+# The course's dashed black line is the median of the last file it read, WT replicate 3.
+let middle = median((all |> filter(|r| r.reps == "WT_H3K27ac_ChIPseq_REP3")).peak_enrichment)
+println(f"median line at {middle:.4f}")
+let both = all |> mutate("genotype", |r| split(r.reps, "_")[0])
+save_svg(layered_plot(both, {
+    x: "peak_enrichment", fill_by: "genotype", theme: "bw", width: 700, height: 500,
+    title: "Histogram of peak enrichment values", title_align: "center", xlabel: "Peak enrichment",
+    legend_title: "", vertical_grid: false, horizontal_grid: false,
+    layers: [{geom: "histogram"}, {geom: "vline", xintercept: middle, linetype: "dashed"},
+             {geom: "vline", xintercept: 4, linetype: "dashed", color: "red"}]}), "histogram.svg")
+
+# Save the results.
+write_csv(places, "pca.csv")
+write_csv(rename(pairs, "name", "sample"), "correlation.csv")
+write_csv(strength, "enrichment.csv")
+write_csv(rename(to_table(level), "name", "bin"), "vst.csv")
+println("saved pca.csv correlation.csv enrichment.csv vst.csv pca.svg heatmap.svg wt_rank.svg cko_rank.svg histogram.svg")

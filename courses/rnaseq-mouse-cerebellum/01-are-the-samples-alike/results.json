@@ -1,0 +1,340 @@
+{
+  "schema": 1,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-16",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "542bfde486da4f6c",
+      "seconds": 6.7,
+      "output": "genes 41786 samples 22\nevery sample has counts: true\ngenes with more than 5 reads: 27430\nmore than 10: 25736, more than 20: 23860\n  C_region: 14\n  J_segment: 14\n  V_segment: 22\n  exon: 1765\n  mRNA: 16859\n  misc_RNA: 1539\n  ncRNA: 6789\n  precursor_RNA: 362\n  rRNA: 2\n  tRNA: 64\nlibrary sizes from 31.6 to 43.4 million\nsize factors 0.9094 0.8566 1.0423 1.1065 1.1185 1.0160 0.9792 0.9150 0.9311 1.2171 1.0834 0.9291 0.9351 1.1545 1.0003 1.1344 0.8756 1.0435 1.1337 0.8850 0.9341 1.0079\nsamples whose nearest is of their own group: 14 of 22\nPC1 37.2% PC2 25.9% of the variance\nraw counts: PC1 39.9% PC2 23.0%\nsaved samples.csv, gene_types.csv and the plots",
+      "tables": "8eda5efab4716e1e"
+    },
+    "python": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "r": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "javascript": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "dart": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "dotnet": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "go": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "c": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-16",
+      "version": "1.50.2",
+      "system": "win32 x64",
+      "inputs": "df0e5aced138af58",
+      "seconds": 11.6,
+      "output": "genes 41786 samples 22\nevery sample has counts: true\ngenes with more than 5 reads: 27430\nmore than 10: 25736, more than 20: 23860\n  C_region: 14\n  exon: 1765\n  J_segment: 14\n  misc_RNA: 1539\n  mRNA: 16859\n  ncRNA: 6789\n  precursor_RNA: 362\n  rRNA: 2\n  tRNA: 64\n  V_segment: 22\nlibrary sizes from 31.6 to 43.4 million\nsize factors 0.9094 0.8566 1.0423 1.1065 1.1185 1.0160 0.9792 0.9150 0.9311 1.2171 1.0834 0.9291 0.9351 1.1545 1.0003 1.1344 0.8756 1.0435 1.1337 0.8850 0.9341 1.0079 \nsamples whose nearest is of their own group: 14 of 22\nPC1 37.2% PC2 25.9% of the variance\nraw counts: PC1 39.9% PC2 23.0%\nsaved samples.csv, gene_types.csv and the plots",
+      "tables": "dcddcd92b85e220f"
+    },
+    "matplotlib": {
+      "state": "RAN",
+      "date": "2026-12-16",
+      "version": "3.11.2",
+      "system": "win32 x64",
+      "inputs": "615eca5739510454",
+      "seconds": 30.5,
+      "output": "genes 41786 samples 22\nevery sample has counts: true\ngenes with more than 5 reads: 27430\nmore than 10: 25736, more than 20: 23860\n  C_region: 14\n  J_segment: 14\n  V_segment: 22\n  exon: 1765\n  mRNA: 16859\n  misc_RNA: 1539\n  ncRNA: 6789\n  precursor_RNA: 362\n  rRNA: 2\n  tRNA: 64\nlibrary sizes from 31.6 to 43.4 million\nsize factors 0.9094 0.8566 1.0423 1.1065 1.1185 1.0160 0.9792 0.9150 0.9311 1.2171 1.0834 0.9291 0.9351 1.1545 1.0003 1.1344 0.8756 1.0435 1.1337 0.8850 0.9341 1.0079\nsamples whose nearest is of their own group: 15 of 22\nPC1 37.5% PC2 24.3% of the variance\nraw counts: PC1 39.9% PC2 23.0%\nsaved samples.csv, gene_types.csv and the plots",
+      "tables": "2cf4c15fdbd6e880"
+    }
+  },
+  "comparisons": {
+    "bioconductor": [
+      {
+        "table": "samples.csv",
+        "column": "label",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "group",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "lib_size_millions",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "size_factor",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 1.494023186325706e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "PC1",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 0.00006035572168881416,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "PC2",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 0.00006208891073287879,
+        "state": "MATCH"
+      },
+      {
+        "table": "gene_types.csv",
+        "column": "genes",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "matplotlib": [
+      {
+        "table": "samples.csv",
+        "column": "label",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "group",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "lib_size_millions",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "size_factor",
+        "rows": 22,
+        "same": 22,
+        "share": 1,
+        "typical": 1.4941235489547314e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "PC1",
+        "rows": 22,
+        "same": 0,
+        "share": 0,
+        "typical": 0.08335594307916534,
+        "worst": {
+          "row": "GSM2545363",
+          "ours": 13.329880820105963,
+          "theirs": 15.654607241373036
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "samples.csv",
+        "column": "PC2",
+        "rows": 22,
+        "same": 0,
+        "share": 0,
+        "typical": 0.06961889427200105,
+        "worst": {
+          "row": "GSM2545362",
+          "ours": 0.7291800345978736,
+          "theirs": 1.0291624945900324
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "gene_types.csv",
+        "column": "genes",
+        "rows": 10,
+        "same": 10,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "lib_size.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/lib_size.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-lib_size.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-lib_size.svg"
+      }
+    },
+    "size_factors.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/size_factors.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-size_factors.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-size_factors.svg"
+      }
+    },
+    "mean_sd_raw.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/mean_sd_raw.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-mean_sd_raw.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-mean_sd_raw.svg"
+      }
+    },
+    "mean_sd_vst.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/mean_sd_vst.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-mean_sd_vst.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-mean_sd_vst.svg"
+      }
+    },
+    "distances.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/distances.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-distances.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-distances.svg"
+      }
+    },
+    "pca.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-pca.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-pca.svg"
+      }
+    },
+    "pca_exercise.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_exercise.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-pca_exercise.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-pca_exercise.svg"
+      }
+    },
+    "pca_lib.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_lib.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-pca_lib.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-pca_lib.svg"
+      }
+    },
+    "pca_lib_counts.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca_lib_counts.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-pca_lib_counts.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-pca_lib_counts.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-16"
+  }
+}

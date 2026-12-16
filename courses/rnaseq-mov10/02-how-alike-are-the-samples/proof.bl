@@ -1,0 +1,31 @@
+# DESeq2 and BioLang differ in one thing: the curve of how much a gene varies
+# with its level, which the transformation is made from. Given DESeq2's curve,
+# BioLang must give DESeq2's values. The runner puts it in trend.csv.
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let names = ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"]
+let groups = ["knockdown", "knockdown", "overexpression", "overexpression", "overexpression",
+              "control", "control", "control"]
+let curve = read_csv("trend.csv") |> head(1) |> map(|r| {asymptotic: float(r.asymptotic), extra: float(r.extra)})
+let level = vst(counts, {trend: curve[0]})
+let genes = to_table(level)
+let top = genes
+    |> mutate("spread", |g| variance(names |> map(|s| g[s])))
+    |> sort_by(|g| 0 - g.spread) |> head(500)
+let p = matrix_from_table(top, names) |> transpose() |> pca(2)
+let turn = [0, 1] |> map(|c| if p.scores[2][c] < 0 { -1.0 } else { 1.0 })
+write_csv(table({
+    sample: names,
+    group: groups,
+    PC1: p.scores |> map(|r| r[0] * turn[0]),
+    PC2: p.scores |> map(|r| r[1] * turn[1])
+}), "pca.csv")
+let q = matrix_from_table(genes, names) |> transpose() |> pca(4)
+let turn34 = [2, 3] |> map(|c| if q.scores[2][c] < 0 { -1.0 } else { 1.0 })
+write_csv(table({
+    sample: names,
+    group: groups,
+    PC3: q.scores |> map(|r| r[2] * turn34[0]),
+    PC4: q.scores |> map(|r| r[3] * turn34[1])
+}), "pca34.csv")
+write_csv(to_table(cor_matrix(level)) |> rename("name", "sample"), "correlation.csv")
+write_csv(genes |> rename("name", "gene"), "vst.csv")

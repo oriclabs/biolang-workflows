@@ -1,0 +1,466 @@
+{
+  "schema": 3,
+  "id": "peaks-how-alike-are-the-samples",
+  "type": "lesson",
+  "title": "How alike are the samples?",
+  "summary": "Compare ChIP-seq samples by their reads across the genome, with PCA and a correlation heatmap, and by the strength of their peaks.",
+  "category": "Epigenomics",
+  "tags": [
+    "ChIP-seq",
+    "PCA",
+    "vst",
+    "heatmap",
+    "replicates"
+  ],
+  "level": "Beginner",
+  "minutes": 35,
+  "needs": [
+    "The first lesson of this course",
+    "What a principal component is"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "peaks-prdm16",
+    "title": "ChIP-seq peaks: where a histone mark changes",
+    "order": 2
+  },
+  "source": {
+    "title": "Introduction to Peak Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-peak-analysis/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the plotting code follow the course's lesson on sample similarity. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/multiBAMsummary_noinput.tab",
+      "title": "Reads of the six ChIP samples in 10 kb bins (multiBamSummary, in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/02b_sample_similarity.html",
+      "bytes": 14673875,
+      "sha256": "d83db6b96ef20fc75eeb92f927479966b3e2d70f69637cd64134f413c702effe",
+      "archive": {
+        "member": "Peak_analysis/data/multiBamSummary/multiBAMsummary_noinput.tab",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/cKO_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+      "title": "Peaks of cKO replicate 1, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/02b_sample_similarity.html",
+      "bytes": 8003774,
+      "sha256": "2e5a76f0bad8288da35de5da93d82b2bf0032aad81d48743ce71c246187dc632",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/cKO_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/cKO_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+      "title": "Peaks of cKO replicate 2, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/02b_sample_similarity.html",
+      "bytes": 7716869,
+      "sha256": "b130ae886492ba82fe2a91218c61299661090dec17419005f64c8f7b82a53e62",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/cKO_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/cKO_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+      "title": "Peaks of cKO replicate 3, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/02b_sample_similarity.html",
+      "bytes": 8448108,
+      "sha256": "3fb28c9049f5cf6d38d380b2355f05fb01d521a9761fb35c3d7741925efe785d",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/cKO_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+      "title": "Peaks of WT replicate 1, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/02b_sample_similarity.html",
+      "bytes": 9239995,
+      "sha256": "022aee7a1a1f7d1a4c56d26ba5de998b639463da6b77be1b13bc36e4a73378f3",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+      "title": "Peaks of WT replicate 2, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/02b_sample_similarity.html",
+      "bytes": 10294924,
+      "sha256": "8aa18cf00867a27b862989444b504b8fe771dac74e045031acb64b92b1c5e310",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+      "title": "Peaks of WT replicate 3, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/02b_sample_similarity.html",
+      "bytes": 7438135,
+      "sha256": "228b7f24d276ef1c7508b0303a8817411ff53e77cad3773eb4161e01b9f5991d",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "bioconductor",
+      "name": "Bioconductor",
+      "tool": "DESeq2 1.50.2",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "differences": [
+        {
+          "tables": [
+            "pca.csv"
+          ],
+          "columns": [
+            "PC1",
+            "PC2"
+          ],
+          "reason": "SEARCH",
+          "least": 0
+        },
+        {
+          "tables": [
+            "vst.csv"
+          ],
+          "columns": [
+            "cKO_1",
+            "cKO_2",
+            "cKO_3",
+            "WT_1",
+            "WT_2",
+            "WT_3"
+          ],
+          "reason": "SEARCH",
+          "least": 0.05
+        }
+      ]
+    },
+    {
+      "id": "pydeseq2",
+      "name": "Python reference",
+      "tool": "PyDESeq2 0.7.0",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "PyDESeq2 is the Python version of DESeq2; the PCA is scikit-learn's and the plots are matplotlib's.",
+      "differences": [
+        {
+          "tables": [
+            "pca.csv"
+          ],
+          "columns": [
+            "PC1",
+            "PC2"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "vst.csv"
+          ],
+          "columns": [
+            "cKO_1",
+            "cKO_2",
+            "cKO_3",
+            "WT_1",
+            "WT_2",
+            "WT_3"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Assessing sample similarity",
+      "url": "https://github.com/hbctraining/Intro-to-peak-analysis/blob/main/lessons/02b_sample_similarity.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "DESeq2 and ggplot2",
+      "PyDESeq2 and pandas"
+    ],
+    "rows": [
+      [
+        "Variance-stabilised counts",
+        "vst(counts, {nsub: 1000})",
+        "assay(vst(dds))",
+        "dds.vst(use_design=False)"
+      ],
+      [
+        "Principal components",
+        "pca(rows, 2)",
+        "prcomp(t(counts))",
+        "PCA().fit_transform(x)"
+      ],
+      [
+        "Labels that keep clear of each other",
+        "{geom: \"text\", label: \"sample\", repel: true}",
+        "geom_text_repel()",
+        "ax.annotate(...)"
+      ],
+      [
+        "Correlation of the samples",
+        "cor_matrix(level)",
+        "cor(counts)",
+        "level.corr()"
+      ],
+      [
+        "Clustered heatmap with groups above",
+        "clustered_heatmap(m, {column_annotations: {genotype: g}})",
+        "pheatmap(m, annotation = meta)",
+        "scipy linkage and matplotlib"
+      ],
+      [
+        "Rank, largest first",
+        "rank_col(\"down\") on minus the value",
+        "rank(desc(x))",
+        "x.rank(ascending=False)"
+      ],
+      [
+        "Lines by group",
+        "{geom: \"line\"} with color_by",
+        "geom_line(aes(color = reps))",
+        "ax.plot(...) for each group"
+      ],
+      [
+        "Stacked histogram",
+        "{geom: \"histogram\"} with fill_by",
+        "geom_histogram(aes(fill = genotype))",
+        "ax.hist(..., stacked=True)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "pca.csv",
+      "rows": "samples",
+      "what": "Place of each sample",
+      "columns": [
+        "PC1",
+        "PC2"
+      ]
+    },
+    {
+      "file": "correlation.csv",
+      "rows": "samples",
+      "what": "Correlation of the samples",
+      "columns": [
+        "cKO_1",
+        "cKO_2",
+        "cKO_3",
+        "WT_1",
+        "WT_2",
+        "WT_3"
+      ]
+    },
+    {
+      "file": "enrichment.csv",
+      "rows": "samples",
+      "what": "Strength of each sample's peaks",
+      "columns": [
+        "peaks",
+        "median_enrichment",
+        "above_4"
+      ]
+    },
+    {
+      "file": "vst.csv",
+      "what": "Variance-stabilised counts",
+      "columns": [
+        "cKO_1",
+        "cKO_2",
+        "cKO_3",
+        "WT_1",
+        "WT_2",
+        "WT_3"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "pca.svg",
+      "what": "The samples on the first two principal components",
+      "step": "Where does each sample sit on the principal components?",
+      "references": {
+        "bioconductor": "pca.svg",
+        "pydeseq2": "pca.svg"
+      },
+      "numbers": "pca.csv",
+      "notes": {
+        "bioconductor": "With PC1 turned so that WT_3 is positive and PC2 so that WT_1 is, as in every program here",
+        "pydeseq2": "Labels set beside each point: matplotlib has no repel of its own"
+      }
+    },
+    {
+      "file": "heatmap.svg",
+      "what": "How alike every pair of samples is",
+      "step": "How alike is every pair of samples?",
+      "references": {
+        "bioconductor": "heatmap.svg",
+        "pydeseq2": "heatmap.svg"
+      },
+      "numbers": "correlation.csv",
+      "notes": {
+        "pydeseq2": "Drawn with matplotlib as pheatmap draws, in the same six colours"
+      }
+    },
+    {
+      "file": "wt_rank.svg",
+      "what": "Enrichment against rank, WT replicates",
+      "step": "How strong are each sample's peaks?",
+      "references": {
+        "bioconductor": "wt_rank.svg",
+        "pydeseq2": "wt_rank.svg"
+      },
+      "numbers": "enrichment.csv"
+    },
+    {
+      "file": "cko_rank.svg",
+      "what": "Enrichment against rank, cKO replicates",
+      "step": "How strong are each sample's peaks?",
+      "references": {
+        "bioconductor": "cko_rank.svg",
+        "pydeseq2": "cko_rank.svg"
+      },
+      "numbers": "enrichment.csv"
+    },
+    {
+      "file": "histogram.svg",
+      "what": "Enrichment of all peaks, by genotype",
+      "step": "How are the enrichments spread in each genotype?",
+      "references": {
+        "bioconductor": "histogram.svg",
+        "pydeseq2": "histogram.svg"
+      },
+      "numbers": "enrichment.csv",
+      "notes": {
+        "pydeseq2": "30 bins placed as ggplot's stat_bin places them"
+      }
+    }
+  ],
+  "columns": {
+    "PC1": "PC1",
+    "PC2": "PC2",
+    "peaks": "Peaks",
+    "median_enrichment": "Median enrichment",
+    "above_4": "Enrichment of 4 or more"
+  },
+  "checks": [
+    {
+      "what": "Bins of the genome",
+      "pattern": "bins (\\d+)"
+    },
+    {
+      "what": "Variance on the first component",
+      "pattern": "PC1 ([\\d.]+%)"
+    },
+    {
+      "what": "Variance on the second component",
+      "pattern": "PC2 ([\\d.]+%)"
+    },
+    {
+      "what": "Least alike two samples of one genotype",
+      "pattern": "least alike in a group: ([\\d.]+)"
+    },
+    {
+      "what": "Where the course's median line is drawn",
+      "pattern": "median line at ([\\d.]+)"
+    }
+  ],
+  "explained": [
+    "**DESeq2:** the same transformation, fitted to the same 1000 bins. Its curve of how much bins vary with their level comes from each bin's own estimate, and DESeq2's search for those stops at other values: over half of the bins sit at the lowest dispersion either tool allows, where the search has little to go on. So the two curves differ a little, and the transformed counts by 0.017 on the log2 scale for a typical bin, at most 0.032.",
+    "The correlations follow to four digits. The places on the components differ by up to 5%: cKO_3 sits at -0.82 on the first component here and at -0.78 in DESeq2.",
+    "**PyDESeq2:** it fits the curve another way, to every bin rather than to 1000 of them, so its transformed counts differ more, up to 0.14 for bins with few reads. The first component holds 33.3% of the variance there, against 33.0%.",
+    "None of this changes the picture: in every tool the first component separates WT from cKO, and the peak tables, which need no fitting, are the same to the last digit."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "WT_1 WT_2",
+      "30716"
+    ]
+  }
+}

@@ -1,0 +1,2317 @@
+{
+  "schema": 1,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "1ecfc77ca120a726",
+      "seconds": 0.9,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "2830648ce37f2b93"
+    },
+    "python": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "75c575ad8c0b628e",
+      "seconds": 3.5,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "f59590543a677c99"
+    },
+    "r": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "6f7a7fa0539640f9",
+      "seconds": 2,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "79e5a1e4c9e83620"
+    },
+    "javascript": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "9a4afd00435f45bd",
+      "seconds": 0.9,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "034b2dc5547231fe"
+    },
+    "dart": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "d9eb97f736ad469d",
+      "seconds": 9.3,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "2830648ce37f2b93"
+    },
+    "dotnet": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "8471e632e7ef4d50",
+      "seconds": 5.2,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "2830648ce37f2b93"
+    },
+    "go": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "1cd9fc171a8f902b",
+      "seconds": 1.9,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "2830648ce37f2b93"
+    },
+    "c": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "89e1b04da47d5e3a",
+      "seconds": 2.9,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.8%\nKD.2 knockdown -8.99 6.15\nKD.3 knockdown -7.00 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.20 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.46 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.43 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "2830648ce37f2b93"
+    },
+    "bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.50.2",
+      "system": "win32 x64",
+      "inputs": "eba6df554decc299",
+      "seconds": 15.8,
+      "output": "genes 23368 samples 8\nPC1 72.1% PC2 23.9%\nKD.2 knockdown -8.98 6.15\nKD.3 knockdown -6.99 5.16\nOE.1 overexpression 8.70 1.42\nOE.2 overexpression 9.19 1.25\nOE.3 overexpression 9.83 0.95\nIR.1 control -4.45 -4.78\nIR.2 control -3.86 -5.13\nIR.3 control -3.42 -5.02\nPC3 7.6% PC4 3.9%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "5e90ff345e6b5448"
+    },
+    "pydeseq2": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "b133b7b9f552f305",
+      "seconds": 52.9,
+      "output": "genes 23368 samples 8\nPC1 72.4% PC2 23.5%\nKD.2 knockdown -9.04 6.17\nKD.3 knockdown -7.04 5.17\nOE.1 overexpression 8.78 1.39\nOE.2 overexpression 9.31 1.23\nOE.3 overexpression 9.91 0.95\nIR.1 control -4.53 -4.77\nIR.2 control -3.91 -5.12\nIR.3 control -3.48 -5.03\nPC3 7.6% PC4 4.0%\nleast alike in a group: 0.9977\nsaved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg",
+      "tables": "5084dcc42717160d"
+    }
+  },
+  "comparisons": {
+    "python": [
+      {
+        "table": "pca.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "r": [
+      {
+        "table": "pca.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.6264141751866614e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.021901289708533e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 5.0939102921995335e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 8.97241073514887e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.118001310648644e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.116484919414717e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.224242524227752e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.225643182426532e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.225643182426532e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.1173463175513266e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.1151794996300155e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.111559641932904e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.2091846690730525e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.2091846690730525e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.2091846690730525e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.2091846690730525e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.2091846690730525e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.2091846690730525e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.2091846690730525e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.2091846690730525e-15,
+        "state": "MATCH"
+      }
+    ],
+    "javascript": [
+      {
+        "table": "pca.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.5553059474540561e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 8.665291241607992e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.620215081160148e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.2790942526907161e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.1151794996300155e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.1146227849388068e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.1152522248769646e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.1114531774544687e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.1172364230819198e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.1115743852521614e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.1146227849388068e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.841587767345657e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.792687604925652e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.669504865993578e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.586386369295046e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.677977461203031e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.768182781616544e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.756019678334248e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.730987120102721e-16,
+        "state": "MATCH"
+      }
+    ],
+    "dart": [
+      {
+        "table": "pca.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "dotnet": [
+      {
+        "table": "pca.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "go": [
+      {
+        "table": "pca.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "c": [
+      {
+        "table": "pca.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "group",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "bioconductor": [
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.0005456288773919942,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 8,
+        "same": 5,
+        "share": 0.625,
+        "typical": 0.0008597422282895465,
+        "worst": {
+          "row": "OE.3",
+          "ours": 0.9467345455026123,
+          "theirs": 0.95159838556767
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000316954161909314,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.0004449872711160604,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.447102408568637e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.373041469976739e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.6189414219323475e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.373041469976739e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 5.769356591196647e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.8775363614715977e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.803747702385552e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.6189414219323475e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0.00009819496946728803,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0.00009587251296900215,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0.00008693131350191383,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0.0000854302842393456,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0.00008829388697351389,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0.00009460331490032988,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0.00009338693548342585,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0.0000927166257094343,
+        "state": "MATCH"
+      }
+    ],
+    "pydeseq2": [
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 8,
+        "same": 0,
+        "share": 0,
+        "typical": 0.012204149453601236,
+        "worst": {
+          "row": "IR.1",
+          "ours": -4.45517885269596,
+          "theirs": -4.52854705881095
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 8,
+        "same": 2,
+        "share": 0.25,
+        "typical": 0.003548086484639641,
+        "worst": {
+          "row": "OE.2",
+          "ours": 1.250212471145351,
+          "theirs": 1.2265974487708762
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 0,
+        "share": 0,
+        "typical": 0.011174152914184622,
+        "worst": {
+          "row": "KD.3",
+          "ours": 0.5328159364314037,
+          "theirs": 0.5444442051273382
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 0,
+        "share": 0,
+        "typical": 0.015594532058441577,
+        "worst": {
+          "row": "IR.2",
+          "ours": 3.9189766155713364,
+          "theirs": 4.009473911311286
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.00000880520714792208,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.00000808718216065395,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000008978241846301938,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.00000808718216065395,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000020007827390112343,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000010343264100798357,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000009649899978025811,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 0.000008978241846301938,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 8024,
+        "share": 0.34337555631633004,
+        "typical": 0.003447394213382931,
+        "worst": {
+          "row": "A1CF",
+          "ours": 5.876213567153423,
+          "theirs": 5.816896234319848
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 8026,
+        "share": 0.343461143444026,
+        "typical": 0.0033652063423328838,
+        "worst": {
+          "row": "A2MP1",
+          "ours": 5.876213567153423,
+          "theirs": 5.816896234319848
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 8084,
+        "share": 0.3459431701472099,
+        "typical": 0.003049006965297818,
+        "worst": {
+          "row": "A4GNT",
+          "ours": 5.876213567153423,
+          "theirs": 5.816896234319848
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 8116,
+        "share": 0.3473125641903458,
+        "typical": 0.002995958927888321,
+        "worst": {
+          "row": "A1CF",
+          "ours": 5.876213567153423,
+          "theirs": 5.816896234319848
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 8003,
+        "share": 0.34247689147552207,
+        "typical": 0.0030971707041041086,
+        "worst": {
+          "row": "A1CF",
+          "ours": 5.876213567153423,
+          "theirs": 5.816896234319848
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 8041,
+        "share": 0.344103046901746,
+        "typical": 0.0033203010166893867,
+        "worst": {
+          "row": "A1CF",
+          "ours": 5.876213567153423,
+          "theirs": 5.816896234319848
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 8027,
+        "share": 0.343503937007874,
+        "typical": 0.003277270848023176,
+        "worst": {
+          "row": "A1CF",
+          "ours": 5.876213567153423,
+          "theirs": 5.816896234319848
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 7994,
+        "share": 0.3420917494008901,
+        "typical": 0.0032535609274403476,
+        "worst": {
+          "row": "A1CF",
+          "ours": 5.876213567153423,
+          "theirs": 5.816896234319848
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "pca.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "pca.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-pca.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-pca.svg"
+      }
+    },
+    "pca34.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/pca34.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "pca34.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-pca34.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-pca34.svg"
+      }
+    },
+    "heatmap.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/heatmap.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "heatmap.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-heatmap.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-heatmap.svg"
+      }
+    },
+    "heatmap_blues.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/heatmap_blues.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "heatmap_blues.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-heatmap_blues.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-heatmap_blues.svg"
+      }
+    }
+  },
+  "proof": {
+    "state": "PROVED",
+    "date": "2026-12-15",
+    "rows": [
+      {
+        "table": "pca.csv",
+        "column": "PC1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 7.618686964510289e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca.csv",
+        "column": "PC2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.6724543834607476e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.0175684671352453e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "pca34.csv",
+        "column": "PC4",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 4.3383909938686326e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.236986178567054e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "KD.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.229245599976595e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.115555724665699e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.2310293166798114e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "OE.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.2344741814661546e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.1",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.2294152648665024e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.2",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 2.2310293166798114e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "correlation.csv",
+        "column": "IR.3",
+        "rows": 8,
+        "same": 8,
+        "share": 1,
+        "typical": 1.1154797886594217e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 6.95333425178756e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 9.353570132510256e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 6.182214331976079e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 8.800384095855581e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 8.721367942719983e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 7.203495908595132e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 9.638735297849107e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "vst.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 9.129696035701e-16,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-15"
+  }
+}

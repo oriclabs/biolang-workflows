@@ -1,0 +1,13 @@
+# 1. Which two samples are the most alike, by the correlation of their transformed counts?
+let raw = read_tsv("data/multiBAMsummary_noinput.tab")
+let names = ["cKO_1", "cKO_2", "cKO_3", "WT_1", "WT_2", "WT_3"]
+let counts = names |> reduce(|t, n| rename(t, f"'{n}'", n),
+    raw |> mutate("bin", |r| f"{r[columns(raw)[0]]}:{r[\"'start'\"]}") |> select(["bin", ...names |> map(|n| f"'{n}'")]))
+let pairs = to_table(cor_matrix(vst(counts, {nsub: 1000})))
+let best = names |> flat_map(|a| names |> filter(|b| a < b) |> map(|b| {pair: f"{a} {b}", r: (pairs |> filter(|x| x.name == a))[b][0]}))
+    |> sort_by(|p| 0 - p.r) |> head(1)
+println(f"1. {best[0].pair}")
+
+# 2. How many peaks of WT replicate 2 have an enrichment of 10 or more?
+let peaks = read_tsv("data/WT_H3K27ac_ChIPseq_REP2_peaks.narrowPeak", {header: false})
+println(f"2. {len(peaks |> filter(|p| p.col7 >= 10))}")

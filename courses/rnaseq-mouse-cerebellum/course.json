@@ -1,0 +1,1 @@
+{ "id": "rnaseq-mouse-cerebellum", "title": "RNA-seq of mouse cerebellum after influenza", "summary": "From a table of read counts of 22 mouse cerebellum samples, taken before and after influenza infection, to quality checks, differential expression, designs and gene sets, as the Bioconductor RNA-seq course works them." }

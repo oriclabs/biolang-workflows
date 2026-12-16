@@ -1,0 +1,1573 @@
+{
+  "schema": 1,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "42d0062c5bbe7aca",
+      "seconds": 3.1,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "65617ea7c839b87c"
+    },
+    "python": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "17e0c2c3a018652e",
+      "seconds": 3.8,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "22d72522cd82fb05"
+    },
+    "r": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "b903970cf41d93c6",
+      "seconds": 3.3,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "415427f15a49ee8e"
+    },
+    "javascript": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "e3ade6261d79c309",
+      "seconds": 3.3,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "818df282addf89b9"
+    },
+    "dart": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "7447e79075cf1e10",
+      "seconds": 12.4,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "48f61dcf352bd300"
+    },
+    "dotnet": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "de1f3bda37632c19",
+      "seconds": 7.8,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "48f61dcf352bd300"
+    },
+    "go": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "0827cb454be2ceb7",
+      "seconds": 3.4,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "48f61dcf352bd300"
+    },
+    "c": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "8c49bf4632644780",
+      "seconds": 5.5,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 51 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "48f61dcf352bd300"
+    },
+    "bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.50.2",
+      "system": "win32 x64",
+      "inputs": "49e2b230204f8500",
+      "seconds": 21,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 53 genes\ntypical dispersion: 0.0058\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "047cabea8cae01bf"
+    },
+    "pydeseq2": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "4177f48c1bf05ff6",
+      "seconds": 81.6,
+      "output": "genes 23368 samples 8\nvariance over mean, median of 18767 genes: 12.94\nsize factors 1.5647 0.9352 1.2016 1.1206 0.6535 1.1224 0.9626 0.7478\nreads in millions 32.83 19.36 23.45 21.71 12.74 22.69 19.38 14.96\nnormalized in millions 20.98 20.70 19.51 19.38 19.49 20.21 20.14 20.01\ngenes with reads: 19748\nkept their own value: 58 genes\ntypical dispersion: 0.0054\nsaved spread.csv normalized.csv dispersions.csv and the plots",
+      "tables": "9d7f5763e73d864d"
+    }
+  },
+  "comparisons": {
+    "python": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "gene_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "trend_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "r": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.807895569387957e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.9783486347296986e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.706410507223292e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.007089487741717e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.385458790002138e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.730067100447261e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.2697815710188446e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.984466379152403e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.951618627573527e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.802925422530206e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.378331816684604e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "gene_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "trend_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.7078589798914552e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 2.0652497884446096e-14,
+        "state": "MATCH"
+      }
+    ],
+    "javascript": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "gene_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "trend_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.0325409151620447e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.7826080627734494e-14,
+        "state": "MATCH"
+      }
+    ],
+    "dart": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "gene_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "trend_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "dotnet": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "gene_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "trend_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "go": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "gene_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "trend_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "c": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "gene_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "trend_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "bioconductor": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.807895569387957e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.9783486347296986e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.8257751200686415e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.132813496949368e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.069621695611639e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 8.644476504675096e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.449688627581579e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.247778863021172e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.195935158496659e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.164226506831342e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.509659271565848e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "gene_dispersion",
+        "rows": 23368,
+        "same": 18394,
+        "share": 0.7871448134200616,
+        "typical": 0,
+        "worst": {
+          "row": "C9orf30-TMEFF1",
+          "ours": 1e-8,
+          "theirs": 0.157317346016816
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "trend_dispersion",
+        "rows": 23368,
+        "same": 3620,
+        "share": 0.15491270112975009,
+        "typical": 0.010694437875089256,
+        "worst": {
+          "row": "EEF2",
+          "ours": 0.0016412211978000866,
+          "theirs": 0.00158669559577127
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "dispersion",
+        "rows": 23368,
+        "same": 4484,
+        "share": 0.19188634029441973,
+        "typical": 0.008730229808712412,
+        "worst": {
+          "row": "ARL5B",
+          "ours": 0.004373962316525466,
+          "theirs": 0.0104271807158174
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      }
+    ],
+    "pydeseq2": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.8258326566813856e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.133311858824941e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.069654092222776e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 8.644547453199395e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.449904213427864e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.247837874519679e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.196406087056693e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.1642313427337129e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "gene_dispersion",
+        "rows": 23368,
+        "same": 23218,
+        "share": 0.9935809654228004,
+        "typical": 0,
+        "worst": {
+          "row": "OVGP1",
+          "ours": 1e-8,
+          "theirs": 0.003302361479004123
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "trend_dispersion",
+        "rows": 23368,
+        "same": 3864,
+        "share": 0.16535433070866143,
+        "typical": 0.08692933651837996,
+        "worst": {
+          "row": "AGR2",
+          "ours": 18.423741923899996,
+          "theirs": 15.977525469951564
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "dispersion",
+        "rows": 23368,
+        "same": 4773,
+        "share": 0.20425368024649093,
+        "typical": 0.0619684719266865,
+        "worst": {
+          "row": "ATCAY",
+          "ours": 1.9825653176446598,
+          "theirs": 7.914713094706116
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "counts.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/counts.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "counts.svg"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-counts.svg"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-counts.svg"
+      }
+    },
+    "mean_variance.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/mean_variance.png"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "mean_variance.png"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "mean_variance.png"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "mean_variance.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "mean_variance.png"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "mean_variance.png"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "mean_variance.png"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "mean_variance.png"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-mean_variance.png"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-mean_variance.png"
+      }
+    },
+    "dispersions.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dispersions.png"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "dispersions.png"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "dispersions.png"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "dispersions.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "dispersions.png"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "dispersions.png"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "dispersions.png"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "dispersions.png"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-dispersions.png"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-dispersions.png"
+      }
+    }
+  },
+  "proof": {
+    "state": "PROVED",
+    "date": "2026-12-15",
+    "rows": [
+      {
+        "table": "spread.csv",
+        "column": "mean_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.807895569387957e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "spread.csv",
+        "column": "variance_counts",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.9783486347296986e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.8257751200686415e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "KD.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.132813496949368e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.069621695611639e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 8.644476504675096e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "OE.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 3.449688627581579e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.1",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.247778863021172e-11,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.2",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.195935158496659e-12,
+        "state": "MATCH"
+      },
+      {
+        "table": "normalized.csv",
+        "column": "IR.3",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.164226506831342e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.509659271565848e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "gene_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "trend_dispersion",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0.0000011240762320835142,
+        "state": "MATCH"
+      },
+      {
+        "table": "dispersions.csv",
+        "column": "dispersion",
+        "rows": 23368,
+        "same": 23320,
+        "share": 0.9979459089352961,
+        "typical": 0.0000073157579812153,
+        "worst": {
+          "row": "FAIM",
+          "ours": 0.0034693650969114475,
+          "theirs": 0.00343152928178374
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      }
+    ]
+  },
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-15"
+  }
+}

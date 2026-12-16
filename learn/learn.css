@@ -1,0 +1,84 @@
+/* The colours and typefaces are the shared BioLang design (design/, copied by its sync.mjs). */
+* { box-sizing: border-box; }
+html { scroll-padding-top: 8rem; }
+body { margin: 0; background: var(--bl-bg); color: var(--bl-text); font: 17px/1.6 var(--bl-font-text); }
+a { color: var(--bl-accent); text-underline-offset: 0.15em; }
+[hidden] { display: none !important; }
+.top { background: var(--bl-panel); border-bottom: 1px solid var(--bl-border); }
+.top nav { max-width: 76rem; margin: 0 auto; padding: 0.7rem 1.25rem; display: flex; align-items: center; gap: 1.5rem; }
+.top a { color: var(--bl-dim); text-decoration: none; } .top a:hover { color: var(--bl-accent); }
+.top .brand { display: flex; align-items: center; gap: 0.5rem; color: var(--bl-text); font-weight: 700; font-size: 1.1rem; margin-right: auto; }
+button { font: inherit; font-size: 0.85rem; color: var(--bl-dim); background: var(--bl-panel-soft); border: 1px solid var(--bl-border); border-radius: var(--bl-radius); padding: 0.25rem 0.7rem; cursor: pointer; }
+button:hover { color: var(--bl-text); border-color: var(--bl-border-strong); }
+main { max-width: 62rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 0.6rem; }
+h2 { font-size: 1.45rem; line-height: 1.3; margin: 3rem 0 0.8rem; }
+h3 { font-size: 1.12rem; margin: 1.8rem 0 0.5rem; }
+small { font-weight: 400; }
+h4 { font-size: 0.9rem; color: var(--bl-dim); margin: 0.8rem 0 0.35rem; }
+p, main ul, main ol { max-width: 44rem; } li { margin: 0.25rem 0; }
+.lead { font-size: 1.15rem; color: var(--bl-dim); margin-top: 0; } .meta { color: var(--bl-muted); margin-top: 0; }
+pre { position: relative; overflow-x: auto; margin: 0 0 1rem; padding: 0.9rem 1rem; background: var(--bl-panel); border: 1px solid var(--bl-border); border-radius: var(--bl-radius-panel); }
+code, pre { font: 14px/1.6 var(--bl-font-code); }
+p code, li code, td code { background: var(--bl-panel-soft); padding: 0.1em 0.35em; border-radius: var(--bl-radius); overflow-wrap: anywhere; }
+.c { color: var(--bl-muted); } .s { color: var(--bl-green); }
+.block { position: relative; } .block pre { padding-top: 2.6rem; } .block button { position: absolute; top: 0.4rem; right: 0.4rem; z-index: 1; opacity: 0.8; } .block:hover button, .block button:focus-visible { opacity: 1; }
+@media (hover: none) { .block button { opacity: 1; } }
+.scroll { overflow-x: auto; margin: 0.8rem 0 1.2rem; }
+table { border-collapse: collapse; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 1.4rem 0.5rem 0; border-bottom: 1px solid var(--bl-border); }
+th { color: var(--bl-dim); font-weight: 600; border-bottom-color: var(--bl-border-strong); }
+label { font-weight: 600; } select, input { font: inherit; font-weight: 400; color: var(--bl-text); background: var(--bl-panel); border: 1px solid var(--bl-border-strong); border-radius: var(--bl-radius); padding: 0.4rem 0.6rem; max-width: 100%; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; background: var(--bl-bg); padding: 0.75rem 0; margin-top: 1.6rem; border-bottom: 1px solid var(--bl-border); }
+.code { display: grid; gap: 0 1rem; } .code.two { grid-template-columns: 1fr 1fr; } .code section { min-width: 0; }
+.tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--bl-border); margin-top: 1rem; }
+.tabs button { font: inherit; padding: 0.4rem 0.9rem; border: 1px solid transparent; border-bottom: none; border-radius: 0.4rem 0.4rem 0 0; background: none; color: inherit; cursor: pointer; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { border-color: var(--bl-border); background: var(--bl-panel); font-weight: 600; }
+.tabs + section h4, .tabs ~ section h4 { display: none; }
+.filter { display: flex; flex-wrap: wrap; gap: 0.5rem; max-width: none; } .filter button { font-size: 0.92rem; padding: 0.35rem 0.8rem; background: var(--bl-panel); }
+.filter [aria-pressed="true"] { color: var(--bl-on-accent); background: var(--bl-accent-solid); border-color: var(--bl-accent-solid); }
+.tags { color: var(--bl-muted); font-size: 0.95rem; }
+details { margin: 1rem 0; } .toc { margin: 0; } summary { cursor: pointer; color: var(--bl-accent); }
+.search label { display: block; margin-bottom: 0.35rem; } #search { width: min(100%, 38rem); padding: 0.65rem 0.8rem; }
+main .list { list-style: none; padding: 0; margin: 0.8rem 0; max-width: none; }
+.list li { margin: 0; border-bottom: 1px solid var(--bl-border); }
+.list a { display: grid; grid-template-columns: 1fr 9rem 6rem 7rem 6.5rem; gap: 0 1rem; padding: 0.8rem 0.6rem; margin: 0 -0.6rem; text-decoration: none; border-radius: var(--bl-radius); }
+.list a:hover { background: var(--bl-panel); } .list a:hover b { text-decoration: underline; }
+.list span { color: var(--bl-dim); font-size: 0.92rem; } .list i { grid-column: 1; font-style: normal; color: var(--bl-dim); }
+.note { color: var(--bl-dim); margin-top: 0; } .up { margin: 0 0 1rem; font-size: 0.95rem; }
+/* A course's lessons are a sequence: numbered, the minutes beside each. */
+.steps { counter-reset: step; } .steps li { counter-increment: step; }
+.steps a { grid-template-columns: 2rem 1fr 5rem; } .steps a::before { content: counter(step); grid-row: 1 / span 2; font-weight: 700; color: var(--bl-muted); font-variant-numeric: tabular-nums; }
+.steps i { grid-column: 2; }
+@media (min-width: 70rem) {
+  .lesson { max-width: 76rem; display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 3rem; }
+  .toc { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; font-size: 0.9rem; }
+  .toc summary { display: none; }
+}
+.toc ul { list-style: none; padding: 0; margin: 0; } .toc a { display: block; padding: 0.25rem 0; color: var(--bl-dim); text-decoration: none; line-height: 1.35; } .toc a:hover { color: var(--bl-accent); } .toc a { border-left: 2px solid transparent; padding-left: 0.6rem; } .toc a[aria-current] { color: var(--bl-accent); border-left-color: var(--bl-accent); }
+@media (max-width: 42rem) {
+  h1 { font-size: 1.7rem; } .top nav { gap: 1rem; } .far { display: none; } .bar label { flex: 1 1 8rem; font-size: 0.9rem; } .bar select { display: block; width: 100%; }
+  .list a { grid-template-columns: auto auto auto auto 1fr; } .list b, .list i { grid-column: 1 / -1; } .list i { order: 2; }
+  .steps a { grid-template-columns: 2rem 1fr auto; } .steps b, .steps i { grid-column: 2 / -1; } .steps span { grid-column: 2; grid-row: 3; }
+  .code.two { grid-template-columns: 1fr; }
+  table { font-size: 0.88rem; } th, td { padding: 0.45rem 0.7rem 0.45rem 0; }
+}
+@media print { .top, .bar, .toc, button { display: none !important; } }
+/* A figure fits its column; plots keep their own white ground in the dark theme. */
+.figures figure { margin: 0.5rem 0 1rem; }
+.figures img { display: block; max-width: 100%; height: auto; background: #fff; border: 1px solid var(--bl-border); }
+.figures figcaption { font-size: 0.9rem; margin-top: 0.3rem; }
+/* The course a lesson belongs to, and the way on to the next lesson. */
+.course { margin: 0 0 1.4rem; }
+.course p { margin: 0 0 0.5rem; font-weight: 600; max-width: none; }
+/* The lessons as boxes in order, the current one filled: links, not tabs, so any number fit. */
+.course ol { list-style: none; margin: 0; padding: 0; counter-reset: lesson; display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.5rem; }
+.course li { margin: 0; counter-increment: lesson; }
+.course li > * { display: flex; gap: 0.5rem; height: 100%; padding: 0.55rem 0.75rem; border: 1px solid var(--bl-border); border-radius: var(--bl-radius-panel); background: var(--bl-panel); color: var(--bl-text); text-decoration: none; line-height: 1.35; }
+.course li > *::before { content: counter(lesson); font-weight: 700; color: var(--bl-muted); font-variant-numeric: tabular-nums; }
+.course a:hover { border-color: var(--bl-accent); color: var(--bl-accent); }
+.course a:focus-visible { outline: 2px solid var(--bl-accent); outline-offset: 2px; }
+.course [aria-current] > span { background: var(--bl-accent-solid); border-color: var(--bl-accent-solid); color: var(--bl-on-accent); font-weight: 600; }
+.course [aria-current] > span::before { color: inherit; }
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; border-top: 1px solid var(--bl-border); margin-top: 2.5rem; padding-top: 1rem; }
+.pager p { margin: 0; }

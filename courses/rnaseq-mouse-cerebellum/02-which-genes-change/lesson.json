@@ -1,0 +1,408 @@
+{
+  "schema": 3,
+  "id": "rnaseq-which-genes-change",
+  "type": "lesson",
+  "title": "Which genes change?",
+  "summary": "Differential expression with DESeq2's model, as the Bioconductor course does it: a design with sex and day, dispersions shrunk towards a trend, Wald tests of day 8 against day 0 and of male against female, independent filtering, MA plots before and after shrinking the fold changes, and a heatmap of the top genes.",
+  "category": "RNA-seq",
+  "tags": [
+    "rna-seq",
+    "deseq2",
+    "differential expression",
+    "ma plot",
+    "heatmap"
+  ],
+  "level": "Intermediate",
+  "minutes": 60,
+  "needs": [
+    "The first lesson of this series, or knowing what size factors and vst() are"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "rnaseq-mouse-cerebellum",
+    "title": "RNA-seq of mouse cerebellum after influenza",
+    "order": 2
+  },
+  "source": {
+    "title": "RNA-seq analysis with Bioconductor",
+    "authors": "The Carpentries Incubator",
+    "url": "https://carpentries-incubator.github.io/bioc-rnaseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and every plot follow the course's episode on differential expression; the R reference is the course's own code, with fixed annotation colours in the heatmap. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE96870_counts_cerebellum.csv",
+      "title": "Reads of each gene in the 22 cerebellum samples (the course's file)",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_counts_cerebellum.csv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 3032318,
+      "sha256": "d6dbc44f45f0d8735e3e087062b3ae5cab30d3a13bbeb06d20e7752e516de81f"
+    },
+    {
+      "path": "data/GSE96870_coldata_cerebellum.csv",
+      "title": "One row per sample: sex, day, infection, mouse",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_coldata_cerebellum.csv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 2339,
+      "sha256": "c599e76c822b61dd8f2c70f0d9b2ccf507eefebb72f73621c21bc439b735e15d"
+    },
+    {
+      "path": "data/GSE96870_rowranges.tsv",
+      "title": "One row per gene: place, Entrez ID, product and kind (the course's file)",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_rowranges.tsv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 3384032,
+      "sha256": "2cf81af5a28abafc42857169ec427ec569396c41b642d35f2572bcff4e48d545"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    }
+  ],
+  "missing": {
+    "python": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "r": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "javascript": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "dart": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "dotnet": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "go": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang.",
+    "c": "Not written yet: the SDK versions of this series come once every lesson is done in BioLang."
+  },
+  "references": [
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "DESeq2, apeglm and ComplexHeatmap",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "The course's own code, with the numbers and tables the other programs print and write",
+      "differences": [
+        {
+          "tables": [
+            "Day8vsDay0.csv"
+          ],
+          "columns": [
+            "log2fc"
+          ],
+          "reason": "SEARCH",
+          "least": 0.96
+        },
+        {
+          "tables": [
+            "Day8vsDay0.csv"
+          ],
+          "columns": [
+            "se"
+          ],
+          "reason": "SEARCH",
+          "least": 0.9
+        },
+        {
+          "tables": [
+            "Day8vsDay0.csv"
+          ],
+          "columns": [
+            "stat"
+          ],
+          "reason": "SEARCH",
+          "least": 0.87
+        },
+        {
+          "tables": [
+            "Day8vsDay0.csv"
+          ],
+          "columns": [
+            "pvalue",
+            "padj"
+          ],
+          "reason": "SEARCH",
+          "least": 0.98
+        },
+        {
+          "tables": [
+            "Day8vsDay0.csv"
+          ],
+          "columns": [
+            "shrunk"
+          ],
+          "reason": "SEARCH",
+          "least": 0.3
+        },
+        {
+          "tables": [
+            "Day8vsDay0.csv"
+          ],
+          "columns": [
+            "list"
+          ],
+          "reason": "SEARCH",
+          "least": 0.99
+        },
+        {
+          "tables": [
+            "top_genes.csv"
+          ],
+          "columns": [
+            "pvalue",
+            "padj"
+          ],
+          "reason": "SEARCH",
+          "least": 0.6
+        }
+      ]
+    },
+    {
+      "id": "matplotlib",
+      "name": "Python reference",
+      "tool": "PyDESeq2, scipy and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "PyDESeq2 fits the dispersions and their trend its own way, so its tests differ a little; its fold-change shrinkage uses another prior.",
+      "differences": [
+        {
+          "tables": [
+            "Day8vsDay0.csv"
+          ],
+          "columns": [
+            "log2fc"
+          ],
+          "reason": "METHOD",
+          "least": 0.74
+        },
+        {
+          "tables": [
+            "Day8vsDay0.csv"
+          ],
+          "columns": [
+            "se",
+            "stat"
+          ],
+          "reason": "METHOD",
+          "least": 0.05
+        },
+        {
+          "tables": [
+            "Day8vsDay0.csv"
+          ],
+          "columns": [
+            "pvalue",
+            "padj"
+          ],
+          "reason": "METHOD",
+          "least": 0.62
+        },
+        {
+          "tables": [
+            "Day8vsDay0.csv"
+          ],
+          "columns": [
+            "shrunk"
+          ],
+          "reason": "METHOD",
+          "least": 0.33
+        },
+        {
+          "tables": [
+            "Day8vsDay0.csv"
+          ],
+          "columns": [
+            "list"
+          ],
+          "reason": "METHOD",
+          "least": 0.97
+        },
+        {
+          "tables": [
+            "top_genes.csv"
+          ],
+          "columns": [
+            "pvalue",
+            "padj"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Differential expression analysis",
+      "url": "https://github.com/carpentries-incubator/bioc-rnaseq/blob/main/episodes/05-differential-expression.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Bioconductor",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Design matrix",
+        "model_matrix(info, \"~ sex + time\", {...})",
+        "DESeqDataSet(se, design = ~ sex + time)",
+        "DeseqDataSet(design=\"~ sex + time\")"
+      ],
+      [
+        "Fit: size factors and dispersions",
+        "nb_fit(counts, design)",
+        "estimateSizeFactors(); estimateDispersions()",
+        "DeseqDataSet.deseq2()"
+      ],
+      [
+        "Dispersion plot",
+        "dispersion_plot(fit)",
+        "plotDispEsts(dds)",
+        "ax.scatter and ax.plot"
+      ],
+      [
+        "Wald test of one contrast",
+        "nb_test(fit, \"timeDay8\", {alpha: 0.1})",
+        "results(dds, contrast = c(\"time\", \"Day8\", \"Day0\"))",
+        "DeseqStats(contrast=[...]).summary()"
+      ],
+      [
+        "No independent filtering",
+        "nb_test(fit, ..., {filter: false})",
+        "results(..., independentFiltering = FALSE)",
+        "DeseqStats(independent_filter=False)"
+      ],
+      [
+        "Shrunken fold changes",
+        "nb_shrink(fit, \"timeDay8\")",
+        "lfcShrink(dds, coef = ..., res = resTime)",
+        "DeseqStats.lfc_shrink()"
+      ],
+      [
+        "MA plot",
+        "ma_plot(genes, {...})",
+        "plotMA(res)",
+        "ax.scatter"
+      ],
+      [
+        "Heatmap of the top genes",
+        "clustered_heatmap(m, {style: \"complexheatmap\"})",
+        "ComplexHeatmap::Heatmap()",
+        "scipy dendrogram and imshow"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "Day8vsDay0.csv",
+      "rows": "genes",
+      "what": "Each gene's test of day 8 against day 0, its shrunken change and its place on the genome",
+      "columns": [
+        "base_mean",
+        "log2fc",
+        "se",
+        "stat",
+        "pvalue",
+        "padj",
+        "shrunk"
+      ]
+    },
+    {
+      "file": "top_genes.csv",
+      "rows": "genes",
+      "what": "The ten genes with the smallest p-values",
+      "columns": [
+        "base_mean",
+        "log2fc",
+        "pvalue",
+        "padj"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "dispersions.png",
+      "what": "Each gene's dispersion against its mean: its own estimate, the trend and the final value",
+      "step": "Fit the model.",
+      "references": {
+        "bioconductor": "dispersions.png",
+        "matplotlib": "dispersions.png"
+      }
+    },
+    {
+      "file": "ma.png",
+      "what": "Change from day 0 to day 8 against the mean, the genes found in blue",
+      "step": "Draw the changes against the mean.",
+      "references": {
+        "bioconductor": "ma.png",
+        "matplotlib": "ma.png"
+      },
+      "numbers": "Day8vsDay0.csv"
+    },
+    {
+      "file": "ma_shrunk.png",
+      "what": "The same with the changes shrunk",
+      "step": "Draw the changes against the mean.",
+      "references": {
+        "bioconductor": "ma_shrunk.png",
+        "matplotlib": "ma_shrunk.png"
+      },
+      "numbers": "Day8vsDay0.csv"
+    },
+    {
+      "file": "top_genes.svg",
+      "what": "The ten surest genes, scaled per gene, clustered, with day and sex",
+      "step": "Draw the ten genes that change most surely.",
+      "references": {
+        "bioconductor": "top_genes.svg",
+        "matplotlib": "top_genes.svg"
+      },
+      "numbers": "top_genes.csv"
+    }
+  ],
+  "columns": {
+    "gene": "Gene",
+    "base_mean": "Mean of normalized counts",
+    "log2fc": "log2 fold change",
+    "se": "Standard error",
+    "stat": "Wald statistic",
+    "pvalue": "p-value",
+    "padj": "Adjusted p-value",
+    "shrunk": "Shrunken log2 fold change"
+  },
+  "checks": [
+    {
+      "what": "Genes higher at day 8",
+      "pattern": "day 8 against day 0: up (\\d+)"
+    },
+    {
+      "what": "Genes lower at day 8",
+      "pattern": "day 8 against day 0: up \\d+ down (\\d+)"
+    },
+    {
+      "what": "Genes lower in males",
+      "pattern": "male against female: up \\d+ down (\\d+)"
+    },
+    {
+      "what": "Higher at day 8 with no genes left out",
+      "pattern": "nothing left out: up (\\d+)"
+    }
+  ],
+  "explained": [
+    "**DESeq2:** the same model and the same tests. The counts of genes found are DESeq2's exactly for day 8 against day 0; for male against female BioLang finds 69 genes lower in males where DESeq2 finds 70, and without independent filtering 4,322 higher where DESeq2 finds 4,324. Each gene's dispersion comes from a search, and the two programs stop it at slightly different points. The fold changes then agree for 97% of genes, the p-values for more than 99%, and the list of genes found for 99.9%.",
+    "The top six genes are the same and in the same order; their p-values agree in the first digit or two (7.10e-79 against 6.71e-79 for *Asl*).",
+    "The shrunken changes agree to about 0.0001 on the log2 scale; most of those that differ are changes near 0, where a tiny difference is a large share.",
+    "**PyDESeq2:** it fits the dispersions and their trend another way, and its shrinkage uses another prior. It finds 4,496 genes higher and 4,306 lower, and its list of genes found is 98.9% the same; the top six genes are the same, with p-values up to three times smaller."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "Lrg1",
+      "6700",
+      "1196"
+    ]
+  }
+}

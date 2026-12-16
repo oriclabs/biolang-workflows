@@ -1,0 +1,78 @@
+{
+  "biolang": {
+    "needs": "Windows, macOS or Linux",
+    "text": "Install <a href=\"https://www.biolang.dev/docs/getting-started/index.html\">BioLang {version}</a>, the <code>bl</code> program. Only BioLang code needs it.",
+    "check": "bl --version"
+  },
+  "python": {
+    "needs": "Python 3.9 or later",
+    "install": "pip install biolang=={version} pandas",
+    "check": "python -c \"import biolang; print(biolang.__version__)\"",
+    "text": "The package carries BioLang: nothing else to install."
+  },
+  "r": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(\"biolang\",\n  repos = c(\"https://oriclabs.r-universe.dev\", \"https://cloud.r-project.org\"))",
+    "check": "Rscript -e \"packageVersion('biolang')\"",
+    "text": "The package carries BioLang: nothing else to install."
+  },
+  "javascript": {
+    "needs": "Node.js 18 or later",
+    "install": "npm install",
+    "check": "npm ls biolang",
+    "text": "The package carries BioLang: nothing else to install."
+  },
+  "dart": {
+    "needs": "Dart 3.10 or later",
+    "install": "dart pub get",
+    "check": "dart pub deps --style=compact",
+    "text": "The package carries BioLang: nothing else to install."
+  },
+  "dotnet": {
+    "needs": ".NET 8 or later",
+    "install": "dotnet restore",
+    "check": "dotnet list package",
+    "text": "The package carries BioLang: nothing else to install."
+  },
+  "go": {
+    "needs": "Go 1.22 or later, and a C compiler",
+    "text": "Unpack the <a href=\"https://github.com/oriclabs/biolang/releases/tag/v{version}\">BioLang C library</a> for your system (not the <code>bl</code> program), and set <code>BIOLANG_LIBRARY</code> to the library file in its <code>lib</code> folder.",
+    "install": "go mod tidy",
+    "check": "go list -m all"
+  },
+  "c": {
+    "needs": "A C compiler and CMake 3.16 or later",
+    "text": "Unpack the <a href=\"https://github.com/oriclabs/biolang/releases/tag/v{version}\">BioLang C library</a> for your system (not the <code>bl</code> program), and set <code>BIOLANG_C_DIR</code> to its folder.",
+    "install": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release\ncmake --build build --config Release"
+  },
+  "bioconductor": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(\"BiocManager\")\nBiocManager::install(\"DESeq2\")",
+    "check": "Rscript -e \"packageVersion('DESeq2')\""
+  },
+  "pydeseq2": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pydeseq2==0.7.0",
+    "check": "python -c \"import pydeseq2; print(pydeseq2.__version__)\""
+  },
+  "ggplot2": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"dplyr\", \"ggplot2\"))",
+    "check": "Rscript -e \"packageVersion('ggplot2')\""
+  },
+  "dplyr": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(\"dplyr\")",
+    "check": "Rscript -e \"packageVersion('dplyr')\""
+  },
+  "chippeakanno": {
+    "needs": "R 4.5 or later",
+    "install": "install.packages(c(\"BiocManager\", \"dplyr\", \"UpSetR\"))\nBiocManager::install(\"ChIPpeakAnno\")",
+    "check": "Rscript -e \"packageVersion('ChIPpeakAnno')\""
+  },
+  "matplotlib": {
+    "needs": "Python 3.11 or later",
+    "install": "pip install pandas matplotlib matplotlib-venn",
+    "check": "python -c \"import matplotlib; print(matplotlib.__version__)\""
+  }
+}

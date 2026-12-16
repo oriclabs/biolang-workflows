@@ -1,0 +1,64 @@
+# Are the peaks good? A peak file first, then the quality of every sample.
+# ChIP-seq of H3K27ac in mouse cortex: three normal (WT) samples and three
+# without PRDM16 (cKO), each with an input sample of the same chromatin.
+
+let metrics = read_csv("data/metrics.csv")
+println(f"samples {len(metrics)}")
+
+# Read a peak file and see what each peak holds.
+# A narrowPeak file is BED with four more columns; it has no header line.
+let peaks = read_tsv("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak", {header: false})
+    |> rename("col1", "chrom") |> rename("col2", "start") |> rename("col3", "end")
+    |> rename("col4", "name") |> rename("col5", "score") |> rename("col6", "strand")
+    |> rename("col7", "signal") |> rename("col8", "p") |> rename("col9", "q") |> rename("col10", "summit")
+    |> mutate("width", |p| p.end - p.start)
+println(f"peaks {len(peaks)}")
+println(f"median width {median(peaks.width):.0f}")
+println(f"widest {max(peaks.width)}")
+let top = peaks |> sort_by(|p| 0 - p.signal) |> head(1)
+println(f"strongest {top.chrom[0]}:{top.start[0] + top.summit[0]}")
+
+# Did every sample get enough reads, and did they map?
+# Samples in R's order (letters before case), last first, as the course's plots show them.
+let reversed = |t| t.sample |> sort_by(|s| lower(s)) |> reverse()
+let bars = |t, y, title, axis, more, legend| layered_plot(t, {
+    x: "sample", y: y, flip: true, x_levels: reversed(t),
+    theme: "bw", minor_grid: true, width: 700, height: 450,
+    title: title, title_align: "center", xlabel: "", ylabel: axis,
+    legend: legend, legend_title: "Antibody", legend_title_align: "center",
+    layers: [{geom: "col", fill_by: "antibody"}, ...more]
+})
+let dashed = |at, colour| {geom: "hline", yintercept: at, color: colour, linetype: "dashed", linewidth: 1.5}
+let qc = metrics |> mutate("millions", |r| r.total_reads / 1e6)
+save_svg(bars(qc, "millions", "Total reads", "Millions of reads", [dashed(20, "black")], true), "total_reads.svg")
+save_svg(bars(qc, "mapped_reads_pct", "Mapping Rate", "Percent of Reads Mapped", [dashed(70, "black")], true), "mapping_rate.svg")
+let few = qc |> filter(|r| r.millions < 20)
+println(f"under 20 million reads: {len(few)}")
+println(f"lowest mapping rate {min(qc.mapped_reads_pct)}%")
+
+# Is there more signal than noise?
+# Strand cross-correlation and the reads in peaks exist only for the ChIP samples.
+let chip = qc |> filter(|r| r.antibody != "input")
+save_svg(bars(chip, "nsc", "Normalized Strand Cross-Correlation", "NSC coefficient", [], false), "nsc.svg")
+save_svg(bars(chip, "rsc", "Relative Strand Cross-Correlation", "RSC Coefficient", [], false), "rsc.svg")
+save_svg(bars(chip, "frip", "Fraction of Reads in Peaks", "FRiP", [], false), "frip.svg")
+println(f"lowest NSC {min(chip.nsc)} lowest RSC {min(chip.rsc)}")
+println(f"FRiP from {min(chip.frip)} to {max(chip.frip)}")
+
+# Is each library complex enough, and are the peak counts alike?
+save_svg(bars(qc, "nrf", "Non-Redundant Fraction", "Non-Redundant Fraction",
+    [dashed(0.9, "#00ff00"), dashed(0.8, "orange"), dashed(0.5, "red")], true), "nrf.svg")
+save_svg(bars(chip, "peak_count", "Number of Peaks", "Number of Peaks", [], false), "peaks.svg")
+println(f"lowest NRF {min(qc.nrf):.3f}")
+println(f"peaks from {min(chip.peak_count)} to {max(chip.peak_count)}")
+
+# Save the results.
+# One row per sample, with ENCODE's guidelines for reads, mapping and library complexity.
+let checked = qc
+    |> mutate("enough_reads", |r| r.millions >= 20)
+    |> mutate("mapped", |r| r.mapped_reads_pct >= 70)
+    |> mutate("library", |r| if r.nrf > 0.9 { "ideal" } else if r.nrf >= 0.8 { "compliant" } else if r.nrf >= 0.5 { "acceptable" } else { "concerning" })
+    |> select(["sample", "antibody", "genotype", "millions", "mapped_reads_pct", "nsc", "rsc", "frip", "nrf", "peak_count",
+               "enough_reads", "mapped", "library"])
+write_csv(checked, "quality.csv")
+println("saved quality.csv total_reads.svg mapping_rate.svg nsc.svg rsc.svg frip.svg nrf.svg peaks.svg")

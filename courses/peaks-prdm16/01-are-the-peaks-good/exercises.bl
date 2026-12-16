@@ -1,0 +1,8 @@
+# 1. How many peaks of the first WT sample are wider than 2,000 bases?
+let peaks = read_tsv("data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak", {header: false})
+    |> mutate("width", |p| p.col3 - p.col2)
+println(f"1. {len(peaks |> filter(|p| p.width > 2000))}")
+
+# 2. Which ChIP sample has the lowest FRiP?
+let chip = read_csv("data/metrics.csv") |> filter(|r| r.antibody != "input")
+println(f"2. {(chip |> sort_by(|r| r.frip) |> head(1)).sample[0]}")

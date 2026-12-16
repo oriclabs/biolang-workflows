@@ -1,0 +1,13 @@
+# 1. In how many regions do all three cKO replicates have a peak?
+let peaks = |name| read_tsv(f"data/{name}_peaks.narrowPeak", {header: false})
+    |> rename("col1", "chrom") |> rename("col2", "start") |> rename("col3", "end") |> select(["chrom", "start", "end"])
+let m = interval_membership({
+    REP1: peaks("cKO_H3K27ac_ChIPseq_REP1"),
+    REP2: peaks("cKO_H3K27ac_ChIPseq_REP2"),
+    REP3: peaks("cKO_H3K27ac_ChIPseq_REP3")
+})
+println(f"1. {len(m |> filter(|r| r.n_sets == 3))}")
+
+# 2. How many regions have a peak of one cKO replicate only, for replicates 1, 2 and 3?
+let only = ["REP1", "REP2", "REP3"] |> map(|s| len(m |> filter(|r| r.n_sets == 1 && r[s])))
+println(f"2. {only |> join(\" \")}")

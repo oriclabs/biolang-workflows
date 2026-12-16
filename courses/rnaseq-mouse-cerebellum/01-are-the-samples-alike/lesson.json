@@ -1,0 +1,342 @@
+{
+  "schema": 3,
+  "id": "rnaseq-are-the-samples-alike",
+  "type": "lesson",
+  "title": "Are the samples alike?",
+  "summary": "Quality checks of RNA-seq counts before any test, as the Bioconductor course does them: library sizes, size factors, the mean and spread of each gene before and after the variance stabilising transformation, sample distances and PCA.",
+  "category": "RNA-seq",
+  "tags": [
+    "rna-seq",
+    "deseq2",
+    "quality control",
+    "pca",
+    "vst"
+  ],
+  "level": "Intermediate",
+  "minutes": 45,
+  "needs": [
+    "Reading a table and drawing a plot in your language"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "rnaseq-mouse-cerebellum",
+    "title": "RNA-seq of mouse cerebellum after influenza",
+    "order": 1
+  },
+  "source": {
+    "title": "RNA-seq analysis with Bioconductor",
+    "authors": "The Carpentries Incubator",
+    "url": "https://carpentries-incubator.github.io/bioc-rnaseq/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and every plot follow the course's episodes on importing the data and on quality control; the R reference is the course's own code, with one fixed shuffle in the PCA exercise. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE96870_counts_cerebellum.csv",
+      "title": "Reads of each gene in the 22 cerebellum samples (the course's file)",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_counts_cerebellum.csv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 3032318,
+      "sha256": "d6dbc44f45f0d8735e3e087062b3ae5cab30d3a13bbeb06d20e7752e516de81f"
+    },
+    {
+      "path": "data/GSE96870_coldata_cerebellum.csv",
+      "title": "One row per sample: sex, day, infection, mouse",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_coldata_cerebellum.csv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 2339,
+      "sha256": "c599e76c822b61dd8f2c70f0d9b2ccf507eefebb72f73621c21bc439b735e15d"
+    },
+    {
+      "path": "data/GSE96870_rowranges.tsv",
+      "title": "One row per gene: place, Entrez ID, product and kind (the course's file)",
+      "url": "https://raw.githubusercontent.com/Bioconductor/bioconductor-teaching/devel/data/GSE96870/GSE96870_rowranges.tsv",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96870",
+      "bytes": 3384032,
+      "sha256": "2cf81af5a28abafc42857169ec427ec569396c41b642d35f2572bcff4e48d545"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "bioconductor",
+      "name": "R",
+      "tool": "DESeq2, vsn, ComplexHeatmap and ggplot2",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "The course's own code, with the numbers and tables the other programs print and write",
+      "differences": []
+    },
+    {
+      "id": "matplotlib",
+      "name": "Python reference",
+      "tool": "PyDESeq2, scipy, scikit-learn and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "PyDESeq2's vst() fits its curve to all genes, not to 1000 of them as DESeq2's vst() does, so its levels and distances differ a little.",
+      "differences": [
+        {
+          "tables": [
+            "samples.csv"
+          ],
+          "columns": [
+            "PC1",
+            "PC2"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Importing and annotating quantified data into R",
+      "url": "https://github.com/carpentries-incubator/bioc-rnaseq/blob/main/episodes/03-import-annotate.Rmd"
+    },
+    {
+      "title": "Exploratory analysis and quality control",
+      "url": "https://github.com/carpentries-incubator/bioc-rnaseq/blob/main/episodes/04-exploratory-qc.Rmd"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "Bioconductor",
+      "Python"
+    ],
+    "rows": [
+      [
+        "Size factors",
+        "size_factors(counts)",
+        "estimateSizeFactors(dds)",
+        "DeseqDataSet.fit_size_factors()"
+      ],
+      [
+        "Variance stabilising transformation",
+        "vst(counts, {nsub: 1000})",
+        "vst(dds, blind = TRUE)",
+        "DeseqDataSet.vst()"
+      ],
+      [
+        "Mean against spread",
+        "layered_plot with a hex layer and a line",
+        "meanSdPlot()",
+        "ax.hexbin and ax.plot"
+      ],
+      [
+        "Distances between samples",
+        "dist_matrix(transpose(levels), \"euclidean\")",
+        "dist(t(assay(vsd)))",
+        "scipy pdist"
+      ],
+      [
+        "Distance heatmap",
+        "clustered_heatmap(d, {distance: \"given\", style: \"complexheatmap\"})",
+        "ComplexHeatmap::Heatmap()",
+        "scipy dendrogram and imshow"
+      ],
+      [
+        "PCA",
+        "pca(top 500 genes)",
+        "plotPCA(vsd)",
+        "sklearn PCA"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "samples.csv",
+      "rows": "samples",
+      "what": "Each sample's label, group, library size, size factor and first two principal components",
+      "columns": [
+        "label",
+        "group",
+        "lib_size_millions",
+        "size_factor",
+        "PC1",
+        "PC2"
+      ]
+    },
+    {
+      "file": "gene_types.csv",
+      "rows": "kinds of gene",
+      "what": "Genes kept of each kind",
+      "columns": [
+        "genes"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "lib_size.svg",
+      "what": "Library size of each sample, coloured by group",
+      "step": "Compare the library sizes.",
+      "references": {
+        "bioconductor": "lib_size.svg",
+        "matplotlib": "lib_size.svg"
+      },
+      "numbers": "samples.csv"
+    },
+    {
+      "file": "size_factors.svg",
+      "what": "Size factor against library size",
+      "step": "Work out the size factors.",
+      "references": {
+        "bioconductor": "size_factors.svg",
+        "matplotlib": "size_factors.svg"
+      },
+      "numbers": "samples.csv"
+    },
+    {
+      "file": "mean_sd_raw.svg",
+      "what": "Spread against mean of each gene's raw counts",
+      "step": "See how the spread grows with the mean.",
+      "references": {
+        "bioconductor": "mean_sd_raw.svg",
+        "matplotlib": "mean_sd_raw.svg"
+      }
+    },
+    {
+      "file": "mean_sd_vst.svg",
+      "what": "The same after the variance stabilising transformation",
+      "step": "See how the spread grows with the mean.",
+      "references": {
+        "bioconductor": "mean_sd_vst.svg",
+        "matplotlib": "mean_sd_vst.svg"
+      }
+    },
+    {
+      "file": "distances.svg",
+      "what": "Distances between the samples, clustered, with sex and day",
+      "step": "Measure how far apart the samples are.",
+      "references": {
+        "bioconductor": "distances.svg",
+        "matplotlib": "distances.svg"
+      }
+    },
+    {
+      "file": "pca.svg",
+      "what": "The samples on the first two principal components, by sex and day",
+      "step": "Find the main directions of variation.",
+      "references": {
+        "bioconductor": "pca.svg",
+        "matplotlib": "pca.svg"
+      },
+      "numbers": "samples.csv"
+    },
+    {
+      "file": "pca_exercise.svg",
+      "what": "The same, the groups as made-up donors with shuffled days",
+      "step": "Find the main directions of variation.",
+      "references": {
+        "bioconductor": "pca_exercise.svg",
+        "matplotlib": "pca_exercise.svg"
+      }
+    },
+    {
+      "file": "pca_lib.svg",
+      "what": "The same, coloured by library size",
+      "step": "Colour the samples by library size.",
+      "references": {
+        "bioconductor": "pca_lib.svg",
+        "matplotlib": "pca_lib.svg"
+      }
+    },
+    {
+      "file": "pca_lib_counts.svg",
+      "what": "Principal components of the raw counts, coloured by library size",
+      "step": "Colour the samples by library size.",
+      "references": {
+        "bioconductor": "pca_lib_counts.svg",
+        "matplotlib": "pca_lib_counts.svg"
+      }
+    }
+  ],
+  "columns": {
+    "label": "Sample",
+    "group": "Group",
+    "lib_size_millions": "Library size (millions)",
+    "size_factor": "Size factor",
+    "PC1": "PC1",
+    "PC2": "PC2",
+    "gbkey": "Kind of gene",
+    "genes": "Genes"
+  },
+  "checks": [
+    {
+      "what": "Genes with more than 5 reads",
+      "pattern": "genes with more than 5 reads: (\\d+)"
+    },
+    {
+      "what": "Samples whose nearest sample is of their own group",
+      "pattern": "own group: (\\d+)"
+    },
+    {
+      "what": "Variance on the first component (%)",
+      "pattern": "PC1 ([\\d.]+)% PC2"
+    }
+  ],
+  "explained": [
+    "**DESeq2:** the same numbers. Library sizes, size factors, the genes kept and their kinds, the nearest samples and both principal components agree; the transformed levels follow DESeq2's to many digits, since both fit the curve of vst() to the same 1000 genes.",
+    "**PyDESeq2:** the same size factors, but its vst() fits the curve to all genes rather than to 1000 of them. Its levels differ a little, most for genes with few reads, so the first component holds 37.5% of the variance against 37.2%, the second 24.3% against 25.9%, and 15 samples rather than 14 have their nearest in their own group. The samples lie in the same places relative to each other."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "19563",
+      "Female_Day4_21"
+    ]
+  }
+}

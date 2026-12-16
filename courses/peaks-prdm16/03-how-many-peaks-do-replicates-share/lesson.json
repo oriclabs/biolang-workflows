@@ -1,0 +1,304 @@
+{
+  "schema": 3,
+  "id": "peaks-how-many-peaks-do-replicates-share",
+  "type": "lesson",
+  "title": "How many peaks do the replicates share?",
+  "summary": "Merge the peaks of three ChIP-seq replicates into regions, count the regions each combination of replicates shares, and draw them as a Venn diagram and an UpSet plot.",
+  "category": "Epigenomics",
+  "tags": [
+    "ChIP-seq",
+    "peaks",
+    "overlaps",
+    "UpSet plot",
+    "replicates"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": [
+    "The first two lessons of this course",
+    "What a genomic interval is"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "peaks-prdm16",
+    "title": "ChIP-seq peaks: where a histone mark changes",
+    "order": 3
+  },
+  "source": {
+    "title": "Introduction to Peak Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-peak-analysis/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the plotting code follow the course's lesson on peak overlaps. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+      "title": "Peaks of WT replicate 1, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/03_peak_overlaps.html",
+      "bytes": 9239995,
+      "sha256": "022aee7a1a1f7d1a4c56d26ba5de998b639463da6b77be1b13bc36e4a73378f3",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+      "title": "Peaks of WT replicate 2, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/03_peak_overlaps.html",
+      "bytes": 10294924,
+      "sha256": "8aa18cf00867a27b862989444b504b8fe771dac74e045031acb64b92b1c5e310",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+      "title": "Peaks of WT replicate 3, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/03_peak_overlaps.html",
+      "bytes": 7438135,
+      "sha256": "228b7f24d276ef1c7508b0303a8817411ff53e77cad3773eb4161e01b9f5991d",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/cKO_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+      "title": "Peaks of cKO replicate 1, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/03_peak_overlaps.html",
+      "bytes": 8003774,
+      "sha256": "2e5a76f0bad8288da35de5da93d82b2bf0032aad81d48743ce71c246187dc632",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/cKO_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/cKO_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+      "title": "Peaks of cKO replicate 2, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/03_peak_overlaps.html",
+      "bytes": 7716869,
+      "sha256": "b130ae886492ba82fe2a91218c61299661090dec17419005f64c8f7b82a53e62",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/cKO_H3K27ac_ChIPseq_REP2_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/cKO_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+      "title": "Peaks of cKO replicate 3, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/03_peak_overlaps.html",
+      "bytes": 8448108,
+      "sha256": "3fb28c9049f5cf6d38d380b2355f05fb01d521a9761fb35c3d7741925efe785d",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/cKO_H3K27ac_ChIPseq_REP3_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "chippeakanno",
+      "name": "Bioconductor",
+      "tool": "ChIPpeakAnno 3.44.0 and UpSetR 1.4.1",
+      "file": "reference/chippeakanno.R",
+      "run": "Rscript chippeakanno.R",
+      "made": "The course's own code, with the tables the other programs write",
+      "differences": []
+    },
+    {
+      "id": "matplotlib",
+      "name": "Python reference",
+      "tool": "pandas, matplotlib-venn 1.1.2 and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "The peaks are merged with pandas as findOverlapsOfPeaks merges them; the UpSet plot is drawn with matplotlib as UpSetR draws it.",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Peak overlaps",
+      "url": "https://github.com/hbctraining/Intro-to-peak-analysis/blob/main/lessons/03_peak_overlaps.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "ChIPpeakAnno and UpSetR",
+      "pandas and matplotlib"
+    ],
+    "rows": [
+      [
+        "Read peaks as intervals",
+        "read_tsv(file, {header: false}) |> rename(\"col1\", \"chrom\")",
+        "toGRanges(file, format = \"narrowPeak\")",
+        "pd.read_csv(file, sep=\"\\t\", header=None)"
+      ],
+      [
+        "Merge overlapping peaks and see whose they are",
+        "interval_membership({a: a, b: b, c: c})",
+        "findOverlapsOfPeaks(a, b, c, connectedPeaks = \"merge\")",
+        "sort, then join while the next starts before the end"
+      ],
+      [
+        "Regions of each combination",
+        "count_by(\"group\")",
+        "olaps$venn_cnt",
+        "value_counts()"
+      ],
+      [
+        "Venn diagram",
+        "venn(m, {sets: reps})",
+        "makeVennDiagram(olaps)",
+        "venn3(...) from matplotlib-venn"
+      ],
+      [
+        "UpSet plot",
+        "upset_plot(m, {sets: reps, order_by: \"freq\"})",
+        "upset(fromExpression(counts), order.by = \"freq\")",
+        "matplotlib bars and dots"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "counts.csv",
+      "rows": "combinations",
+      "what": "Regions of each combination of replicates",
+      "columns": [
+        "count"
+      ]
+    },
+    {
+      "file": "shared.csv",
+      "rows": "regions",
+      "what": "Regions with a peak in at least two replicates",
+      "columns": [
+        "start",
+        "end",
+        "replicates"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "venn.svg",
+      "what": "Regions shared by the WT replicates, as a Venn diagram",
+      "step": "Draw the overlaps as a Venn diagram.",
+      "references": {
+        "chippeakanno": "venn.svg",
+        "matplotlib": "venn.svg"
+      },
+      "numbers": "counts.csv",
+      "notes": {
+        "matplotlib": "matplotlib-venn mixes the colours of overlapping circles its own way"
+      }
+    },
+    {
+      "file": "upset.svg",
+      "what": "Regions shared by the WT replicates, as an UpSet plot",
+      "step": "Draw them as an UpSet plot.",
+      "references": {
+        "chippeakanno": "upset.svg",
+        "matplotlib": "upset.svg"
+      },
+      "numbers": "counts.csv"
+    }
+  ],
+  "columns": {
+    "count": "Regions",
+    "start": "Start",
+    "end": "End",
+    "replicates": "Replicates"
+  },
+  "checks": [
+    {
+      "what": "Merged regions",
+      "pattern": "regions (\\d+)"
+    },
+    {
+      "what": "Regions with a peak in all three replicates",
+      "pattern": "in all three: (\\d+)"
+    },
+    {
+      "what": "Regions with a peak in at least two replicates",
+      "pattern": "shared.csv \\((\\d+) regions\\)"
+    }
+  ],
+  "explained": [],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "53456",
+      "12200 10815 13046"
+    ]
+  }
+}

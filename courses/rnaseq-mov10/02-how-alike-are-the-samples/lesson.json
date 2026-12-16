@@ -1,0 +1,396 @@
+{
+  "schema": 3,
+  "id": "rnaseq-how-alike-are-the-samples",
+  "type": "lesson",
+  "title": "How alike are the samples?",
+  "summary": "Check that samples of one group are alike and that the groups are the largest difference, with PCA and a correlation heatmap.",
+  "category": "RNA-seq",
+  "tags": [
+    "quality control",
+    "PCA",
+    "variance stabilising transformation",
+    "correlation heatmap",
+    "DESeq2"
+  ],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": [
+    "What RNA-seq measures",
+    "Running a script in one of the languages below"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "rnaseq-mov10",
+    "title": "RNA-seq: which genes change",
+    "order": 2
+  },
+  "source": {
+    "title": "Introduction to Differential Gene Expression Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-DGE/",
+    "doi": "10.5281/zenodo.24484892",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the DESeq2 code follow the course, with the variance-stabilising transformation in place of rlog, as the course's own note suggests. The text and the other code are ours, and the counts are those the study published."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE50499_GEO_Ceman_counts.txt.gz",
+      "title": "Read counts of study GSE50499",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE50nnn/GSE50499/suppl/GSE50499_GEO_Ceman_counts.txt.gz",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE50499",
+      "bytes": 327885,
+      "sha256": "ee183b666d7f8543f76d4bb297c2b8fa77f8044a88cbfdb7a9261df5986edb20"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "bioconductor",
+      "name": "Bioconductor",
+      "tool": "DESeq2 1.50.2",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "Adapted from the course",
+      "gives": [
+        "trend.csv"
+      ],
+      "differences": [
+        {
+          "tables": [
+            "pca.csv"
+          ],
+          "columns": [
+            "PC2"
+          ],
+          "reason": "SEARCH",
+          "least": 0.5
+        }
+      ]
+    },
+    {
+      "id": "pydeseq2",
+      "name": "Python reference",
+      "tool": "PyDESeq2 0.7.0",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Biopython has no RNA-seq tools. PyDESeq2 is the Python version of DESeq2; the PCA is scikit-learn's.",
+      "differences": [
+        {
+          "tables": [
+            "pca.csv"
+          ],
+          "columns": [
+            "PC1",
+            "PC2"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "pca34.csv"
+          ],
+          "columns": [
+            "PC3",
+            "PC4"
+          ],
+          "reason": "METHOD",
+          "least": 0
+        },
+        {
+          "tables": [
+            "vst.csv"
+          ],
+          "columns": [
+            "KD.2",
+            "KD.3",
+            "OE.1",
+            "OE.2",
+            "OE.3",
+            "IR.1",
+            "IR.2",
+            "IR.3"
+          ],
+          "reason": "METHOD",
+          "least": 0.3
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Quality control",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/03_DGE_QC_analysis.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "DESeq2",
+      "PyDESeq2"
+    ],
+    "rows": [
+      [
+        "Variance-stabilised counts",
+        "vst(counts)",
+        "varianceStabilizingTransformation(dds, blind = TRUE)",
+        "dds.vst(use_design=False)"
+      ],
+      [
+        "The same, faster on many samples",
+        "vst(counts)",
+        "vst(dds, blind = TRUE)",
+        "dds.vst()"
+      ],
+      [
+        "Principal components",
+        "pca(rows, 2)",
+        "plotPCA(vsd, returnData = TRUE)",
+        "PCA().fit_transform(x)"
+      ],
+      [
+        "Later components, over all genes",
+        "pca(rows, 4)",
+        "prcomp(t(assay(vsd)))",
+        "PCA().fit_transform(x)"
+      ],
+      [
+        "Correlation of the samples",
+        "cor_matrix(level)",
+        "cor(assay(vsd))",
+        "level.corr()"
+      ],
+      [
+        "Clustered heatmap",
+        "clustered_heatmap(m, {order: \"hierarchical\"})",
+        "pheatmap(m)",
+        "scipy linkage and matplotlib"
+      ],
+      [
+        "Groups above the columns",
+        "clustered_heatmap(m, {column_annotations: {group: groups}})",
+        "pheatmap(m, annotation = meta)",
+        "matplotlib"
+      ],
+      [
+        "Colours in equal bins",
+        "clustered_heatmap(m, {colors: [...], border: false})",
+        "pheatmap(m, color = brewer.pal(6, \"Blues\"), border_color = NA)",
+        "matplotlib"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "pca.csv",
+      "rows": "samples",
+      "what": "Place of each sample",
+      "columns": [
+        "PC1",
+        "PC2"
+      ]
+    },
+    {
+      "file": "pca34.csv",
+      "rows": "samples",
+      "what": "Place of each sample on the third and fourth components",
+      "columns": [
+        "PC3",
+        "PC4"
+      ]
+    },
+    {
+      "file": "correlation.csv",
+      "rows": "samples",
+      "what": "Correlation of the samples",
+      "columns": [
+        "KD.2",
+        "KD.3",
+        "OE.1",
+        "OE.2",
+        "OE.3",
+        "IR.1",
+        "IR.2",
+        "IR.3"
+      ]
+    },
+    {
+      "file": "vst.csv",
+      "what": "Variance-stabilised counts",
+      "columns": [
+        "KD.2",
+        "KD.3",
+        "OE.1",
+        "OE.2",
+        "OE.3",
+        "IR.1",
+        "IR.2",
+        "IR.3"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "pca.svg",
+      "what": "The samples on the first two principal components",
+      "step": "The principal components of the 500 genes that vary the most.",
+      "references": {
+        "bioconductor": "pca.svg",
+        "pydeseq2": "pca.svg"
+      },
+      "numbers": "pca.csv",
+      "notes": {
+        "bioconductor": "Each component is turned so that OE.1 is positive, as in every program here: a component's sign means nothing, and plotPCA alone may draw one the other way",
+        "pydeseq2": "Each component is turned so that OE.1 is positive, as in every program here: a component's sign means nothing, and scikit-learn alone may draw one the other way"
+      }
+    },
+    {
+      "file": "pca34.svg",
+      "what": "The samples on the third and fourth components",
+      "step": "The third and fourth components, over all genes.",
+      "references": {
+        "bioconductor": "pca34.svg",
+        "pydeseq2": "pca34.svg"
+      },
+      "numbers": "pca34.csv",
+      "notes": {
+        "bioconductor": "prcomp and ggplot, as in the course's note, with each component turned so that OE.1 is positive",
+        "pydeseq2": "scikit-learn on all genes, drawn with matplotlib as ggplot draws, each component turned so that OE.1 is positive"
+      }
+    },
+    {
+      "file": "heatmap.svg",
+      "what": "How alike every pair of samples is",
+      "step": "How alike is every pair of samples, over all genes?",
+      "references": {
+        "bioconductor": "heatmap.svg",
+        "pydeseq2": "heatmap.svg"
+      },
+      "numbers": "correlation.csv",
+      "notes": {
+        "pydeseq2": "Drawn with matplotlib as pheatmap draws, with pheatmap's colours"
+      }
+    },
+    {
+      "file": "heatmap_blues.svg",
+      "what": "How alike every pair of samples is, in six blues",
+      "step": "How alike is every pair of samples, over all genes?",
+      "references": {
+        "bioconductor": "heatmap_blues.svg",
+        "pydeseq2": "heatmap_blues.svg"
+      },
+      "numbers": "correlation.csv",
+      "notes": {
+        "bioconductor": "pheatmap with brewer.pal(6, \"Blues\") and no borders, as in the course's note",
+        "pydeseq2": "Drawn with matplotlib as pheatmap draws, with the same six blues"
+      }
+    }
+  ],
+  "columns": {
+    "PC1": "First component",
+    "PC2": "Second component",
+    "PC3": "Third component",
+    "PC4": "Fourth component",
+    "KD.2": "KD.2",
+    "KD.3": "KD.3",
+    "OE.1": "OE.1",
+    "OE.2": "OE.2",
+    "OE.3": "OE.3",
+    "IR.1": "IR.1",
+    "IR.2": "IR.2",
+    "IR.3": "IR.3"
+  },
+  "checks": [
+    {
+      "what": "Variance on the first component",
+      "pattern": "PC1 ([\\d.]+%)"
+    },
+    {
+      "what": "Variance on the second component",
+      "pattern": "PC2 ([\\d.]+%)"
+    },
+    {
+      "what": "Variance on the third component",
+      "pattern": "PC3 ([\\d.]+%)"
+    },
+    {
+      "what": "Variance on the fourth component",
+      "pattern": "PC4 ([\\d.]+%)"
+    },
+    {
+      "what": "Least alike two samples of one group",
+      "pattern": "least alike in a group: ([\\d.]+)"
+    }
+  ],
+  "proof": {
+    "file": "proof.bl",
+    "with": "bioconductor",
+    "what": "Given DESeq2's curve of how much a gene varies with its level, BioLang gives DESeq2's values.",
+    "differences": []
+  },
+  "explained": [
+    "**DESeq2:** the same transformation. It is made from a curve of how much genes vary with their level, and the curve comes from each gene's own estimate, which DESeq2's search stops earlier on (see the first lesson). So the two curves differ a little, and the transformed counts by less than 0.01% for a typical gene.",
+    "The correlations follow to six digits and the first component to 0.1%. The second component is smaller, so the same small difference shows more there: up to 0.5%, for OE.3.",
+    "Given DESeq2's curve, BioLang's values are DESeq2's to 14 digits.",
+    "**PyDESeq2:** it fits the curve another way, as in the first lesson. That matters most for genes with few reads: they differ by up to 0.06 on the log2 scale, and genes with more than 1000 reads by less than 0.01. The first component holds 72.4% of the variance there, against 72.1%.",
+    "None of this changes the picture: in every tool each group sits together, and the groups are the largest difference."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "69.2%",
+      "MOV10"
+    ]
+  }
+}

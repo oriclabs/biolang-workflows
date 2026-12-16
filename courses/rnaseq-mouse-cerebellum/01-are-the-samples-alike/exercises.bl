@@ -1,0 +1,12 @@
+# 1. How many genes have more than 100 reads over all 22 samples?
+let counts = read_csv("data/GSE96870_counts_cerebellum.csv")
+let samples = read_csv("data/GSE96870_coldata_cerebellum.csv")
+let names = samples.sample
+println(f"1. {counts |> filter(|g| sum(names |> map(|s| g[s])) > 100) |> len()}")
+
+# 2. Which sample has the largest size factor? Give its label, sex_day_mouse.
+let kept = counts |> filter(|g| sum(names |> map(|s| g[s])) > 5) |> select("gene", ...names)
+let factors = size_factors(kept)
+let largest = range(0, len(names)) |> sort_by(|i| 0 - factors[i]) |> first()
+let s = samples |> filter(|r| r.sample == names[largest]) |> first()
+println(f"2. {s.sex}_{s.time}_{s.mouse}")

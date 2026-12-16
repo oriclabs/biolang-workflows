@@ -1,0 +1,56 @@
+# Which variants did each sample get? A table of variant calls, the bases
+# the SNPs change to, and the counts that sum up each sample.
+# Three E. coli samples from a long-term evolution experiment, each called
+# against the ancestor's genome. One row per variant of a sample.
+
+let variants = read_csv("data/combined_tidy_vcf.csv")
+println(f"variants {len(variants)} columns {len(columns(variants))}")
+
+# Which bases do the SNPs change to?
+# A SNP's ALT is one base; an indel's is longer. Bars as R's plot() of a factor draws them.
+let snps = variants |> filter(|v| v.ALT in ["A", "C", "G", "T"]) |> select(["ALT"])
+let bases = snps |> count_by("ALT") |> table() |> rename("key", "base") |> sort_by(|b| b.base)
+bases |> each(|b| println(f"{b.base} {b.count}"))
+let bars = |levels| layered_plot(snps, {
+    x: "ALT", x_levels: levels, theme: "base", width: 504, height: 504,
+    xlabel: "", ylabel: "", legend: false, layers: [{geom: "bar"}]
+})
+save_svg(bars(bases.base), "snps.svg")
+# The same bars from the rarest base to the commonest.
+let rising = bases |> sort_by(|b| b.count)
+save_svg(bars(rising.base), "snps_ordered.svg")
+println(f"rarest {rising.base[0]} commonest {rising.base[3]}")
+
+# Which calls pass a filter?
+# Each filter keeps the rows for which its test is true.
+let first = variants |> filter(|v| v.sample_id == "SRR2584863")
+println(f"SRR2584863 {len(first)}")
+println(f"SRR2584863 with QUAL >= 100: {first |> filter(|v| v.QUAL >= 100) |> len()}")
+println(f"SRR2584863 with MQ >= 50 or QUAL >= 100: {first |> filter(|v| v.MQ >= 50 || v.QUAL >= 100) |> len()}")
+let window = variants |> filter(|v| v.POS >= 1e6 && v.POS <= 2e6 && v.QUAL > 200 && !v.INDEL)
+println(f"SNPs between 1 and 2 Mb with QUAL > 200: {len(window)}")
+
+# How sure is each call?
+# QUAL is PHRED-scaled: the chance that the site does not vary is 10^(-QUAL/10).
+let sure = variants |> mutate("POLPROB", |v| 1 - 10 ** (0 - v.QUAL / 10))
+let least = sure |> sort_by(|v| v.POLPROB) |> head(1)
+println(f"least sure: QUAL {least.QUAL[0]} POLPROB {least.POLPROB[0]:.4f}")
+
+# How many variants does each sample have, and how deep are they?
+# DP is the number of reads that cover the site.
+let samples = variants |> group_by("sample_id") |> summarize(|id, rows| {
+    sample_id: id,
+    variants: len(rows),
+    indels: rows |> filter(|v| v.INDEL) |> len(),
+    mean_DP: mean(rows.DP),
+    median_DP: median(rows.DP),
+    min_DP: min(rows.DP),
+    max_DP: max(rows.DP)
+}) |> sort_by(|s| s.sample_id)
+samples |> each(|s| println(f"{s.sample_id} {s.variants} variants, {s.indels} indels, mean DP {s.mean_DP:.2f}"))
+println(f"indels {variants |> filter(|v| v.INDEL) |> len()}")
+
+# Save the results.
+write_csv(bases, "alt_bases.csv")
+write_csv(samples, "samples.csv")
+println("saved alt_bases.csv samples.csv snps.svg snps_ordered.svg")

@@ -1,0 +1,75 @@
+# Are the samples what they say they are? Samples of one group should be alike,
+# and the groups should be the largest difference between them.
+# Counts of study GSE50499: three control samples, two with MOV10 knocked down
+# and three that make too much of it.
+
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let samples = table({
+    sample: ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"],
+    group: ["knockdown", "knockdown", "overexpression", "overexpression", "overexpression",
+            "control", "control", "control"]
+})
+println(f"genes {len(counts)} samples {len(samples)}")
+
+# Put the counts on a scale where a gene's spread does not grow with its level.
+let level = vst(counts)
+let genes = to_table(level)
+
+# The principal components of the 500 genes that vary the most.
+let names = samples.sample
+let top = genes
+    |> mutate("spread", |g| variance(names |> map(|s| g[s])))
+    |> sort_by(|g| 0 - g.spread) |> head(500)
+let p = matrix_from_table(top, names) |> transpose() |> pca(2)
+let share = p.explained_variance_ratio
+println(f"PC1 {share[0] * 100:.1f}% PC2 {share[1] * 100:.1f}%")
+# The sign of a component means nothing: turn each so that OE.1 is positive.
+let turn = [0, 1] |> map(|c| if p.scores[2][c] < 0 { -1.0 } else { 1.0 })
+let places = table({
+    sample: names,
+    group: samples.group,
+    PC1: p.scores |> map(|r| r[0] * turn[0]),
+    PC2: p.scores |> map(|r| r[1] * turn[1])
+})
+places |> each(|s| println(f"{s.sample} {s.group} {s.PC1:.2f} {s.PC2:.2f}"))
+save_svg(pca_plot(places, {precomputed: true, color: "group", title: "Samples", theme: "ggplot", palette: "ggplot",
+    pc1_variance_percent: share[0] * 100, pc2_variance_percent: share[1] * 100}), "pca.svg")
+
+# The third and fourth components, over all genes.
+# A difference smaller than the groups can still show on later components.
+let q = matrix_from_table(genes, names) |> transpose() |> pca(4)
+let more = q.explained_variance_ratio
+println(f"PC3 {more[2] * 100:.1f}% PC4 {more[3] * 100:.1f}%")
+let turn34 = [2, 3] |> map(|c| if q.scores[2][c] < 0 { -1.0 } else { 1.0 })
+let further = table({
+    sample: names,
+    group: samples.group,
+    PC3: q.scores |> map(|r| r[2] * turn34[0]),
+    PC4: q.scores |> map(|r| r[3] * turn34[1])
+})
+save_svg(pca_plot(further, {precomputed: true, pc1_col: "PC3", pc2_col: "PC4", x_label: "PC3", y_label: "PC4",
+    color: "group", title: "", theme: "ggplot", palette: "ggplot"}), "pca34.svg")
+
+# How alike is every pair of samples, over all genes?
+let alike = cor_matrix(level)
+let groups = samples.group
+let least = range(0, 8)
+    |> flat_map(|i| range(0, 8) |> filter(|j| j != i && groups[j] == groups[i]) |> map(|j| matrix_at(alike, i, j)))
+    |> min()
+println(f"least alike in a group: {least:.4f}")
+# Each sample's group above its column, in pheatmap's colours and order.
+let marks = {column_annotations: {group: groups}, palette: "ggplot",
+    annotation_colors: {group: {control: "#00d65c", knockdown: "#ff9289", overexpression: "#82b7ff"}}}
+save_svg(clustered_heatmap(alike, {order: "hierarchical", title: "Correlation of the samples", ...marks,
+    theme: "ggplot", colors: "rdylbu", border: "#999999", row_labels_side: "right", column_label_angle: 90, width: 600, height: 600}), "heatmap.svg")
+# The same in six blues without borders: the colours change how alike the samples look.
+let blues = ["#eff3ff", "#c6dbef", "#9ecae1", "#6baed6", "#3182bd", "#08519c"]
+save_svg(clustered_heatmap(alike, {order: "hierarchical", title: "Correlation of the samples", ...marks,
+    theme: "ggplot", colors: blues, border: false, row_labels_side: "right", column_label_angle: 90, width: 600, height: 600}), "heatmap_blues.svg")
+
+# Save the results.
+write_csv(places, "pca.csv")
+write_csv(further, "pca34.csv")
+write_csv(to_table(alike) |> rename("name", "sample"), "correlation.csv")
+write_csv(genes |> rename("name", "gene"), "vst.csv")
+println("saved pca.csv pca34.csv correlation.csv vst.csv pca.svg pca34.svg heatmap.svg heatmap_blues.svg")

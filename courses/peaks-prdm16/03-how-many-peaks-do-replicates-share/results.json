@@ -1,0 +1,603 @@
+{
+  "schema": 1,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-16",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "35fb1bdbcb4ef914",
+      "seconds": 2.3,
+      "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
+      "tables": "8be9b000db8cc74d"
+    },
+    "python": {
+      "state": "RAN",
+      "date": "2026-12-16",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "743689adfa3b4e9b",
+      "seconds": 3.6,
+      "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
+      "tables": "8be9b000db8cc74d"
+    },
+    "r": {
+      "state": "RAN",
+      "date": "2026-12-16",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "7ff23501a9a8f2ff",
+      "seconds": 7,
+      "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
+      "tables": "8be9b000db8cc74d"
+    },
+    "javascript": {
+      "state": "RAN",
+      "date": "2026-12-16",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "77b6011449688184",
+      "seconds": 1.6,
+      "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
+      "tables": "8be9b000db8cc74d"
+    },
+    "dart": {
+      "state": "RAN",
+      "date": "2026-12-16",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "ed369e01a8510bf2",
+      "seconds": 15.3,
+      "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
+      "tables": "8be9b000db8cc74d"
+    },
+    "dotnet": {
+      "state": "RAN",
+      "date": "2026-12-16",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "38f5a3a89c7dacb1",
+      "seconds": 21.2,
+      "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
+      "tables": "8be9b000db8cc74d"
+    },
+    "go": {
+      "state": "RAN",
+      "date": "2026-12-16",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "376a3c8d7ff23eca",
+      "seconds": 9.7,
+      "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
+      "tables": "8be9b000db8cc74d"
+    },
+    "c": {
+      "state": "RAN",
+      "date": "2026-12-16",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "2451b31db7384915",
+      "seconds": 17.2,
+      "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
+      "tables": "8be9b000db8cc74d"
+    },
+    "chippeakanno": {
+      "state": "RAN",
+      "date": "2026-12-16",
+      "version": "3.44.0",
+      "system": "win32 x64",
+      "inputs": "2186cd427db432f3",
+      "seconds": 43,
+      "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
+      "tables": "34a8aea1428013d1"
+    },
+    "matplotlib": {
+      "state": "RAN",
+      "date": "2026-12-16",
+      "version": "3.11.2",
+      "system": "win32 x64",
+      "inputs": "0fcc112e0f0d5691",
+      "seconds": 6.5,
+      "output": "WT_H3K27ac_ChIPseq_REP1 100570 peaks\nWT_H3K27ac_ChIPseq_REP2 111978 peaks\nWT_H3K27ac_ChIPseq_REP3 81030 peaks\nregions 123585\nREP1&REP2&REP3 55058\nREP2 26222\nREP1&REP2 17083\nREP1 15927\nREP3 4127\nREP2&REP3 3691\nREP1&REP3 1477\nin all three: 55058 of 123585 regions\nsaved counts.csv shared.csv (77309 regions) venn.svg upset.svg",
+      "tables": "8be9b000db8cc74d"
+    }
+  },
+  "comparisons": {
+    "python": [
+      {
+        "table": "counts.csv",
+        "column": "count",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "chrom",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "start",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "end",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "replicates",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "r": [
+      {
+        "table": "counts.csv",
+        "column": "count",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "chrom",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "start",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "end",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "replicates",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "javascript": [
+      {
+        "table": "counts.csv",
+        "column": "count",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "chrom",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "start",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "end",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "replicates",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "dart": [
+      {
+        "table": "counts.csv",
+        "column": "count",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "chrom",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "start",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "end",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "replicates",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "dotnet": [
+      {
+        "table": "counts.csv",
+        "column": "count",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "chrom",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "start",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "end",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "replicates",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "go": [
+      {
+        "table": "counts.csv",
+        "column": "count",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "chrom",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "start",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "end",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "replicates",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "c": [
+      {
+        "table": "counts.csv",
+        "column": "count",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "chrom",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": null,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "start",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "end",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "replicates",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "chippeakanno": [
+      {
+        "table": "counts.csv",
+        "column": "count",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "start",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "end",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "replicates",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "matplotlib": [
+      {
+        "table": "counts.csv",
+        "column": "count",
+        "rows": 7,
+        "same": 7,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "start",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "end",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "shared.csv",
+        "column": "replicates",
+        "rows": 77309,
+        "same": 77309,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "venn.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/venn.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "venn.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "venn.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "venn.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "venn.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "venn.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "venn.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "venn.svg"
+      },
+      "chippeakanno": {
+        "state": "SAVED",
+        "file": "figures/chippeakanno-venn.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-venn.svg"
+      }
+    },
+    "upset.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/upset.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "upset.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "upset.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "upset.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "upset.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "upset.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "upset.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "upset.svg"
+      },
+      "chippeakanno": {
+        "state": "SAVED",
+        "file": "figures/chippeakanno-upset.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-upset.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-16"
+  }
+}

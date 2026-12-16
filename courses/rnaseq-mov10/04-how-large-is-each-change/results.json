@@ -1,0 +1,1061 @@
+{
+  "schema": 1,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "512ef3b0d1301ebc",
+      "seconds": 2.4,
+      "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 4171 genes\nchange: 6468 genes, 3089 up and 3379 down\nmore than doubled or halved: 509 genes, 214 after shrinking\nsaved overexpression.csv and the plots",
+      "tables": "af4c2592de6eec72"
+    },
+    "python": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "26a837a9a55faf48",
+      "seconds": 3.9,
+      "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 4171 genes\nchange: 6468 genes, 3089 up and 3379 down\nmore than doubled or halved: 509 genes, 214 after shrinking\nsaved overexpression.csv and the plots",
+      "tables": "ea78ff882bd554ed"
+    },
+    "r": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "f8496c1a149945c2",
+      "seconds": 2.9,
+      "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 4171 genes\nchange: 6468 genes, 3089 up and 3379 down\nmore than doubled or halved: 509 genes, 214 after shrinking\nsaved overexpression.csv and the plots",
+      "tables": "d28e3a71862c2da9"
+    },
+    "javascript": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "b3d2c1e472a0ee2d",
+      "seconds": 3.1,
+      "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 4171 genes\nchange: 6468 genes, 3089 up and 3379 down\nmore than doubled or halved: 509 genes, 214 after shrinking\nsaved overexpression.csv and the plots",
+      "tables": "0a0adfd5af5f59d3"
+    },
+    "dart": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "2106cd26b988bada",
+      "seconds": 11.5,
+      "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 4171 genes\nchange: 6468 genes, 3089 up and 3379 down\nmore than doubled or halved: 509 genes, 214 after shrinking\nsaved overexpression.csv and the plots",
+      "tables": "af4c2592de6eec72"
+    },
+    "dotnet": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "4b978fffd96d3748",
+      "seconds": 8.6,
+      "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 4171 genes\nchange: 6468 genes, 3089 up and 3379 down\nmore than doubled or halved: 509 genes, 214 after shrinking\nsaved overexpression.csv and the plots",
+      "tables": "af4c2592de6eec72"
+    },
+    "go": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "df51270a43d849d2",
+      "seconds": 4,
+      "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 4171 genes\nchange: 6468 genes, 3089 up and 3379 down\nmore than doubled or halved: 509 genes, 214 after shrinking\nsaved overexpression.csv and the plots",
+      "tables": "af4c2592de6eec72"
+    },
+    "c": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "build": "1.10 test build",
+      "system": "win32 x64",
+      "inputs": "8b9e5dfaeadf8027",
+      "seconds": 5.5,
+      "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 4171 genes\nchange: 6468 genes, 3089 up and 3379 down\nmore than doubled or halved: 509 genes, 214 after shrinking\nsaved overexpression.csv and the plots",
+      "tables": "af4c2592de6eec72"
+    },
+    "bioconductor": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.50.2",
+      "system": "win32 x64",
+      "inputs": "16d0ff98c33ad709",
+      "seconds": 26.1,
+      "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 4171 genes\nchange: 6511 genes, 3103 up and 3408 down\nmore than doubled or halved: 509 genes, 215 after shrinking\nsaved overexpression.csv and the plots",
+      "tables": "ff70bdd397bea609"
+    },
+    "pydeseq2": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "0.7.0",
+      "system": "win32 x64",
+      "inputs": "5eb543d9fc7db001",
+      "seconds": 133.9,
+      "output": "genes 23368 samples 8\nno reads: 3620 genes\nan outlying count: 0 genes\ntoo few reads to count: 3792 genes\nchange: 6567 genes, 3150 up and 3417 down\nmore than doubled or halved: 621 genes, 226 after shrinking\nsaved overexpression.csv and the plots",
+      "tables": "fd85442107a7136c"
+    }
+  },
+  "comparisons": {
+    "python": [
+      {
+        "table": "overexpression.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "log2fc",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "se",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "pvalue",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "padj",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk_sd",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "list",
+        "ours": 6468,
+        "theirs": 6468,
+        "shared": 6468,
+        "rows": 6468,
+        "same": 6468,
+        "share": 1,
+        "state": "MATCH"
+      }
+    ],
+    "r": [
+      {
+        "table": "overexpression.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.378331816684604e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "log2fc",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.1813572353081525e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "se",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 7.336908021388482e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "pvalue",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.201686333585408e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "padj",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.0506323219635524e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.3093195972641283e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk_sd",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.0010388741024851e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "list",
+        "ours": 6468,
+        "theirs": 6468,
+        "shared": 6468,
+        "rows": 6468,
+        "same": 6468,
+        "share": 1,
+        "state": "MATCH"
+      }
+    ],
+    "javascript": [
+      {
+        "table": "overexpression.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "log2fc",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.1592437875274953e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "se",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.715018044411593e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "pvalue",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.05120341766465e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "padj",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.0153454802715615e-13,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.0514573574391159e-14,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk_sd",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 8.725163999775254e-15,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "list",
+        "ours": 6468,
+        "theirs": 6468,
+        "shared": 6468,
+        "rows": 6468,
+        "same": 6468,
+        "share": 1,
+        "state": "MATCH"
+      }
+    ],
+    "dart": [
+      {
+        "table": "overexpression.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "log2fc",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "se",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "pvalue",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "padj",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk_sd",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "list",
+        "ours": 6468,
+        "theirs": 6468,
+        "shared": 6468,
+        "rows": 6468,
+        "same": 6468,
+        "share": 1,
+        "state": "MATCH"
+      }
+    ],
+    "dotnet": [
+      {
+        "table": "overexpression.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "log2fc",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "se",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "pvalue",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "padj",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk_sd",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "list",
+        "ours": 6468,
+        "theirs": 6468,
+        "shared": 6468,
+        "rows": 6468,
+        "same": 6468,
+        "share": 1,
+        "state": "MATCH"
+      }
+    ],
+    "go": [
+      {
+        "table": "overexpression.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "log2fc",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "se",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "pvalue",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "padj",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk_sd",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "list",
+        "ours": 6468,
+        "theirs": 6468,
+        "shared": 6468,
+        "rows": 6468,
+        "same": 6468,
+        "share": 1,
+        "state": "MATCH"
+      }
+    ],
+    "c": [
+      {
+        "table": "overexpression.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "log2fc",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "se",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "pvalue",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "padj",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk_sd",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "list",
+        "ours": 6468,
+        "theirs": 6468,
+        "shared": 6468,
+        "rows": 6468,
+        "same": 6468,
+        "share": 1,
+        "state": "MATCH"
+      }
+    ],
+    "bioconductor": [
+      {
+        "table": "overexpression.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.509659271565848e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "log2fc",
+        "rows": 23368,
+        "same": 21560,
+        "share": 0.9226292365628209,
+        "typical": 0.00013802207180394762,
+        "worst": {
+          "row": "VPS36",
+          "ours": 0.00009294644522517429,
+          "theirs": 0.0000187332309629652
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "se",
+        "rows": 23368,
+        "same": 9381,
+        "share": 0.4014464224580623,
+        "typical": 0.0027280010989554353,
+        "worst": {
+          "row": "ARL5B",
+          "ours": 0.08154540605550889,
+          "theirs": 0.122678918053001
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "pvalue",
+        "rows": 23368,
+        "same": 16977,
+        "share": 0.7265063334474495,
+        "typical": 0.005961032922305144,
+        "worst": {
+          "row": "HNRNPU-AS1",
+          "ours": 4.1362770277105245e-15,
+          "theirs": 1.45941253486493e-7
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "padj",
+        "rows": 23368,
+        "same": 16924,
+        "share": 0.7242382745635056,
+        "typical": 0.01420007160331854,
+        "worst": {
+          "row": "HNRNPU-AS1",
+          "ours": 1.622941744600676e-13,
+          "theirs": 0.00000133963506226778
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk",
+        "rows": 23368,
+        "same": 10737,
+        "share": 0.4594744950359466,
+        "typical": 0.0016693242260873897,
+        "worst": {
+          "row": "GLT8D2",
+          "ours": 0.00008805603493391841,
+          "theirs": -0.000294846546545349
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk_sd",
+        "rows": 23368,
+        "same": 10404,
+        "share": 0.44522423827456353,
+        "typical": 0.002558734335033711,
+        "worst": {
+          "row": "MMP28",
+          "ours": 0.3053980847424369,
+          "theirs": 3.13286409615371
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "list",
+        "ours": 6468,
+        "theirs": 6511,
+        "shared": 6468,
+        "rows": 6511,
+        "same": 6468,
+        "share": 0.9933957917370604,
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      }
+    ],
+    "pydeseq2": [
+      {
+        "table": "overexpression.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "log2fc",
+        "rows": 23368,
+        "same": 13990,
+        "share": 0.5986819582334817,
+        "typical": 0.0008868683221978718,
+        "worst": {
+          "row": "ADCYAP1",
+          "ours": 0,
+          "theirs": -0.041106221721172814
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "se",
+        "rows": 23368,
+        "same": 5003,
+        "share": 0.21409619993153028,
+        "typical": 0.01992270201767282,
+        "worst": {
+          "row": "TDRD9",
+          "ours": 1.9070565154090762,
+          "theirs": 3.3093604605503226
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "pvalue",
+        "rows": 23368,
+        "same": 11447,
+        "share": 0.48985792536802464,
+        "typical": 0.03652083314947405,
+        "worst": {
+          "row": "SLC2A1",
+          "ours": 0.00006727013172814071,
+          "theirs": 3.033783746210263e-9
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "padj",
+        "rows": 23368,
+        "same": 13751,
+        "share": 0.5884542964738103,
+        "typical": 0.03723841357684626,
+        "worst": {
+          "row": "ABCA13",
+          "ours": null,
+          "theirs": 0.3993520123899063
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk",
+        "rows": 23368,
+        "same": 6748,
+        "share": 0.2887709688462855,
+        "typical": 0.009264803995252717,
+        "worst": {
+          "row": "ATP1A1OS",
+          "ours": -0.0004432599864293348,
+          "theirs": 0.0003378554638707586
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk_sd",
+        "rows": 23368,
+        "same": 4378,
+        "share": 0.18735022252653202,
+        "typical": 0.00965454116539031,
+        "worst": {
+          "row": "MYO18B",
+          "ours": 0.2699659318557042,
+          "theirs": 1.7371409759026275
+        },
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "list",
+        "ours": 6468,
+        "theirs": 6567,
+        "shared": 6462,
+        "rows": 6573,
+        "same": 6462,
+        "share": 0.9831127339114559,
+        "state": "DIFFERENT",
+        "reason": "METHOD"
+      }
+    ]
+  },
+  "figures": {
+    "ma.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ma.png"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "ma.png"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "ma.png"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "ma.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "ma.png"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "ma.png"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "ma.png"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "ma.png"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-ma.png"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-ma.png"
+      }
+    },
+    "ma_shrunk.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ma_shrunk.png"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "ma_shrunk.png"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "ma_shrunk.png"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "ma_shrunk.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "ma_shrunk.png"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "ma_shrunk.png"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "ma_shrunk.png"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "ma_shrunk.png"
+      },
+      "bioconductor": {
+        "state": "SAVED",
+        "file": "figures/bioconductor-ma_shrunk.png"
+      },
+      "pydeseq2": {
+        "state": "SAVED",
+        "file": "figures/pydeseq2-ma_shrunk.png"
+      }
+    }
+  },
+  "proof": {
+    "state": "PROVED",
+    "date": "2026-12-15",
+    "rows": [
+      {
+        "table": "overexpression.csv",
+        "column": "base_mean",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 5.509659271565848e-16,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "log2fc",
+        "rows": 23368,
+        "same": 23365,
+        "share": 0.999871619308456,
+        "typical": 4.661315069832359e-8,
+        "worst": {
+          "row": "PSORS1C1",
+          "ours": -0.0019925106748775547,
+          "theirs": -0.00198309668407657
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "se",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 4.674952891959706e-10,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "pvalue",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 1.4963598680110672e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "padj",
+        "rows": 23368,
+        "same": 23368,
+        "share": 1,
+        "typical": 2.066756264697068e-7,
+        "state": "MATCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk",
+        "rows": 23368,
+        "same": 13101,
+        "share": 0.5606384799726121,
+        "typical": 0.0011087049047401852,
+        "worst": {
+          "row": "GLT8D2",
+          "ours": 0.00009068087766434197,
+          "theirs": -0.000294846546545349
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "shrunk_sd",
+        "rows": 23368,
+        "same": 23106,
+        "share": 0.9887880862718247,
+        "typical": 0.000022536144036790523,
+        "worst": {
+          "row": "MMP28",
+          "ours": 0.3063309410681057,
+          "theirs": 3.13286409615371
+        },
+        "state": "DIFFERENT",
+        "reason": "SEARCH"
+      },
+      {
+        "table": "overexpression.csv",
+        "column": "list",
+        "ours": 6511,
+        "theirs": 6511,
+        "shared": 6511,
+        "rows": 6511,
+        "same": 6511,
+        "share": 1,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-15"
+  }
+}

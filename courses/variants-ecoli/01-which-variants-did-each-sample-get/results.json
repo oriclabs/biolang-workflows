@@ -1,0 +1,783 @@
+{
+  "schema": 1,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "865688cd17da0ac6",
+      "seconds": 0.2,
+      "output": "variants 801 columns 29\nA 211\nC 139\nG 154\nT 203\nrarest C commonest A\nSRR2584863 25\nSRR2584863 with QUAL >= 100: 19\nSRR2584863 with MQ >= 50 or QUAL >= 100: 23\nSNPs between 1 and 2 Mb with QUAL > 200: 77\nleast sure: QUAL 4.38466 POLPROB 0.6356\nSRR2584863 25 variants, 6 indels, mean DP 10.40\nSRR2584866 766 variants, 91 indels, mean DP 10.59\nSRR2589044 10 variants, 4 indels, mean DP 9.30\nindels 101\nsaved alt_bases.csv samples.csv snps.svg snps_ordered.svg",
+      "tables": "d3e3ad520fcdf25c"
+    },
+    "python": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "909070e8f757f6fc",
+      "seconds": 1.1,
+      "output": "variants 801 columns 29\nA 211\nC 139\nG 154\nT 203\nrarest C commonest A\nSRR2584863 25\nSRR2584863 with QUAL >= 100: 19\nSRR2584863 with MQ >= 50 or QUAL >= 100: 23\nSNPs between 1 and 2 Mb with QUAL > 200: 77\nleast sure: QUAL 4.38466 POLPROB 0.6356\nSRR2584863 25 variants, 6 indels, mean DP 10.40\nSRR2584866 766 variants, 91 indels, mean DP 10.59\nSRR2589044 10 variants, 4 indels, mean DP 9.30\nindels 101\nsaved alt_bases.csv samples.csv snps.svg snps_ordered.svg",
+      "tables": "fa18c602ebfb3ccf"
+    },
+    "r": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "bda57fd8943ad6a4",
+      "seconds": 0.7,
+      "output": "variants 801 columns 29\nA 211\nC 139\nG 154\nT 203\nrarest C commonest A\nSRR2584863 25\nSRR2584863 with QUAL >= 100: 19\nSRR2584863 with MQ >= 50 or QUAL >= 100: 23\nSNPs between 1 and 2 Mb with QUAL > 200: 77\nleast sure: QUAL 4.38466 POLPROB 0.6356\nSRR2584863 25 variants, 6 indels, mean DP 10.40\nSRR2584866 766 variants, 91 indels, mean DP 10.59\nSRR2589044 10 variants, 4 indels, mean DP 9.30\nindels 101\nsaved alt_bases.csv samples.csv snps.svg snps_ordered.svg",
+      "tables": "e812d4d677339a32"
+    },
+    "javascript": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "f37807b7a0c8bb9f",
+      "seconds": 0.3,
+      "output": "variants 801 columns 29\nA 211\nC 139\nG 154\nT 203\nrarest C commonest A\nSRR2584863 25\nSRR2584863 with QUAL >= 100: 19\nSRR2584863 with MQ >= 50 or QUAL >= 100: 23\nSNPs between 1 and 2 Mb with QUAL > 200: 77\nleast sure: QUAL 4.38466 POLPROB 0.6356\nSRR2584863 25 variants, 6 indels, mean DP 10.40\nSRR2584866 766 variants, 91 indels, mean DP 10.59\nSRR2589044 10 variants, 4 indels, mean DP 9.30\nindels 101\nsaved alt_bases.csv samples.csv snps.svg snps_ordered.svg",
+      "tables": "d3e3ad520fcdf25c"
+    },
+    "dart": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "f8f0f90e9b1bc721",
+      "seconds": 5.2,
+      "output": "variants 801 columns 29\nA 211\nC 139\nG 154\nT 203\nrarest C commonest A\nSRR2584863 25\nSRR2584863 with QUAL >= 100: 19\nSRR2584863 with MQ >= 50 or QUAL >= 100: 23\nSNPs between 1 and 2 Mb with QUAL > 200: 77\nleast sure: QUAL 4.38466 POLPROB 0.6356\nSRR2584863 25 variants, 6 indels, mean DP 10.40\nSRR2584866 766 variants, 91 indels, mean DP 10.59\nSRR2589044 10 variants, 4 indels, mean DP 9.30\nindels 101\nsaved alt_bases.csv samples.csv snps.svg snps_ordered.svg",
+      "tables": "d3e3ad520fcdf25c"
+    },
+    "dotnet": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "473b04e1ccc9c450",
+      "seconds": 1.6,
+      "output": "variants 801 columns 29\nA 211\nC 139\nG 154\nT 203\nrarest C commonest A\nSRR2584863 25\nSRR2584863 with QUAL >= 100: 19\nSRR2584863 with MQ >= 50 or QUAL >= 100: 23\nSNPs between 1 and 2 Mb with QUAL > 200: 77\nleast sure: QUAL 4.38466 POLPROB 0.6356\nSRR2584863 25 variants, 6 indels, mean DP 10.40\nSRR2584866 766 variants, 91 indels, mean DP 10.59\nSRR2589044 10 variants, 4 indels, mean DP 9.30\nindels 101\nsaved alt_bases.csv samples.csv snps.svg snps_ordered.svg",
+      "tables": "d3e3ad520fcdf25c"
+    },
+    "go": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "5d0699524f482fc4",
+      "seconds": 0.4,
+      "output": "variants 801 columns 29\nA 211\nC 139\nG 154\nT 203\nrarest C commonest A\nSRR2584863 25\nSRR2584863 with QUAL >= 100: 19\nSRR2584863 with MQ >= 50 or QUAL >= 100: 23\nSNPs between 1 and 2 Mb with QUAL > 200: 77\nleast sure: QUAL 4.38466 POLPROB 0.6356\nSRR2584863 25 variants, 6 indels, mean DP 10.40\nSRR2584866 766 variants, 91 indels, mean DP 10.59\nSRR2589044 10 variants, 4 indels, mean DP 9.30\nindels 101\nsaved alt_bases.csv samples.csv snps.svg snps_ordered.svg",
+      "tables": "d3e3ad520fcdf25c"
+    },
+    "c": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.10.0",
+      "system": "win32 x64",
+      "inputs": "94aaf3a85154c4c5",
+      "seconds": 0.5,
+      "output": "variants 801 columns 29\nA 211\nC 139\nG 154\nT 203\nrarest C commonest A\nSRR2584863 25\nSRR2584863 with QUAL >= 100: 19\nSRR2584863 with MQ >= 50 or QUAL >= 100: 23\nSNPs between 1 and 2 Mb with QUAL > 200: 77\nleast sure: QUAL 4.38466 POLPROB 0.6356\nSRR2584863 25 variants, 6 indels, mean DP 10.40\nSRR2584866 766 variants, 91 indels, mean DP 10.59\nSRR2589044 10 variants, 4 indels, mean DP 9.30\nindels 101\nsaved alt_bases.csv samples.csv snps.svg snps_ordered.svg",
+      "tables": "d3e3ad520fcdf25c"
+    },
+    "dplyr": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.2.1",
+      "system": "win32 x64",
+      "inputs": "d94d0d1570d3680a",
+      "seconds": 1.2,
+      "output": "variants 801 columns 29\nA 211\nC 139\nG 154\nT 203\nrarest C commonest A\nSRR2584863 25\nSRR2584863 with QUAL >= 100: 19\nSRR2584863 with MQ >= 50 or QUAL >= 100: 23\nSNPs between 1 and 2 Mb with QUAL > 200: 77\nleast sure: QUAL 4.38466 POLPROB 0.6356\nSRR2584863 25 variants, 6 indels, mean DP 10.40\nSRR2584866 766 variants, 91 indels, mean DP 10.59\nSRR2589044 10 variants, 4 indels, mean DP 9.30\nindels 101\nsaved alt_bases.csv samples.csv snps.svg snps_ordered.svg",
+      "tables": "e812d4d677339a32"
+    },
+    "matplotlib": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "3.11.2",
+      "system": "win32 x64",
+      "inputs": "9c3367a1e74a8bc1",
+      "seconds": 1.8,
+      "output": "variants 801 columns 29\nA 211\nC 139\nG 154\nT 203\nrarest C commonest A\nSRR2584863 25\nSRR2584863 with QUAL >= 100: 19\nSRR2584863 with MQ >= 50 or QUAL >= 100: 23\nSNPs between 1 and 2 Mb with QUAL > 200: 77\nleast sure: QUAL 4.38466 POLPROB 0.6356\nSRR2584863 25 variants, 6 indels, mean DP 10.40\nSRR2584866 766 variants, 91 indels, mean DP 10.59\nSRR2589044 10 variants, 4 indels, mean DP 9.30\nindels 101\nsaved alt_bases.csv samples.csv snps.svg snps_ordered.svg",
+      "tables": "fa18c602ebfb3ccf"
+    }
+  },
+  "comparisons": {
+    "python": [
+      {
+        "table": "alt_bases.csv",
+        "column": "count",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "median_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "min_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "max_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "r": [
+      {
+        "table": "alt_bases.csv",
+        "column": "count",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "median_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "min_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "max_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "javascript": [
+      {
+        "table": "alt_bases.csv",
+        "column": "count",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "median_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "min_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "max_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "dart": [
+      {
+        "table": "alt_bases.csv",
+        "column": "count",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "median_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "min_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "max_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "dotnet": [
+      {
+        "table": "alt_bases.csv",
+        "column": "count",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "median_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "min_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "max_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "go": [
+      {
+        "table": "alt_bases.csv",
+        "column": "count",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "median_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "min_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "max_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "c": [
+      {
+        "table": "alt_bases.csv",
+        "column": "count",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "median_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "min_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "max_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "dplyr": [
+      {
+        "table": "alt_bases.csv",
+        "column": "count",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "median_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "min_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "max_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ],
+    "matplotlib": [
+      {
+        "table": "alt_bases.csv",
+        "column": "count",
+        "rows": 4,
+        "same": 4,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "variants",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "indels",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "mean_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "median_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "min_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      },
+      {
+        "table": "samples.csv",
+        "column": "max_DP",
+        "rows": 3,
+        "same": 3,
+        "share": 1,
+        "typical": 0,
+        "state": "MATCH"
+      }
+    ]
+  },
+  "figures": {
+    "snps.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/snps.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "snps.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "snps.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "snps.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "snps.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "snps.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "snps.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "snps.svg"
+      },
+      "dplyr": {
+        "state": "SAVED",
+        "file": "figures/dplyr-snps.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-snps.svg"
+      }
+    },
+    "snps_ordered.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/snps_ordered.svg"
+      },
+      "python": {
+        "state": "SAME",
+        "as": "snps_ordered.svg"
+      },
+      "r": {
+        "state": "SAME",
+        "as": "snps_ordered.svg"
+      },
+      "javascript": {
+        "state": "SAME",
+        "as": "snps_ordered.svg"
+      },
+      "dart": {
+        "state": "SAME",
+        "as": "snps_ordered.svg"
+      },
+      "dotnet": {
+        "state": "SAME",
+        "as": "snps_ordered.svg"
+      },
+      "go": {
+        "state": "SAME",
+        "as": "snps_ordered.svg"
+      },
+      "c": {
+        "state": "SAME",
+        "as": "snps_ordered.svg"
+      },
+      "dplyr": {
+        "state": "SAVED",
+        "file": "figures/dplyr-snps_ordered.svg"
+      },
+      "matplotlib": {
+        "state": "SAVED",
+        "file": "figures/matplotlib-snps_ordered.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-15"
+  }
+}

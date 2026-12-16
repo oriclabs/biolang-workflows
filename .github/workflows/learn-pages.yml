@@ -1,0 +1,48 @@
+name: learn-pages
+
+# Builds the Learn site from learn/ and courses/ and publishes it to the
+# Cloudflare Pages project biolang-learn (learn.biolang.dev).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "learn/**"
+      - "courses/**"
+      - ".github/workflows/learn-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learn-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the programs that run and check the lessons
+        run: node --test learn/test.mjs
+      - name: Check every lesson and its stored results
+        run: node learn/check.mjs
+      - name: Build the pages
+        run: node learn/build.mjs "$RUNNER_TEMP/learn"
+      - name: Say why nothing is published
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set, so the pages were built but not published."
+      - name: Publish to Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy ${{ runner.temp }}/learn --project-name=biolang-learn --branch=main

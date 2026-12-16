@@ -1,0 +1,14 @@
+let counts = read_tsv("data/GSE50499_GEO_Ceman_counts.txt.gz")
+let samples = table({
+    sample: ["KD.2", "KD.3", "OE.1", "OE.2", "OE.3", "IR.1", "IR.2", "IR.3"],
+    group: ["knockdown", "knockdown", "overexpression", "overexpression", "overexpression",
+            "control", "control", "control"]
+})
+
+# 1. The size factors of the most and the least deeply sequenced samples.
+let factors = size_factors(counts)
+println(f"1. {max(factors) / min(factors):.1f} times")
+
+# 2. Final dispersions above 0.1: the reads of such a gene vary by more than 30% between samples.
+let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample", reference: {group: "control"}}))
+println(f"2. {fit.genes |> filter(|g| g.dispersion != nil && g.dispersion > 0.1) |> len()} genes")

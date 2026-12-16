@@ -1,0 +1,392 @@
+{
+  "schema": 3,
+  "id": "rnaseq-how-much-does-a-gene-vary",
+  "type": "lesson",
+  "title": "How much does a gene vary?",
+  "summary": "Correct for how deeply each sample was sequenced, and see how DESeq2's model estimates the variation of each gene.",
+  "category": "RNA-seq",
+  "tags": [
+    "normalization",
+    "size factors",
+    "dispersion",
+    "DESeq2",
+    "negative binomial"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "What RNA-seq measures",
+    "Running a script in one of the languages below"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "rnaseq-mov10",
+    "title": "RNA-seq: which genes change",
+    "order": 3
+  },
+  "source": {
+    "title": "Introduction to Differential Gene Expression Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-DGE/",
+    "doi": "10.5281/zenodo.24484892",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the DESeq2 code follow the course. The text and the other code are ours, and the counts are those the study published."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE50499_GEO_Ceman_counts.txt.gz",
+      "title": "Read counts of study GSE50499",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE50nnn/GSE50499/suppl/GSE50499_GEO_Ceman_counts.txt.gz",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE50499",
+      "bytes": 327885,
+      "sha256": "ee183b666d7f8543f76d4bb297c2b8fa77f8044a88cbfdb7a9261df5986edb20"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "bioconductor",
+      "name": "Bioconductor",
+      "tool": "DESeq2 1.50.2",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "Adapted from the course",
+      "differences": [
+        {
+          "tables": [
+            "dispersions.csv"
+          ],
+          "columns": [
+            "gene_dispersion"
+          ],
+          "reason": "SEARCH",
+          "least": 0.75
+        },
+        {
+          "tables": [
+            "dispersions.csv"
+          ],
+          "columns": [
+            "trend_dispersion",
+            "dispersion"
+          ],
+          "reason": "SEARCH",
+          "least": 0.1
+        }
+      ],
+      "gives": [
+        "dispersions.csv"
+      ]
+    },
+    {
+      "id": "pydeseq2",
+      "name": "Python reference",
+      "tool": "PyDESeq2 0.7.0",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Biopython has no RNA-seq tools. PyDESeq2 is the Python version of DESeq2.",
+      "differences": [
+        {
+          "tables": [
+            "dispersions.csv"
+          ],
+          "columns": [
+            "gene_dispersion"
+          ],
+          "reason": "METHOD",
+          "least": 0.95
+        },
+        {
+          "tables": [
+            "dispersions.csv"
+          ],
+          "columns": [
+            "trend_dispersion",
+            "dispersion"
+          ],
+          "reason": "METHOD",
+          "least": 0.1
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Count distribution",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/01c_RNAseq_count_distribution.md"
+    },
+    {
+      "title": "Count normalization",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/02_DGE_count_normalization.md"
+    },
+    {
+      "title": "DESeq2 analysis",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/04b_DGE_DESeq2_analysis.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "DESeq2",
+      "PyDESeq2"
+    ],
+    "rows": [
+      [
+        "Histogram",
+        "histogram(values, {bins: 200})",
+        "ggplot() + geom_histogram(bins = 200)",
+        "matplotlib hist"
+      ],
+      [
+        "Points with a straight line",
+        "layered_plot(t, {layers: [{geom: \"point\"}, {geom: \"abline\"}]})",
+        "ggplot() + geom_point() + geom_abline()",
+        "matplotlib"
+      ],
+      [
+        "Size factors",
+        "size_factors(counts)",
+        "sizeFactors(estimateSizeFactors(dds))",
+        "dds.fit_size_factors()"
+      ],
+      [
+        "Normalized counts",
+        "each column divided by its size factor",
+        "counts(dds, normalized = TRUE)",
+        "dds.layers[\"normed_counts\"]"
+      ],
+      [
+        "Dispersions",
+        "nb_fit(counts, design).genes",
+        "mcols(DESeq(dds))",
+        "dds.deseq2(); dds.var"
+      ],
+      [
+        "A gene's own estimate",
+        "gene_dispersion",
+        "dispGeneEst",
+        "genewise_dispersions"
+      ],
+      [
+        "The curve",
+        "trend_dispersion",
+        "dispFit",
+        "fitted_dispersions"
+      ],
+      [
+        "The final value",
+        "dispersion",
+        "dispersion",
+        "dispersions"
+      ],
+      [
+        "Dispersion plot",
+        "dispersion_plot(fit)",
+        "plotDispEsts(dds)",
+        "matplotlib"
+      ],
+      [
+        "Start from given estimates",
+        "nb_fit(counts, design, {gene_dispersions: ...})",
+        "estimateDispersionsFit and estimateDispersionsMAP after setting dispGeneEst",
+        "—"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "spread.csv",
+      "what": "Mean and variance of the controls",
+      "columns": [
+        "mean_counts",
+        "variance_counts"
+      ]
+    },
+    {
+      "file": "normalized.csv",
+      "what": "Normalized counts",
+      "columns": [
+        "KD.2",
+        "KD.3",
+        "OE.1",
+        "OE.2",
+        "OE.3",
+        "IR.1",
+        "IR.2",
+        "IR.3"
+      ]
+    },
+    {
+      "file": "dispersions.csv",
+      "what": "Dispersions",
+      "columns": [
+        "base_mean",
+        "gene_dispersion",
+        "trend_dispersion",
+        "dispersion"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "counts.svg",
+      "what": "How many genes have how many reads, in OE.1",
+      "step": "Look at how the counts are spread.",
+      "references": {
+        "bioconductor": "counts.svg",
+        "pydeseq2": "counts.svg"
+      },
+      "notes": {
+        "bioconductor": "ggplot's geom_histogram with 200 bins, as in the course",
+        "pydeseq2": "Drawn with matplotlib in ggplot's 200 bins"
+      }
+    },
+    {
+      "file": "mean_variance.png",
+      "what": "The variance of each gene against its mean, over the controls",
+      "step": "Look at how the counts are spread.",
+      "references": {
+        "bioconductor": "mean_variance.png",
+        "pydeseq2": "mean_variance.png"
+      },
+      "numbers": "spread.csv",
+      "notes": {
+        "bioconductor": "ggplot with geom_abline, as in the course",
+        "pydeseq2": "Drawn with matplotlib as ggplot draws"
+      }
+    },
+    {
+      "file": "dispersions.png",
+      "what": "The dispersion of each gene against its mean level",
+      "step": "Plot the dispersions.",
+      "references": {
+        "bioconductor": "dispersions.png",
+        "pydeseq2": "dispersions.png"
+      },
+      "numbers": "dispersions.csv",
+      "notes": {
+        "pydeseq2": "Drawn with matplotlib as plotDispEsts draws"
+      }
+    }
+  ],
+  "columns": {
+    "mean_counts": "Mean of the controls",
+    "variance_counts": "Variance of the controls",
+    "KD.2": "KD.2",
+    "KD.3": "KD.3",
+    "OE.1": "OE.1",
+    "OE.2": "OE.2",
+    "OE.3": "OE.3",
+    "IR.1": "IR.1",
+    "IR.2": "IR.2",
+    "IR.3": "IR.3",
+    "base_mean": "Mean level",
+    "gene_dispersion": "The gene's own estimate",
+    "trend_dispersion": "The curve",
+    "dispersion": "The final value"
+  },
+  "checks": [
+    {
+      "what": "Variance over mean, median",
+      "pattern": "variance over mean, median of \\d+ genes: ([\\d.]+)"
+    },
+    {
+      "what": "Size factors",
+      "pattern": "size factors (.+)"
+    },
+    {
+      "what": "Genes with reads",
+      "pattern": "genes with reads: (\\d+)"
+    },
+    {
+      "what": "Genes that keep their own value",
+      "pattern": "kept their own value: (\\d+)"
+    },
+    {
+      "what": "Typical dispersion",
+      "pattern": "typical dispersion: ([\\d.]+)"
+    }
+  ],
+  "explained": [
+    "**DESeq2:** the same size factors and normalized counts, to ten digits. The dispersions differ in one step: the search for each gene's own estimate, which DESeq2 stops earlier on (see the first lesson). A typical gene's own estimate is 0.2% apart.",
+    "The curve is fitted to those estimates, so it moves with them: by 1% for a typical gene, and 3.4% at most. The final values follow, by 0.9% for a typical gene. Two genes, ARL5B and HNRNPU-AS1, lie on the line between keeping their own value and being pulled to the curve, and land on different sides of it.",
+    "Given DESeq2's own estimates, BioLang's curve is DESeq2's to six digits, and its final values are DESeq2's to 0.1% for 99.7% of the genes.",
+    "**PyDESeq2:** its own estimates are BioLang's, except for 148 genes whose reads vary no more than counting noise: BioLang and DESeq2 put them at the floor, PyDESeq2 gives them a small value. It fits the curve another way, as in the first lesson, so its curve is 9% away for a typical gene, and its final values 6%.",
+    "None of this changes what the plot says: dispersion falls as the level rises, and the genes scatter around the curve."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "2.4 times",
+      "5150 genes"
+    ]
+  },
+  "proof": {
+    "file": "proof.bl",
+    "with": "bioconductor",
+    "what": "Given DESeq2's own estimate for each gene, BioLang gives DESeq2's curve and final dispersions.",
+    "differences": [
+      {
+        "tables": [
+          "dispersions.csv"
+        ],
+        "columns": [
+          "dispersion"
+        ],
+        "reason": "SEARCH",
+        "least": 0.99
+      }
+    ]
+  }
+}

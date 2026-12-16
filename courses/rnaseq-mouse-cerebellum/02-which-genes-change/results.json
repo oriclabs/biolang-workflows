@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "runs": {
+    "biolang": {
+      "state": "RAN",
+      "date": "2026-12-15",
+      "version": "1.9.1",
+      "system": "win32 x64",
+      "inputs": "8ae898b9e39a0aba",
+      "seconds": 3.4,
+      "output": "genes 27430 samples 22\ncoefficients [(Intercept), sexMale, timeDay4, timeDay8]\nday 8 against day 0: up 4472 down 4282 outliers 10 low mean 3723\n  Asl mean 701.3 log2fc 1.117 p 7.101e-79\n  Apod mean 18765.1 log2fc 1.447 p 3.098e-72\n  Cyp2d22 mean 2550.5 log2fc 0.91 p 3.054e-60\n  Klk6 mean 546.5 log2fc -1.672 p 2.598e-56\n  Fcrls mean 184.2 log2fc -1.947 p 1.907e-52\n  A330076C08Rik mean 107.2 log2fc -1.75 p 8.421e-52\nmale against female: up 51 down 69 outliers 10 low mean 8504\nday 8, nothing left out: up 4322 down 4129 outliers 10 low mean 0\nsaved Day8vsDay0.csv, top_genes.csv and the plots",
+      "tables": "fbd4205a9b18c2b2"
+    },
+    "bioconductor": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    },
+    "matplotlib": {
+      "state": "NOT_RUN",
+      "why": "The program or BioLang's results changed since"
+    }
+  },
+  "comparisons": {},
+  "figures": {
+    "dispersions.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/dispersions.png"
+      }
+    },
+    "ma.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ma.png"
+      }
+    },
+    "ma_shrunk.png": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/ma_shrunk.png"
+      }
+    },
+    "top_genes.svg": {
+      "biolang": {
+        "state": "SAVED",
+        "file": "figures/top_genes.svg"
+      }
+    }
+  },
+  "proof": null,
+  "exercises": {
+    "state": "MATCH",
+    "date": "2026-12-15"
+  }
+}

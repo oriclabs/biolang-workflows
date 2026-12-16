@@ -1,0 +1,1 @@
+{ "id": "peaks-prdm16", "title": "ChIP-seq peaks: where a histone mark changes", "summary": "From the peaks called in each sample to the regions where H3K27ac differs between normal and PRDM16-knockout mouse cortex." }

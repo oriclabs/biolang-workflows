@@ -1,0 +1,9 @@
+# 1. How many variants of SRR2584866 have a mapping quality (MQ) below 30?
+let variants = read_csv("data/combined_tidy_vcf.csv")
+println(f"1. {variants |> filter(|v| v.sample_id == \"SRR2584866\" && v.MQ < 30) |> len()}")
+
+# 2. At what depth, to one decimal, is the density of SRR2589044's read depth highest?
+let one = variants |> filter(|v| v.sample_id == "SRR2589044")
+let curve = layered_plot(one, {x: "DP", layers: [{geom: "density"}], format: "data"})
+let top = curve.panels[0].layers[0].curves[0].data |> sort_by(|p| 0 - p.density) |> head(1)
+println(f"2. {top.x[0]:.1f}")

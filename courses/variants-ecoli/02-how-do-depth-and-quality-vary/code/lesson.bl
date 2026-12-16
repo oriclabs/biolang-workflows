@@ -1,0 +1,73 @@
+# How do depth and quality vary along the genome? One table of variant calls,
+# drawn layer by layer as ggplot2 draws it.
+# Three E. coli samples of one population, after 5,000, 15,000 and 50,000
+# generations. One row per variant of a sample.
+
+let variants = read_csv("data/combined_tidy_vcf.csv")
+println(f"variants {len(variants)}")
+let plot = |options, file| save_svg(layered_plot(variants, {width: 700, height: 500, ...options}), file)
+
+# Plot the read depth along the genome.
+# Each variant is a point: its position (POS) across, its read depth (DP) up.
+let depth = {x: "POS", y: "DP"}
+plot({...depth, layers: [{geom: "point"}]}, "depth.svg")
+# Points half see-through show where they pile up, and a colour can be set for all.
+plot({...depth, layers: [{geom: "point", alpha: 0.5}]}, "depth_alpha.svg")
+plot({...depth, layers: [{geom: "point", alpha: 0.5, color: "blue"}]}, "depth_blue.svg")
+println(f"deepest {max(variants.DP)} at {variants |> filter(|v| v.DP == max(variants.DP)) |> map(|v| v.POS) |> first()}")
+
+# Colour the points by sample.
+# A column mapped to colour gives each sample its own, and a legend.
+let by_sample = {...depth, color_by: "sample_id"}
+plot({...by_sample, layers: [{geom: "point", alpha: 0.5}]}, "depth_samples.svg")
+# Lines join each sample's variants in order of position.
+plot({...by_sample, layers: [{geom: "line", alpha: 0.5}]}, "depth_lines.svg")
+
+# Name the axes and give the plot a title.
+let labelled = {...by_sample, xlabel: "Base Pair Position", ylabel: "Read Depth (DP)", layers: [{geom: "point", alpha: 0.5}]}
+plot(labelled, "depth_labels.svg")
+plot({...labelled, title: "Read Depth vs. Position"}, "depth_title.svg")
+# The same for mapping quality (MQ), and the first plot again in another typeface.
+let quality = {x: "POS", y: "MQ", color_by: "sample_id", xlabel: "Base Pair Position", ylabel: "Mapping Quality (MQ)", layers: [{geom: "point"}]}
+plot(quality, "quality.svg")
+plot({...labelled, title: "Read Depth vs. Position", font_family: "Bookman"}, "depth_font.svg")
+
+# Split the plot into one panel for each sample.
+# Panels side by side, as facet_grid(~ sample_id), or one above another, as facet_grid(sample_id ~ .).
+plot({...quality, facet_by: "sample_id", facet_layout: "columns"}, "quality_columns.svg")
+plot({...quality, facet_by: "sample_id", facet_layout: "rows"}, "quality_rows.svg")
+# A white background without grid lines, as theme_bw() and no panel grid.
+plot({...quality, facet_by: "sample_id", facet_layout: "rows", theme: "bw", vertical_grid: false, horizontal_grid: false}, "quality_white.svg")
+plot({x: "POS", y: "QUAL", color_by: "sample_id", xlabel: "Base Pair Position", ylabel: "PHRED-sacled Quality (QUAL)",
+    facet_by: "sample_id", facet_layout: "rows", layers: [{geom: "point"}]}, "qual_rows.svg")
+let low = variants |> filter(|v| v.MQ < 40)
+println(f"calls with MQ below 40: {len(low)}")
+
+# Count the indels of each sample.
+# A bar layer counts the rows of each value of x: here false and true.
+plot({x: "INDEL", fill_by: "sample_id", facet_by: "sample_id", facet_layout: "rows", layers: [{geom: "bar"}]}, "indels.svg")
+plot({x: "INDEL", color_by: "sample_id", legend: false, facet_by: "sample_id", facet_layout: "rows", layers: [{geom: "bar"}]}, "indels_outline.svg")
+let indels = variants |> group_by("sample_id") |> summarize(|id, rows| {
+    sample_id: id,
+    snps: rows |> filter(|v| !v.INDEL) |> len(),
+    indels: rows |> filter(|v| v.INDEL) |> len()
+}) |> sort_by(|s| s.sample_id)
+indels |> each(|s| println(f"{s.sample_id} {s.snps} SNPs {s.indels} indels"))
+
+# How is the read depth spread?
+# A density curve is a smoothed histogram whose area is 1.
+plot({x: "DP", layers: [{geom: "density"}]}, "depth_density.svg")
+plot({x: "DP", fill_by: "sample_id", theme: "bw", layers: [{geom: "density", alpha: 0.5}]}, "depth_density_samples.svg")
+let curve = layered_plot(variants, {x: "DP", layers: [{geom: "density"}], format: "data"})
+let points = curve.panels[0].layers[0].curves[0].data
+let top = points |> sort_by(|p| 0 - p.density) |> head(1)
+println(f"most common depth about {top.x[0]:.1f}")
+
+# Save the results.
+let depths = variants |> group_by("sample_id") |> summarize(|id, rows| {
+    sample_id: id, variants: len(rows),
+    mean_DP: mean(rows.DP), mean_MQ: mean(rows.MQ), mean_QUAL: mean(rows.QUAL)
+}) |> sort_by(|s| s.sample_id)
+write_csv(indels, "indels.csv")
+write_csv(depths, "samples.csv")
+println("saved indels.csv samples.csv and 17 plots")

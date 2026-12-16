@@ -1,0 +1,393 @@
+{
+  "schema": 3,
+  "id": "rnaseq-how-large-is-each-change",
+  "type": "lesson",
+  "title": "How large is each change?",
+  "summary": "Test one group against the control, see why some genes get no p-value, and shrink the changes that rest on few reads.",
+  "category": "RNA-seq",
+  "tags": [
+    "fold change",
+    "shrinkage",
+    "apeglm",
+    "MA plot",
+    "DESeq2"
+  ],
+  "level": "Beginner",
+  "minutes": 30,
+  "needs": [
+    "What RNA-seq measures",
+    "Running a script in one of the languages below"
+  ],
+  "biolang": "1.10.0",
+  "series": {
+    "id": "rnaseq-mov10",
+    "title": "RNA-seq: which genes change",
+    "order": 4
+  },
+  "source": {
+    "title": "Introduction to Differential Gene Expression Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-DGE/",
+    "doi": "10.5281/zenodo.24484892",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the DESeq2 code follow the course. The text and the other code are ours, and the counts are those the study published."
+  },
+  "datasets": [
+    {
+      "path": "data/GSE50499_GEO_Ceman_counts.txt.gz",
+      "title": "Read counts of study GSE50499",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE50nnn/GSE50499/suppl/GSE50499_GEO_Ceman_counts.txt.gz",
+      "page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE50499",
+      "bytes": 327885,
+      "sha256": "ee183b666d7f8543f76d4bb297c2b8fa77f8044a88cbfdb7a9261df5986edb20"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "biolang",
+      "name": "BioLang",
+      "file": "code/lesson.bl",
+      "run": "bl run lesson.bl"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "file": "code/lesson.py",
+      "run": "python lesson.py"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "file": "code/lesson.R",
+      "run": "Rscript lesson.R"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "file": "code/lesson.mjs",
+      "run": "node lesson.mjs"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "file": "code/lesson.dart",
+      "run": "dart run lesson.dart"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "file": "code/lesson.cs",
+      "run": "dotnet run"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "file": "code/lesson.go",
+      "run": "go run lesson.go"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "file": "code/lesson.c",
+      "run": "./lesson"
+    }
+  ],
+  "references": [
+    {
+      "id": "bioconductor",
+      "name": "Bioconductor",
+      "tool": "DESeq2 1.50.2",
+      "file": "reference/bioconductor.R",
+      "run": "Rscript bioconductor.R",
+      "made": "Adapted from the course",
+      "gives": [
+        "dispersions.csv"
+      ],
+      "differences": [
+        {
+          "tables": [
+            "overexpression.csv"
+          ],
+          "columns": [
+            "log2fc",
+            "list"
+          ],
+          "reason": "SEARCH",
+          "least": 0.9
+        },
+        {
+          "tables": [
+            "overexpression.csv"
+          ],
+          "columns": [
+            "pvalue",
+            "padj"
+          ],
+          "reason": "SEARCH",
+          "least": 0.7
+        },
+        {
+          "tables": [
+            "overexpression.csv"
+          ],
+          "columns": [
+            "se"
+          ],
+          "reason": "SEARCH",
+          "least": 0.35
+        },
+        {
+          "tables": [
+            "overexpression.csv"
+          ],
+          "columns": [
+            "shrunk",
+            "shrunk_sd"
+          ],
+          "reason": "SEARCH",
+          "least": 0.4
+        }
+      ]
+    },
+    {
+      "id": "pydeseq2",
+      "name": "Python reference",
+      "tool": "PyDESeq2 0.7.0",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "note": "Biopython has no RNA-seq tools. PyDESeq2 is the Python version of DESeq2.",
+      "differences": [
+        {
+          "tables": [
+            "overexpression.csv"
+          ],
+          "columns": [
+            "list"
+          ],
+          "reason": "METHOD",
+          "least": 0.95
+        },
+        {
+          "tables": [
+            "overexpression.csv"
+          ],
+          "columns": [
+            "log2fc",
+            "padj"
+          ],
+          "reason": "METHOD",
+          "least": 0.55
+        },
+        {
+          "tables": [
+            "overexpression.csv"
+          ],
+          "columns": [
+            "pvalue"
+          ],
+          "reason": "METHOD",
+          "least": 0.45
+        },
+        {
+          "tables": [
+            "overexpression.csv"
+          ],
+          "columns": [
+            "shrunk"
+          ],
+          "reason": "METHOD",
+          "least": 0.25
+        },
+        {
+          "tables": [
+            "overexpression.csv"
+          ],
+          "columns": [
+            "se",
+            "shrunk_sd"
+          ],
+          "reason": "METHOD",
+          "least": 0.15
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "title": "Wald test results",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/05b_wald_test_results.md"
+    },
+    {
+      "title": "Summarizing results",
+      "url": "https://github.com/hbctraining/Intro-to-DGE/blob/af31733f4cfebc9ac586506a672feb8ca6cff17f/lessons/05c_summarizing_results.md"
+    }
+  ],
+  "names": {
+    "columns": [
+      "BioLang",
+      "DESeq2",
+      "PyDESeq2"
+    ],
+    "rows": [
+      [
+        "Test one group",
+        "nb_test(fit, \"groupoverexpression\", {alpha: 0.05})",
+        "results(dds, contrast = ..., alpha = 0.05)",
+        "DeseqStats(dds, contrast = [...]).summary()"
+      ],
+      [
+        "Why no p-value",
+        "the summary's no_counts, outliers and low_mean",
+        "summary(res)",
+        "—"
+      ],
+      [
+        "Shrunken changes",
+        "nb_shrink(fit, \"groupoverexpression\")",
+        "lfcShrink(dds, coef = ..., type = \"apeglm\")",
+        "lfc_shrink(coeff = ...)"
+      ],
+      [
+        "MA plot",
+        "ma_plot(genes, {alpha: 0.05, y_limits: [-2, 2], x_scale: \"log10\"})",
+        "plotMA(res, ylim = c(-2, 2))",
+        "matplotlib"
+      ],
+      [
+        "Two tables side by side",
+        "bind_cols(a, b)",
+        "cbind(a, b)",
+        "pd.concat([a, b], axis=1)"
+      ]
+    ]
+  },
+  "tables": [
+    {
+      "file": "overexpression.csv",
+      "what": "Overexpression against control",
+      "columns": [
+        "base_mean",
+        "log2fc",
+        "se",
+        "pvalue",
+        "padj",
+        "shrunk",
+        "shrunk_sd"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "ma.png",
+      "what": "The change of each gene against its mean level",
+      "step": "Draw the changes against the mean level.",
+      "references": {
+        "bioconductor": "ma.png",
+        "pydeseq2": "ma.png"
+      },
+      "notes": {
+        "pydeseq2": "Drawn with matplotlib as plotMA draws"
+      },
+      "numbers": "overexpression.csv"
+    },
+    {
+      "file": "ma_shrunk.png",
+      "what": "The same changes, shrunk",
+      "step": "Draw the changes against the mean level.",
+      "references": {
+        "bioconductor": "ma_shrunk.png",
+        "pydeseq2": "ma_shrunk.png"
+      },
+      "notes": {
+        "pydeseq2": "Drawn with matplotlib as plotMA draws"
+      },
+      "numbers": "overexpression.csv"
+    }
+  ],
+  "columns": {
+    "base_mean": "Mean level",
+    "log2fc": "log2 fold change",
+    "se": "Its standard error",
+    "pvalue": "p-value",
+    "padj": "Adjusted p-value",
+    "shrunk": "Shrunken log2 fold change",
+    "shrunk_sd": "Its standard deviation",
+    "list": "Which genes have padj below 0.05"
+  },
+  "checks": [
+    {
+      "what": "Genes without reads",
+      "pattern": "no reads: (\\d+)"
+    },
+    {
+      "what": "Genes with too few reads to count",
+      "pattern": "too few reads to count: (\\d+)"
+    },
+    {
+      "what": "Genes that change",
+      "pattern": "change: (\\d+) genes",
+      "table": "overexpression.csv"
+    },
+    {
+      "what": "More than doubled or halved",
+      "pattern": "more than doubled or halved: (\\d+)"
+    },
+    {
+      "what": "The same, after shrinking",
+      "pattern": ", (\\d+) after shrinking"
+    }
+  ],
+  "explained": [
+    "**DESeq2:** the same mean levels. The dispersions differ as in lesson 3, and the tests follow them: BioLang finds 6,468 genes that change, DESeq2 6,511, and the two lists are 99.3% the same.",
+    "Given DESeq2's dispersions, BioLang's changes, standard errors and p-values are DESeq2's for every gene, and so is the list of 6,511.",
+    "The shrunken changes come from a search for the top of each gene's posterior. Checked one by one for 1,286 genes, BioLang's are higher on that same posterior than apeglm's for 969, the same for 207, and never lower by more than two millionths: apeglm stops a little short. Five genes with a handful of reads have two tops, and the two searches end on different ones.",
+    "**PyDESeq2:** it fits dispersions and shrinks in its own ways (see lesson 3), so it finds 6,567 genes, a list 98.3% the same as BioLang's, and 621 that double or halve before shrinking.",
+    "None of this changes what the lesson says: about half of the changed genes go up and half down, and shrinking keeps under half of the large changes (214 in BioLang, 215 in DESeq2, 226 in PyDESeq2)."
+  ],
+  "proof": {
+    "file": "proof.bl",
+    "with": "bioconductor",
+    "what": "Given DESeq2's dispersions, BioLang gives DESeq2's tests. Where its shrunken changes differ from apeglm's, they are higher on the same posterior: apeglm's search stops short.",
+    "differences": [
+      {
+        "tables": [
+          "overexpression.csv"
+        ],
+        "columns": [
+          "log2fc"
+        ],
+        "reason": "SEARCH",
+        "least": 0.999
+      },
+      {
+        "tables": [
+          "overexpression.csv"
+        ],
+        "columns": [
+          "shrunk_sd"
+        ],
+        "reason": "SEARCH",
+        "least": 0.98
+      },
+      {
+        "tables": [
+          "overexpression.csv"
+        ],
+        "columns": [
+          "shrunk"
+        ],
+        "reason": "SEARCH",
+        "least": 0.5
+      }
+    ]
+  },
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": [
+      "2644 up and 2231 down",
+      "945 genes"
+    ]
+  }
+}

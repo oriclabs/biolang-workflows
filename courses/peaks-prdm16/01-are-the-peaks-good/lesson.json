@@ -1,0 +1,143 @@
+{
+  "schema": 3,
+  "id": "peaks-are-the-peaks-good",
+  "type": "lesson",
+  "title": "Are the peaks good?",
+  "summary": "Read a peak file, and judge each ChIP-seq sample by its reads, mapping, signal over noise and library complexity.",
+  "category": "Epigenomics",
+  "tags": ["ChIP-seq", "narrowPeak", "quality control", "FRiP", "ENCODE"],
+  "level": "Beginner",
+  "minutes": 25,
+  "needs": ["What ChIP-seq measures", "Running a script in one of the languages below"],
+  "biolang": "1.10.0",
+  "series": { "id": "peaks-prdm16", "title": "ChIP-seq peaks: where a histone mark changes", "order": 1 },
+  "source": {
+    "title": "Introduction to Peak Analysis",
+    "authors": "Harvard Chan Bioinformatics Core",
+    "url": "https://hbctraining.github.io/Intro-to-peak-analysis/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changed": "The steps and the plotting code follow the course's lessons on peak files and quality metrics. The text and the other code are ours."
+  },
+  "datasets": [
+    {
+      "path": "data/metrics.csv",
+      "title": "Quality metrics of the twelve samples (meta/metrics.csv of the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/01_Introduction_to_peak_files.html",
+      "bytes": 2021,
+      "sha256": "9975c7dfd736eaad550a734fd4d36350a00a311110273848f15c648b1050cb4f",
+      "archive": {
+        "member": "Peak_analysis/meta/metrics.csv",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    },
+    {
+      "path": "data/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+      "title": "Peaks of the first WT sample, as MACS2 called them (in the course's project)",
+      "url": "https://www.dropbox.com/scl/fi/s9mxwd7ttqgjt040m6bm2/Peak_analysis.zip?rlkey=ceqbv4pyx59jxsoa0xoh9l6kb&st=q7rlclil&dl=1",
+      "page": "https://hbctraining.github.io/Intro-to-peak-analysis/lessons/01_Introduction_to_peak_files.html",
+      "bytes": 9239995,
+      "sha256": "022aee7a1a1f7d1a4c56d26ba5de998b639463da6b77be1b13bc36e4a73378f3",
+      "archive": {
+        "member": "Peak_analysis/data/macs2/narrowPeak/WT_H3K27ac_ChIPseq_REP1_peaks.narrowPeak",
+        "sha256": "b97531683e6c2287faeb3b9fb45b0c8a6bf3e2226dcbb351f742ddbaa48c9f47",
+        "bytes": 40045306
+      }
+    }
+  ],
+  "implementations": [
+    { "id": "biolang", "name": "BioLang", "file": "code/lesson.bl", "run": "bl run lesson.bl" },
+    { "id": "python", "name": "Python", "file": "code/lesson.py", "run": "python lesson.py" },
+    { "id": "r", "name": "R", "file": "code/lesson.R", "run": "Rscript lesson.R" },
+    { "id": "javascript", "name": "JavaScript", "file": "code/lesson.mjs", "run": "node lesson.mjs" },
+    { "id": "dart", "name": "Dart", "file": "code/lesson.dart", "run": "dart run lesson.dart" },
+    { "id": "dotnet", "name": ".NET", "file": "code/lesson.cs", "run": "dotnet run" },
+    { "id": "go", "name": "Go", "file": "code/lesson.go", "run": "go run lesson.go" },
+    { "id": "c", "name": "C", "file": "code/lesson.c", "run": "./lesson" }
+  ],
+  "references": [
+    {
+      "id": "ggplot2",
+      "name": "R",
+      "tool": "ggplot2",
+      "file": "reference/ggplot2.R",
+      "run": "Rscript ggplot2.R",
+      "made": "The course's own code",
+      "differences": []
+    },
+    {
+      "id": "matplotlib",
+      "name": "Python reference",
+      "tool": "pandas and matplotlib",
+      "file": "reference/python.py",
+      "run": "python python.py",
+      "made": "Written by us",
+      "differences": []
+    }
+  ],
+  "upstream": [
+    { "title": "Peak files", "url": "https://github.com/hbctraining/Intro-to-peak-analysis/blob/main/lessons/01_Introduction_to_peak_files.md" },
+    { "title": "Quality metrics", "url": "https://github.com/hbctraining/Intro-to-peak-analysis/blob/main/lessons/02a_peak_quality_metrics_assesment.md" }
+  ],
+  "names": {
+    "columns": ["BioLang", "R", "pandas"],
+    "rows": [
+      ["Read a file without a header", "read_tsv(path, {header: false})", "read.table(path)", "pd.read_csv(path, sep=\"\\t\", header=None)"],
+      ["Add a column", "mutate(t, \"width\", |p| p.end - p.start)", "mutate(width = end - start)", "t[\"width\"] = t[\"end\"] - t[\"start\"]"],
+      ["Keep some rows", "filter(t, |r| r.antibody != \"input\")", "filter(antibody != \"input\")", "t[t[\"antibody\"] != \"input\"]"],
+      ["Bars on their side", "layered_plot(t, {x, y, flip: true, layers: [{geom: \"col\"}]})", "geom_bar(stat = \"identity\") + coord_flip()", "ax.barh(...)"],
+      ["A dashed line across", "{geom: \"hline\", yintercept: 20, linetype: \"dashed\"}", "geom_hline(yintercept = 20, linetype = \"dashed\")", "ax.axvline(20, linestyle=\"--\")"]
+    ]
+  },
+  "tables": [
+    {
+      "file": "quality.csv",
+      "rows": "samples",
+      "what": "Quality of each sample",
+      "columns": ["millions", "mapped_reads_pct", "nsc", "rsc", "frip", "nrf", "peak_count"]
+    }
+  ],
+  "figures": [
+    { "file": "total_reads.svg", "what": "Reads of each sample", "step": "Did every sample get enough reads, and did they map?",
+      "references": { "ggplot2": "total_reads.svg", "matplotlib": "total_reads.svg" }, "numbers": "quality.csv" },
+    { "file": "mapping_rate.svg", "what": "Share of the reads that mapped", "step": "Did every sample get enough reads, and did they map?",
+      "references": { "ggplot2": "mapping_rate.svg", "matplotlib": "mapping_rate.svg" }, "numbers": "quality.csv" },
+    { "file": "nsc.svg", "what": "Normalised strand cross-correlation of the ChIP samples", "step": "Is there more signal than noise?",
+      "references": { "ggplot2": "nsc.svg", "matplotlib": "nsc.svg" }, "numbers": "quality.csv" },
+    { "file": "rsc.svg", "what": "Relative strand cross-correlation of the ChIP samples", "step": "Is there more signal than noise?",
+      "references": { "ggplot2": "rsc.svg", "matplotlib": "rsc.svg" }, "numbers": "quality.csv" },
+    { "file": "frip.svg", "what": "Fraction of reads in peaks of the ChIP samples", "step": "Is there more signal than noise?",
+      "references": { "ggplot2": "frip.svg", "matplotlib": "frip.svg" }, "numbers": "quality.csv" },
+    { "file": "nrf.svg", "what": "Non-redundant fraction, with ENCODE's levels", "step": "Is each library complex enough, and are the peak counts alike?",
+      "references": { "ggplot2": "nrf.svg", "matplotlib": "nrf.svg" }, "numbers": "quality.csv",
+      "notes": { "ggplot2": "R's \"green\" is #00FF00, which BioLang names", "matplotlib": "With the same #00FF00 for R's \"green\"" } },
+    { "file": "peaks.svg", "what": "Number of peaks of the ChIP samples", "step": "Is each library complex enough, and are the peak counts alike?",
+      "references": { "ggplot2": "peaks.svg", "matplotlib": "peaks.svg" }, "numbers": "quality.csv" }
+  ],
+  "columns": {
+    "millions": "Millions of reads",
+    "mapped_reads_pct": "Mapping rate",
+    "nsc": "NSC",
+    "rsc": "RSC",
+    "frip": "FRiP",
+    "nrf": "NRF",
+    "peak_count": "Peaks"
+  },
+  "checks": [
+    { "what": "Peaks of the first WT sample", "pattern": "peaks (\\d+) *\\n" },
+    { "what": "Their median width", "pattern": "median width (\\d+)" },
+    { "what": "Samples under 20 million reads", "pattern": "under 20 million reads: (\\d+)" },
+    { "what": "Lowest NRF", "pattern": "lowest NRF ([\\d.]+)" },
+    { "what": "Fewest peaks of a ChIP sample", "pattern": "peaks from (\\d+)" }
+  ],
+  "explained": [
+    "Every program reads the same two files and writes the same numbers: the table of quality has no difference in any value.",
+    "The plots differ only in drawing: fonts, and where each tool puts its tick marks."
+  ],
+  "exercises": {
+    "file": "exercises.bl",
+    "answers": ["6318", "WT_H3K27ac_ChIPseq_REP3"]
+  }
+}
